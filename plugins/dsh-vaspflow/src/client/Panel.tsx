@@ -300,7 +300,7 @@ function BuildPreviewDetail({ detail }: { detail: BuildTaskDetail }) {
               <li key={`segment-${index}-${segment.element}`} title={segment.source || undefined}>
                 <span className="vfp-potcar-segment-index">{index + 1}</span>
                 <b>{segment.titel || segment.element}</b>
-                <span className="vfp-potcar-muted">{segment.detail}</span>
+                <span className="vfp-potcar-muted">{segment.detail}{segment.date ? ` · ${segment.date}` : ''}</span>
                 <code title={segment.hash === '—' ? undefined : '内容哈希'}>{segment.hash}</code>
                 <code className="vfp-potcar-source">{segment.source ? basenameOf(segment.source) : '—'}</code>
               </li>

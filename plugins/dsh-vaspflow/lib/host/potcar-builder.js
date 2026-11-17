@@ -32,6 +32,17 @@ function variantLabel(variant) {
   return variant === DEFAULT_VARIANT ? '默认' : variant;
 }
 
+/** The key a candidate is selected by: its variant, or its folder on a collision. */
+function candidateKey(candidate) {
+  return candidate?.key ?? candidate?.variant ?? '';
+}
+
+/** `O_GW（28Sep2005）` — the label that tells two same-named releases apart. */
+function candidateLabel(candidate) {
+  const name = candidate?.collides ? (candidate.folder ?? candidate.variant) : variantLabel(candidate?.variant);
+  return candidate?.date ? `${name}（${candidate.date}）` : name;
+}
+
 /**
  * Report a collection's available variants for the elements a structure needs.
  * @param species - POSCAR species groups, in order.
@@ -43,19 +54,77 @@ export function describeCollectionChoice(species, collection) {
   const rows = [];
   for (const element of [...new Set(Array.isArray(species) ? species : [])]) {
     const candidates = elements[element] ?? [];
+    const unambiguousBare = candidates.filter((candidate) => candidate.variant === DEFAULT_VARIANT && !candidate.collides);
     rows.push({
       element,
       available: candidates.map((candidate) => ({
+        // `key` is what a request selects; `label` is what a human reads.
+        key: candidateKey(candidate),
+        label: candidateLabel(candidate),
         variant: candidate.variant,
         titel: candidate.titel,
+        date: candidate.date ?? '',
+        folder: candidate.folder,
+        collides: candidate.collides === true,
         zval: candidate.zval,
         enmax: candidate.enmax,
       })),
-      needsChoice: candidates.length > 1 && !candidates.some((candidate) => candidate.variant === DEFAULT_VARIANT),
+      needsChoice: candidates.length > 1 && unambiguousBare.length === 0,
       missing: candidates.length === 0,
     });
   }
   return rows;
+}
+
+/**
+ * Resolve one element's candidates against a requested selection key.
+ *
+ * A request may name the variant (`pv`) or the folder (`O_GW_new`, `Ti_pv`): the
+ * folder is what the user reads in their library, and it is unique per element,
+ * so accepting it removes a pointless translation step.
+ *
+ * The result distinguishes three failures, because the user acts differently on
+ * each: `missing` (nothing matches), `ambiguous` (a name matches several
+ * datasets), and `undecided` (several variants and no choice was made).
+ * @param candidates - the element's candidates.
+ * @param requested - the requested key, or undefined to fall back to the bare element.
+ * @returns `{ chosen, kind, reason, options }`.
+ */
+function chooseCandidate(candidates, requested) {
+  const options = () => candidates.map((candidate) => ({ key: candidateKey(candidate), label: candidateLabel(candidate) }));
+  if (requested !== undefined) {
+    const exact = candidates.find((candidate) => candidateKey(candidate) === requested)
+      ?? candidates.find((candidate) => candidate.folder === requested);
+    if (exact) return { chosen: exact, kind: null, reason: null, options: [] };
+    const byVariant = candidates.filter((candidate) => candidate.variant === requested);
+    if (byVariant.length === 1) return { chosen: byVariant[0], kind: null, reason: null, options: [] };
+    if (byVariant.length > 1) {
+      return {
+        chosen: null,
+        kind: 'ambiguous',
+        reason: `变体 "${variantLabel(requested)}" 在该集合里有 ${byVariant.length} 个同名数据集，需要用完整键选择：${byVariant.map(candidateLabel).join('、')}`,
+        options: byVariant.map((candidate) => ({ key: candidateKey(candidate), label: candidateLabel(candidate) })),
+      };
+    }
+    return {
+      chosen: null,
+      kind: 'missing',
+      reason: `集合中没有变体 "${variantLabel(requested)}"（可用：${candidates.map(candidateLabel).join('、')}）`,
+      options: options(),
+    };
+  }
+  const bare = candidates.filter((candidate) => candidate.variant === DEFAULT_VARIANT);
+  if (bare.length === 1) return { chosen: bare[0], kind: null, reason: null, options: [] };
+  if (bare.length > 1) {
+    return {
+      chosen: null,
+      kind: 'ambiguous',
+      reason: `该集合里有 ${bare.length} 个默认势，需要明确选择：${bare.map(candidateLabel).join('、')}`,
+      options: bare.map((candidate) => ({ key: candidateKey(candidate), label: candidateLabel(candidate) })),
+    };
+  }
+  if (candidates.length === 1) return { chosen: candidates[0], kind: null, reason: null, options: [] };
+  return { chosen: null, kind: 'undecided', reason: null, options: options() };
 }
 
 /**
@@ -114,55 +183,51 @@ export function planPotcarAssembly(input) {
       continue;
     }
     const requested = Object.prototype.hasOwnProperty.call(variants, element) ? variants[element] : undefined;
-    let chosen = null;
-    if (requested !== undefined) {
-      chosen = candidates.find((candidate) => candidate.variant === requested) ?? null;
-      if (chosen === null) {
-        const key = `${element}:${requested}`;
-        if (!seenMissing.has(key)) {
-          seenMissing.add(key);
-          missing.push({
-            element,
-            reason: `集合中没有变体 "${variantLabel(requested)}"（可用：${candidates.map((candidate) => variantLabel(candidate.variant)).join('、')}）`,
-          });
-        }
-      }
-    } else {
-      const bare = candidates.find((candidate) => candidate.variant === DEFAULT_VARIANT);
-      if (bare) chosen = bare;
-      else if (candidates.length === 1) chosen = candidates[0];
-      else if (!seenAmbiguous.has(element)) {
-        seenAmbiguous.add(element);
-        ambiguous.push({
-          element,
-          reason: `需要先选择 ${element} 的变体`,
-          variants: candidates.map((candidate) => candidate.variant),
-        });
-      }
-    }
-    if (chosen) {
+    const choice = chooseCandidate(candidates, requested);
+    if (choice.chosen) {
       segments.push({
-        element: chosen.element,
-        variant: chosen.variant,
-        titel: chosen.titel,
-        functional: chosen.functional,
-        zval: chosen.zval,
-        enmax: chosen.enmax,
-        source: chosen.path,
-        compressed: chosen.compressed,
+        element: choice.chosen.element,
+        key: candidateKey(choice.chosen),
+        variant: choice.chosen.variant,
+        titel: choice.chosen.titel,
+        date: choice.chosen.date ?? '',
+        functional: choice.chosen.functional,
+        zval: choice.chosen.zval,
+        enmax: choice.chosen.enmax,
+        source: choice.chosen.path,
+        compressed: choice.chosen.compressed,
+      });
+    } else if (choice.kind === 'missing') {
+      // A named selection that matches nothing is a gap, never a silent fallback.
+      const key = `${element}:${requested ?? ''}`;
+      if (!seenMissing.has(key)) {
+        seenMissing.add(key);
+        missing.push({ element, reason: choice.reason, options: choice.options });
+      }
+    } else if (!seenAmbiguous.has(element)) {
+      // The datasets exist; the build just cannot pick one on the user's behalf.
+      seenAmbiguous.add(element);
+      ambiguous.push({
+        element,
+        reason: choice.reason ?? `需要先选择 ${element} 的变体`,
+        variants: candidates.map((candidate) => candidate.variant),
+        options: choice.options,
       });
     }
   }
 
   if (ambiguous.length > 0) {
-    errors.push(`需要确认变体：${ambiguous.map((entry) => `${entry.element}（${entry.variants.map(variantLabel).join('、')}）`).join('；')}`);
+    errors.push(`需要确认变体：${ambiguous.map((entry) => {
+      const labels = (entry.options ?? []).map((option) => option.label).join('、');
+      return labels === '' ? entry.element : `${entry.element} 可选 ${labels}`;
+    }).join('；')}`);
   }
   if (missing.length > 0) {
     errors.push(`缺少势文件：${missing.map((entry) => `${entry.element}（${entry.reason}）`).join('；')}`);
   }
   if (segments.length === species.length && species.length > 0) {
     const functional = new Set(segments.map((segment) => segment.functional).filter(Boolean));
-    if (functional.size > 1) warnings.push(`同一集合内出现多种泛函写法：${[...functional].join('、')}`);
+    if (functional.size > 1) warnings.push(`同一集合内出现多种泛函写法：${[...functional].join('、')}；同一个 POTCAR 混用泛函会影响结果可比性`);
   }
 
   return {
@@ -229,11 +294,19 @@ export function assemblePotcar(plan) {
       errors.push(`${segment.source} 的实际变体是 ${variantLabel(dataset.variant)}，与计划的 ${variantLabel(segment.variant)} 不一致`);
       continue;
     }
+    // Two releases can share one TITEL (`O_GW` 28Sep2005 and 19Mar2012); the date
+    // is what tells them apart, so a swapped file is caught instead of used.
+    if (segment.date && dataset.date && segment.date !== dataset.date) {
+      errors.push(`${segment.source} 的实际发布版本是 ${dataset.date}，与计划的 ${segment.date} 不一致`);
+      continue;
+    }
     buffers.push(dataset.bytes);
     segments.push({
       element: dataset.symbol,
+      key: segment.key ?? segment.variant,
       variant: dataset.variant,
       titel: dataset.titel,
+      date: dataset.date ?? '',
       functional: dataset.functional,
       zval: dataset.zval,
       enmax: dataset.enmax,
@@ -264,8 +337,10 @@ export function summarizePotcarPlan(plan, assembly, extra = {}) {
     version: plan?.version ?? '',
     segments: (assembly?.segments ?? []).map((segment) => ({
       element: segment.element,
+      key: segment.key ?? segment.variant,
       variant: segment.variant,
       titel: segment.titel,
+      date: segment.date ?? '',
       functional: segment.functional,
       zval: segment.zval,
       enmax: segment.enmax,

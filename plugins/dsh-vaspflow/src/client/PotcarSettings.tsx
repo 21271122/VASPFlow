@@ -77,8 +77,7 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
     return () => { active = false; };
   }, [open, adopt]);
 
-  const collections = useMemo<PotcarCollection[]>(() => view?.library.collections ?? [], [view]);
-  const scanErrors = view?.scanErrors ?? [];
+  const collections = useMemo<PotcarCollection[]>(() => view?.library.collections ?? [], [view]);  const scanErrors = view?.scanErrors ?? [];
   const libraryErrors = view?.library.errors ?? [];
   /** A single scanned set is the obvious default; never override a saved choice. */
   const effectiveDefault = effectiveDefaultCollection(collections, defaultId);
@@ -238,7 +237,7 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
                         style={{ maxWidth: 220 }}
                       />
                     </div>
-                    {collection.mismatches.length > 0 && (
+                    {collection.mismatches?.length > 0 && (
                       <details className="vfp-potcar-note" open>
                         <summary>目录名与 TITEL 不一致（{collection.mismatches.length}）</summary>
                         <ul>
@@ -250,10 +249,44 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
                         </ul>
                       </details>
                     )}
-                    {collection.errors.length > 0 && (
+                    {collection.errors?.length > 0 && (
                       <details className="vfp-potcar-note" open>
                         <summary>读取问题（{collection.errors.length}）</summary>
                         <ul>{collection.errors.map((line, index) => <li key={`${collection.id}-err-${index}`}>{line}</li>)}</ul>
+                      </details>
+                    )}
+                    {collection.collisions?.length > 0 && (
+                      <details className="vfp-potcar-note" open>
+                        <summary>同名变体需要按目录选择（{collection.collisions.length}）</summary>
+                        <ul>
+                          {collection.collisions.map((collision) => (
+                            <li key={`${collection.id}-col-${collision.key}`}>
+                              {collision.element} 的「{variantLabel(collision.variant)}」有多个发布版本，选择时使用目录名 <b>{collision.key}</b>
+                              {collision.date ? `（${collision.date}）` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    {collection.functionalOutliers?.length > 0 && (
+                      <details className="vfp-potcar-note" open>
+                        <summary>集合内泛函不一致（{collection.functionalOutliers.length}）</summary>
+                        <ul>
+                          {collection.functionalOutliers.map((outlier) => (
+                            <li key={`${collection.id}-fn-${outlier.folder}`}>
+                              {outlier.folder} 是 {outlier.functional}，其余多为 {outlier.majority}；混用会降低结果可比性
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    {collection.legacy?.length > 0 && (
+                      <details className="vfp-potcar-note">
+                        <summary>旧式 POTCAR.Z 未索引（{collection.legacy.length}）</summary>
+                        <ul>
+                          <li>这些目录只有 POTCAR.Z（Unix compress 压缩），需要先解压成 POTCAR 才能使用。</li>
+                          <li>{collection.legacy.slice(0, 12).join('、')}{collection.legacy.length > 12 ? ` …另有 ${collection.legacy.length - 12} 个` : ''}</li>
+                        </ul>
                       </details>
                     )}
                     <details className="vfp-potcar-note">
@@ -262,7 +295,7 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
                         {Object.keys(collection.elements).sort().map((element) => (
                           <li key={`${collection.id}-${element}`}>
                             <b>{element}</b>
-                            <span>{collection.elements[element].map((variant) => variantLabel(variant.variant)).join('、')}</span>
+                            <span>{collection.elements[element].map((variant) => (variant.collides ? `${variant.key}（${variant.date || '同名'}）` : variantLabel(variant.variant))).join('、')}</span>
                           </li>
                         ))}
                       </ul>
@@ -284,7 +317,6 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
               ? <div className="vfp-potcar-empty">这个集合里每个元素都只有一个势，无需选择。</div>
               : <ul className="vfp-potcar-mappings">
                 {mappingRows.map((row) => {
-                  const bare = row.variants.some((variant) => variant.variant === '');
                   const current = Object.prototype.hasOwnProperty.call(mappings, row.element) ? mappings[row.element] : undefined;
                   return (
                     <li key={`map-${row.element}`}>
@@ -300,12 +332,12 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
                           if (value === undefined) { chooseVariant(row.element, undefined); return; }
                           chooseVariant(row.element, String(value) === BARE_OPTION ? '' : String(value));
                         }}
-                        options={row.variants
-                          .filter((variant) => variant.variant !== '' || bare)
-                          .map((variant) => ({
-                            value: variant.variant === '' ? BARE_OPTION : variant.variant,
-                            label: `${variant.variant === '' ? '默认（裸元素）' : variant.variant} · ENMAX ${variant.enmax ?? '—'}`,
-                          }))}
+                        options={row.variants.map((variant) => ({
+                          // The key is what a build selects: the variant name, or
+                          // the folder when two releases share one variant name.
+                          value: variant.variant === '' && !variant.collides ? BARE_OPTION : (variant.key ?? variant.variant),
+                          label: `${variant.collides ? (variant.folder ?? variant.key) : (variant.variant === '' ? '默认（裸元素）' : variant.variant)}${variant.date ? ` · ${variant.date}` : ''} · ENMAX ${variant.enmax ?? '—'}`,
+                        }))}
                       />
                       {current === undefined && <span className="vfp-potcar-muted">未选择</span>}
                     </li>

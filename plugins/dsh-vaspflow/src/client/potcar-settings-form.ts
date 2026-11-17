@@ -20,7 +20,17 @@ import type { PotcarSettingsPatch } from './api';
 export interface PotcarFormCollection {
   id: string;
   name: string;
-  elements: Record<string, Array<{ variant: string; titel?: string; enmax?: number | null }>>;
+  elements: Record<string, Array<{
+    /** What a build selects: the variant name, or the folder on a collision. */
+    key: string;
+    variant: string;
+    titel?: string;
+    date?: string;
+    folder?: string;
+    /** True when another dataset of this element carries the same variant name. */
+    collides?: boolean;
+    enmax?: number | null;
+  }>>;
 }
 
 /** Everything the user can change in the dialog. */

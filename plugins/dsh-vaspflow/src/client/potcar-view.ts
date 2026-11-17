@@ -16,10 +16,15 @@ import type { PotcarPlan } from './store';
 export interface PotcarSegmentView {
   /** The element POSCAR asked for (`Ti`). */
   element: string;
-  /** The chosen variant, `默认` for the bare element. */
-  variant: string;
+  /**
+   * The name that identifies the chosen dataset: the variant (`Ti_pv`), or the
+   * folder key when two releases share one variant name (`O_GW_new`).
+   */
+  label: string;
   /** The dataset's own TITEL (`Ti_pv`). */
   titel: string;
+  /** Release date from TITEL (`08Apr2002`), which tells two same-named releases apart. */
+  date: string;
   /** `ZVAL 10 · ENMAX 274.729 eV`, with `—` for a missing value. */
   detail: string;
   /** Abbreviated content hash of this segment. */
@@ -32,6 +37,21 @@ export interface PotcarSegmentView {
 export function variantLabel(variant?: string | null): string {
   const value = typeof variant === 'string' ? variant.trim() : '';
   return value === '' ? '默认' : value;
+}
+
+/**
+ * The name to show for one selected dataset.
+ *
+ * A variant that identifies exactly one dataset is shown by its variant; a
+ * colliding one is shown by the key that selected it (`O_GW_new`), because the
+ * variant alone would not say which release was used.
+ */
+export function segmentLabel(segment?: { variant?: string; key?: string; titel?: string } | null): string {
+  const key = typeof segment?.key === 'string' ? segment.key.trim() : '';
+  const variant = typeof segment?.variant === 'string' ? segment.variant.trim() : '';
+  const titel = typeof segment?.titel === 'string' ? segment.titel.trim() : '';
+  if (key !== '' && key !== variant) return key;
+  return titel || key || variant;
 }
 
 /** A number as the plan shows it, or `—` when the header had none. */
@@ -61,8 +81,9 @@ export function potcarSegments(plan?: PotcarPlan | null): PotcarSegmentView[] {
   const segments = Array.isArray(plan?.segments) ? plan!.segments! : [];
   return segments.map((segment) => ({
     element: String(segment?.element ?? ''),
-    variant: variantLabel(segment?.variant),
+    label: segmentLabel(segment) || String(segment?.element ?? ''),
     titel: String(segment?.titel ?? segment?.element ?? ''),
+    date: String(segment?.date ?? ''),
     detail: `ZVAL ${formatNumber(segment?.zval)} · ENMAX ${formatNumber(segment?.enmax)} eV`,
     hash: shortHash(segment?.sha256),
     source: String(segment?.source ?? ''),
@@ -85,7 +106,7 @@ export function potcarPlanLines(plan?: PotcarPlan | null): string[] {
   lines.push(`势库集合：${potcarAssemblyTitle(plan)}`);
   const segments = Array.isArray(plan.segments) ? plan.segments : [];
   if (segments.length > 0) {
-    lines.push(`物种顺序：${segments.map((segment) => variantLabel(segment?.titel || segment?.element)).join(' + ')}（${segments.length} 段，按 POSCAR 顺序）`);
+    lines.push(`物种顺序：${segments.map((segment) => segmentLabel(segment) || segment?.element || '').join(' + ')}（${segments.length} 段，按 POSCAR 顺序）`);
   }
   if (typeof plan.maxEnmax === 'number' && Number.isFinite(plan.maxEnmax)) {
     lines.push(`最大 ENMAX：${formatNumber(plan.maxEnmax)} eV（仅供参考；ENCUT 仍按你的收敛测试设定）`);
@@ -96,7 +117,11 @@ export function potcarPlanLines(plan?: PotcarPlan | null): string[] {
   }
   const needsChoice = Array.isArray(plan.needsChoice) ? plan.needsChoice : [];
   if (needsChoice.length > 0) {
-    lines.push(`需要确认变体：${needsChoice.map((entry) => `${entry?.element ?? ''}（${(entry?.variants ?? []).map(variantLabel).join('、')}）`).join('；')}`);
+    lines.push(`需要确认变体：${needsChoice.map((entry) => {
+      const options = (entry?.options ?? []).map((option) => option?.label).filter(Boolean);
+      const names = options.length > 0 ? options : (entry?.variants ?? []).map(variantLabel);
+      return `${entry?.element ?? ''}（${names.join('、')}）`;
+    }).join('；')}`);
   }
   if (plan.targetState) lines.push(`目标 POTCAR：${targetStateLabel(plan.targetState)}`);
   return lines;
@@ -112,7 +137,7 @@ export function potcarAssemblyClause(plan?: PotcarPlan | null): string {
   if (!plan || typeof plan !== 'object') return '';
   const segments = Array.isArray(plan.segments) ? plan.segments : [];
   if (segments.length === 0 && !plan.error) return '';
-  const order = segments.map((segment) => variantLabel(segment?.titel || segment?.element)).join(' + ');
+  const order = segments.map((segment) => segmentLabel(segment) || segment?.element || '').filter(Boolean).join(' + ');
   const head = `POTCAR 组装 ${potcarAssemblyTitle(plan)}`;
   return order === '' ? head : `${head}：${order}`;
 }

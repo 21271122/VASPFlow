@@ -29,9 +29,23 @@ const HEADER_LINE_LIMIT = 400;
 
 /** `PAW_PBE`, `PAW_GGA`, `US`, `OEPC`, ... — recorded but never interpreted. */
 const FUNCTIONAL_RE = /^[A-Z][A-Z0-9_]*$/;
-const ELEMENT_DIR_RE = /^([A-Z][a-z]?)(?:_([A-Za-z0-9]+))?$/;
+/**
+ * An element directory: the symbol followed by an optional variant suffix.
+ *
+ * The suffix may contain underscores and dots, and need not be separated by one:
+ * real `potpaw_PBE.54` ships `Ag_sv_GW`, `C_GW_new`, `Ti_pv`, and the
+ * fractional-charge hydrogen potentials `H.25`, `H1.25`. A pattern that required
+ * an underscore turned 96 valid folders into "not an element" errors, and one
+ * that kept the dot inside the symbol made `H.25` an element no POSCAR can name.
+ */
+const ELEMENT_DIR_RE = /^([A-Z][a-z]?)_?([A-Za-z0-9_.]+)?$/;
+/** The same rule applied to a TITEL: leading symbol, everything else is the variant. */
+const SYMBOL_RE = /^([A-Z][a-z]?)_?(.*)$/;
 const TERMINATOR_RE = /^End of Dataset$/i;
-const TITEL_RE = /^\s*TITEL\s*=\s*(\S+)\s+(\S+)/;
+/** TITEL carries functional, name and release date; the date is the real identity. */
+const TITEL_RE = /^\s*TITEL\s*=\s*(\S+)\s+(\S+)(?:\s+(\S+))?/;
+/** Legacy `compress(1)` output, still shipped by the old PW91 sets. */
+const LEGACY_COMPRESSED = 'POTCAR.Z';
 // ZVAL shares its line with POMASS in real POTCAR files, so it is matched
 // anywhere in the line rather than only at its start.
 const ZVAL_RE = /ZVAL\s*=\s*([-+]?\d+(?:\.\d*)?)/;
@@ -97,6 +111,7 @@ export function splitPotcarDatasets(buffer) {
 function parseDatasetMetadata(lines) {
   let titel = null;
   let functional = '';
+  let date = '';
   let zval = null;
   let enmax = null;
   const limit = Math.min(lines.length, HEADER_LINE_LIMIT);
@@ -107,11 +122,13 @@ function parseDatasetMetadata(lines) {
       if (match) {
         functional = match[1];
         titel = match[2];
+        date = match[3] ?? '';
       } else if (i === 0) {
         const title = TITLE_LINE_RE.exec(line);
         if (title && FUNCTIONAL_RE.test(title[1])) {
           functional = title[1];
           titel = title[2];
+          date = title[3] ?? '';
         }
       }
     }
@@ -125,9 +142,13 @@ function parseDatasetMetadata(lines) {
     }
     if (titel !== null && zval !== null && enmax !== null) break;
   }
-  const symbol = titel ? titel.split('_')[0] : '';
-  const variant = titel ? titel.split('_').slice(1).join('_') : '';
-  return { titel: titel ?? '', functional, symbol, variant, zval, enmax };
+  // Split the TITEL name the way VASP names its files: the element symbol comes
+  // first, everything after it (with or without a separating underscore) is the
+  // variant. `H.25` is therefore hydrogen variant `.25`, not an element "H.25".
+  const split = SYMBOL_RE.exec(titel ?? '');
+  const symbol = split ? split[1] : '';
+  const variant = split ? (split[2] ?? '') : '';
+  return { titel: titel ?? '', functional, symbol, variant, date, zval, enmax };
 }
 
 /** A stable identity for a collection id: the posix relative path within the root. */
@@ -239,7 +260,15 @@ export function readPotcarHeader(path) {
     return failed;
   }
   const header = parseDatasetMetadata(splitBufferLines(head));
-  const result = { ...header, compressed, error: header.symbol ? null : '势文件缺少可识别的 TITEL' };
+  // Some shipped potentials carry no `TITEL` at all (the all-electron `H_AE` has
+  // a bare "H  1/r potential" line), so the first line is quoted back: the user
+  // can then tell what the file is instead of reading a bare "unparseable".
+  const firstLine = head.toString('utf8').split('\n')[0]?.trim().slice(0, 60) ?? '';
+  const result = {
+    ...header,
+    compressed,
+    error: header.symbol ? null : `势文件缺少可识别的 TITEL${firstLine ? `（首行：${firstLine}）` : ''}`,
+  };
   fileCache.set(key, result);
   return result;
 }
@@ -269,20 +298,45 @@ function listDirectories(path) {
 }
 
 /**
+ * Give every candidate of one element a selection key that identifies it alone.
+ *
+ * The variant name from TITEL is the natural key (`Ti` + `pv`), and it is kept
+ * whenever it names exactly one dataset. Real sets do break that: `O_GW` ships
+ * two releases whose TITEL is literally `O_GW` (28Sep2005 and 19Mar2012), and
+ * `He_AE` carries a TITEL of plain `He`, colliding with the PAW `He`. A
+ * collision falls back to the folder name, which is unique by construction, so
+ * the user is always asked to choose instead of silently getting one of them.
+ * @param candidates - every candidate of one element, in display order.
+ */
+function assignSelectionKeys(candidates) {
+  const counts = new Map();
+  for (const candidate of candidates) {
+    counts.set(candidate.variant, (counts.get(candidate.variant) ?? 0) + 1);
+  }
+  for (const candidate of candidates) {
+    candidate.collides = (counts.get(candidate.variant) ?? 0) > 1;
+    candidate.key = candidate.collides ? candidate.folder : candidate.variant;
+  }
+}
+
+/**
  * Index one element collection: folder -> candidates, keyed by the TITEL's
  * element symbol.
  * @param collectionPath - directory whose children are element directories.
- * @returns `{ elements, mismatches, errors }`.
+ * @returns `{ elements, mismatches, errors, legacy, collisions }`.
  */
 export function indexCollection(collectionPath) {
   const elements = {};
   const mismatches = [];
   const errors = [];
+  /** Folders holding only a legacy `POTCAR.Z`, which needs decompressing first. */
+  const legacy = [];
   for (const folder of listDirectories(collectionPath)) {
     const folderMatch = ELEMENT_DIR_RE.exec(folder);
     const file = potcarFileIn(join(collectionPath, folder));
     if (!file) {
       // Not every directory in a set is an element (e.g. `hidden`, `docs`).
+      if (fs.existsSync(join(collectionPath, folder, LEGACY_COMPRESSED))) legacy.push(folder);
       continue;
     }
     if (!folderMatch) {
@@ -294,13 +348,14 @@ export function indexCollection(collectionPath) {
       continue;
     }
     if (folderMatch && (folderMatch[1] !== header.symbol || (folderMatch[2] ?? '') !== header.variant)) {
-      mismatches.push({ folder, symbol: header.symbol, variant: header.variant, path: file });
+      mismatches.push({ folder, symbol: header.symbol, variant: header.variant, date: header.date, path: file });
     }
     const candidate = {
       element: header.symbol,
       variant: header.variant,
       titel: header.titel,
       functional: header.functional,
+      date: header.date,
       zval: header.zval,
       enmax: header.enmax,
       compressed: header.compressed,
@@ -316,8 +371,13 @@ export function indexCollection(collectionPath) {
       if (right.variant === '') return 1;
       return left.variant.localeCompare(right.variant);
     });
+    assignSelectionKeys(elements[symbol]);
   }
-  return { elements, mismatches, errors };
+  const collisions = Object.values(elements)
+    .flat()
+    .filter((candidate) => candidate.collides)
+    .map((candidate) => ({ element: candidate.element, variant: candidate.variant, key: candidate.key, date: candidate.date }));
+  return { elements, mismatches, errors, legacy, collisions };
 }
 
 /**
@@ -366,8 +426,11 @@ export function scanPotcarLibrary(rootPath) {
       elements: index.elements,
       mismatches: index.mismatches,
       errors: forErrors,
+      legacy: index.legacy,
+      collisions: index.collisions,
       elementCount: Object.keys(index.elements).length,
       functional: commonFunctional(index.elements),
+      functionalOutliers: functionalOutliers(index.elements),
     };
   });
   return { collections, errors };
@@ -383,6 +446,34 @@ function commonFunctional(elements) {
 }
 
 /**
+ * Candidates whose functional differs from the set's majority.
+ *
+ * `potpaw_PBE.54` ships one `PAW_GGA` dataset among 325 `PAW_PBE` ones; mixing
+ * functionals inside one POTCAR is a scientific error, so it is named.
+ * @param elements - indexed candidates per element.
+ * @returns one row per deviating candidate, or an empty array.
+ */
+function functionalOutliers(elements) {
+  const tally = new Map();
+  for (const candidates of Object.values(elements)) {
+    for (const candidate of candidates) {
+      if (candidate.functional) tally.set(candidate.functional, (tally.get(candidate.functional) ?? 0) + 1);
+    }
+  }
+  if (tally.size <= 1) return [];
+  const majority = [...tally.entries()].sort((left, right) => right[1] - left[1])[0][0];
+  const rows = [];
+  for (const candidates of Object.values(elements)) {
+    for (const candidate of candidates) {
+      if (candidate.functional && candidate.functional !== majority) {
+        rows.push({ element: candidate.element, folder: candidate.folder, functional: candidate.functional, majority });
+      }
+    }
+  }
+  return rows;
+}
+
+/**
  * Compact, JSON-safe library view for the UI and tool results.
  * @param scan - the result of {@link scanPotcarLibrary}.
  * @returns collections with per-element variant lists (no file contents).
@@ -394,14 +485,24 @@ export function summarizeLibrary(scan) {
       name: collection.name,
       path: collection.path,
       functional: collection.functional,
+      functionalOutliers: collection.functionalOutliers ?? [],
       elementCount: collection.elementCount,
       errors: collection.errors,
       mismatches: collection.mismatches,
+      legacy: collection.legacy ?? [],
+      collisions: collection.collisions ?? [],
       elements: Object.fromEntries(Object.entries(collection.elements).map(([symbol, candidates]) => [
         symbol,
         candidates.map((candidate) => ({
+          // `key` is what a build request selects: the variant name, or the
+          // folder when two datasets share one variant name.
+          key: candidate.key ?? candidate.variant,
           variant: candidate.variant,
           titel: candidate.titel,
+          date: candidate.date ?? '',
+          functional: candidate.functional,
+          folder: candidate.folder,
+          collides: candidate.collides === true,
           zval: candidate.zval,
           enmax: candidate.enmax,
           compressed: candidate.compressed,

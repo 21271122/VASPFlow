@@ -26,15 +26,15 @@ import {
 } from './potcar-builder.js';
 
 /** One synthetic POTCAR dataset, in the real file's header/terminator shape. */
-export function syntheticPotcar({ functional = 'PAW_PBE', titel = 'Ti', zval = 12, enmax = 274.729, body = [] } = {}) {
+export function syntheticPotcar({ functional = 'PAW_PBE', titel = 'Ti', zval = 12, enmax = 274.729, date = '06Sep2000', body = [] } = {}) {
   const element = titel.split('_')[0];
   return [
-    `  ${functional} ${titel} 06Sep2000`,
+    `  ${functional} ${titel} ${date}`,
     '   11.0000000000000',
     ' parameters from PSCTR are:',
     `   VRHFIN =${element}: d3 s2 p0`,
     '   LEXCH  = PE',
-    `   TITEL  = ${functional} ${titel} 06Sep2000`,
+    `   TITEL  = ${functional} ${titel} ${date}`,
     '   POMASS =  47.880; ZVAL   =  ' + Number(zval).toFixed(3) + '    mass and valenz',
     ...body,
     `   ENMAX  =  ${Number(enmax).toFixed(3)}; ENMIN  =  ${(enmax * 0.75).toFixed(3)} eV`,
@@ -332,4 +332,198 @@ test('target comparison and atomic replace', () => {
   assert.deepEqual(fs.readdirSync(blockedDir).filter((name) => name.startsWith('.')), [], 'the temporary file is removed after a failure');
   assert.deepEqual(fs.readdirSync(blockedDir), ['POTCAR'], 'the blocking directory is left exactly as it was');
   assert.ok(fs.readFileSync(target).equals(buffer), 'another task target is unaffected');
+});
+
+// ---- real `potpaw_PBE.54` shapes -------------------------------------------
+// These four cases are what the shipped set actually contains and what broke the
+// first indexer: underscore variants, same-TITEL releases, all-electron folders,
+// a stray functional, and legacy `.Z` archives.
+
+test('underscore variants are indexed, not reported as bad folder names', () => {
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', {
+    Ti: { titel: 'Ti' },
+    Ti_pv: { titel: 'Ti_pv', zval: 10 },
+    Ag_sv_GW: { titel: 'Ag_sv_GW' },
+    'At_d_GW': { titel: 'At_d_GW' },
+    C_GW_new: { titel: 'C_GW_new' },
+  });
+  clearPotcarCache();
+  const index = indexCollection(collection);
+
+  assert.deepEqual(index.errors, [], 'a suffix with underscores is a valid variant, not an error');
+  assert.deepEqual(Object.keys(index.elements).sort(), ['Ag', 'At', 'C', 'Ti']);
+  assert.deepEqual(index.elements.Ag.map((candidate) => candidate.variant), ['sv_GW']);
+  assert.deepEqual(index.elements.C.map((candidate) => candidate.variant), ['GW_new']);
+  assert.deepEqual(index.elements.Ti.map((candidate) => candidate.variant), ['', 'pv'], 'the plain variant still sorts first');
+});
+
+test('two releases sharing one TITEL are both selectable and never guessed', () => {
+  // `potpaw_PBE.54` ships `O_GW` (28Sep2005) and `O_GW_new` (19Mar2012); both
+  // files carry TITEL `PAW_PBE O_GW`, so the variant name alone is ambiguous.
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', {
+    O: { titel: 'O', zval: 6 },
+    O_GW: { titel: 'O_GW', date: '28Sep2005' },
+    O_GW_new: { titel: 'O_GW', date: '19Mar2012' },
+  });
+  clearPotcarCache();
+  const index = indexCollection(collection);
+  const keys = index.elements.O.map((candidate) => candidate.key);
+  assert.deepEqual(keys, ['', 'O_GW', 'O_GW_new'], 'a colliding variant is keyed by its folder');
+  assert.deepEqual(index.elements.O.filter((candidate) => candidate.collides).map((candidate) => candidate.date), ['28Sep2005', '19Mar2012']);
+  assert.equal(index.collisions.length, 2, 'both colliding candidates are reported');
+
+  const indexed = collectionIndex(collection);
+  // Asking for the bare variant name must not silently pick one of them.
+  const ambiguous = planPotcarAssembly({ species: ['O'], collection: indexed, variants: { O: 'GW' } });
+  assert.equal(ambiguous.ok, false);
+  assert.match(ambiguous.errors.join(''), /需要确认变体/);
+  assert.deepEqual(
+    ambiguous.ambiguous[0].options.map((option) => option.key),
+    ['O_GW', 'O_GW_new'],
+    'both releases are offered by their folder key',
+  );
+  assert.match(ambiguous.ambiguous[0].options.map((option) => option.label).join(''), /28Sep2005.*19Mar2012/, 'the release dates are shown so the choice is informed');
+
+  // The explicit folder key selects exactly that release.
+  const older = planPotcarAssembly({ species: ['O'], collection: indexed, variants: { O: 'O_GW' } });
+  assert.equal(older.ok, true, older.errors.join('；'));
+  assert.equal(older.segments[0].key, 'O_GW');
+  const newer = planPotcarAssembly({ species: ['O'], collection: indexed, variants: { O: 'O_GW_new' } });
+  assert.equal(newer.ok, true, newer.errors.join('；'));
+  assert.equal(newer.segments[0].key, 'O_GW_new');
+  assert.notEqual(older.segments[0].source, newer.segments[0].source, 'the two releases are different files');
+
+  // The default (bare) potential is still found without a decision.
+  const plain = planPotcarAssembly({ species: ['O'], collection: indexed });
+  assert.equal(plain.ok, true, plain.errors.join('；'));
+  assert.equal(plain.segments[0].variant, '');
+});
+
+test('an all-electron folder that claims the bare TITEL cannot shadow the PAW one', () => {
+  // `He` and `He_AE` both carry TITEL `PAW_PBE He 05Jan2001`; picking either by
+  // accident changes the calculation, so the user has to name one.
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', {
+    He: { titel: 'He', date: '05Jan2001' },
+    He_AE: { titel: 'He', date: '05Jan2001' },
+  });
+  clearPotcarCache();
+  const index = indexCollection(collection);
+  assert.deepEqual(index.elements.He.map((candidate) => candidate.key), ['He', 'He_AE']);
+
+  const undecided = planPotcarAssembly({ species: ['He'], collection: collectionIndex(collection) });
+  assert.equal(undecided.ok, false, 'a bare request must not choose between them');
+  assert.match(undecided.errors.join(''), /需要确认变体/);
+  assert.doesNotMatch(undecided.errors.join(''), /缺少势文件/, 'the files exist; this is a choice, not a gap');
+  assert.deepEqual(undecided.ambiguous[0].options.map((option) => option.key), ['He', 'He_AE'], 'both options are offered');
+
+  const paW = planPotcarAssembly({ species: ['He'], collection: collectionIndex(collection), variants: { He: 'He' } });
+  assert.equal(paW.ok, true, paW.errors.join('；'));
+  assert.equal(paW.segments[0].source.includes('He'), true);
+});
+
+test('fractional-charge hydrogen is a variant of H, not an element named H.25', () => {
+  // `potpaw_PBE.54` ships `H.25`, `H.5`, `H1.25` … as PAW_PBE potentials whose
+  // TITEL keeps the fraction in the name. A POSCAR says `H`, so they must land
+  // under H with the fraction as the variant; otherwise they can never be used.
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', {
+    H: { titel: 'H' },
+    'H.25': { titel: 'H.25' },
+    'H1.25': { titel: 'H1.25' },
+    'H_GW': { titel: 'H_GW' },
+  });
+  clearPotcarCache();
+  const index = indexCollection(collection);
+
+  assert.deepEqual(Object.keys(index.elements), ['H'], 'no fake element named H.25');
+  assert.deepEqual(
+    index.elements.H.map((candidate) => candidate.variant),
+    ['', '.25', '1.25', 'GW'],
+    'the leading symbol is the element; the rest is the variant',
+  );
+  assert.deepEqual(index.elements.H.map((candidate) => candidate.folder), ['H', 'H.25', 'H1.25', 'H_GW']);
+
+  // A plain POSCAR `H` still resolves to the ordinary potential.
+  const plain = planPotcarAssembly({ species: ['H'], collection: collectionIndex(collection) });
+  assert.equal(plain.ok, true, plain.errors.join('；'));
+  assert.equal(plain.segments[0].variant, '');
+
+  // Asking for the fraction selects that potential, by variant or by folder.
+  const fraction = planPotcarAssembly({ species: ['H'], collection: collectionIndex(collection), variants: { H: '.25' } });
+  assert.equal(fraction.ok, true, fraction.errors.join('；'));
+  assert.match(fraction.segments[0].source, /H\.25/);
+  const byFolder = planPotcarAssembly({ species: ['H'], collection: collectionIndex(collection), variants: { H: 'H1.25' } });
+  assert.equal(byFolder.ok, true, byFolder.errors.join('；'));
+  assert.match(byFolder.segments[0].source, /H1\.25/);
+});
+
+test('a potential with no TITEL is reported with its first line, not silently dropped', () => {
+  // The all-electron `H_AE` starts with `H  1/r potential` and has no TITEL.
+  const root = tempRoot();
+  const collection = join(root, 'set');
+  fs.mkdirSync(join(collection, 'H'), { recursive: true });
+  fs.writeFileSync(join(collection, 'H', 'POTCAR'), syntheticPotcar({ titel: 'H' }), 'utf8');
+  fs.mkdirSync(join(collection, 'H_AE'), { recursive: true });
+  fs.writeFileSync(join(collection, 'H_AE', 'POTCAR'), '  H  1/r potential\n  1.00000000000000000\n  parameters from PSCTR are:\n', 'utf8');
+  clearPotcarCache();
+
+  const index = indexCollection(collection);
+  assert.equal(index.errors.length, 1);
+  assert.match(index.errors[0], /H_AE/);
+  assert.match(index.errors[0], /缺少可识别的 TITEL/);
+  assert.match(index.errors[0], /1\/r potential/, 'the first line is quoted so the user can tell what the file is');
+  assert.deepEqual(Object.keys(index.elements), ['H'], 'the unparseable file does not invent an element');
+});
+test('a set whose functional is mixed names the deviating dataset', () => {
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', {
+    Ru: { titel: 'Ru', functional: 'PAW_PBE' },
+    Ru_sv: { titel: 'Ru_sv', functional: 'PAW_GGA' },
+    O: { titel: 'O', functional: 'PAW_PBE' },
+  });
+  clearPotcarCache();
+  const scan = scanPotcarLibrary(root);
+  const indexed = scan.collections[0];
+  assert.equal(indexed.functional, '混合');
+  assert.deepEqual(indexed.functionalOutliers.map((row) => row.folder), ['Ru_sv']);
+  assert.equal(indexed.functionalOutliers[0].majority, 'PAW_PBE');
+
+  const summary = summarizeLibrary(scan);
+  assert.deepEqual(summary.collections[0].functionalOutliers.map((row) => row.folder), ['Ru_sv']);
+});
+
+test('a legacy POTCAR.Z folder is reported as needing decompression, not silently skipped', () => {
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', { O: { titel: 'O' } });
+  fs.mkdirSync(join(collection, 'Ac'), { recursive: true });
+  fs.writeFileSync(join(collection, 'Ac', 'POTCAR.Z'), Buffer.from([0x1f, 0x9d, 0x00]), 'binary');
+  clearPotcarCache();
+
+  const index = indexCollection(collection);
+  assert.deepEqual(index.legacy, ['Ac'], 'the folder is named so the user can decompress it');
+  assert.deepEqual(index.errors, [], 'a legacy archive is not a parse error');
+  const summary = summarizeLibrary(scanPotcarLibrary(root));
+  assert.deepEqual(summary.collections[0].legacy, ['Ac']);
+});
+
+test('the date is part of a dataset identity, so a swapped release is caught', () => {
+  const root = tempRoot();
+  const collection = writeCollection(root, 'set', {
+    O: { titel: 'O', zval: 6 },
+    O_GW: { titel: 'O_GW', date: '28Sep2005' },
+  });
+  clearPotcarCache();
+  const plan = planPotcarAssembly({ species: ['O'], collection: collectionIndex(collection), variants: { O: 'O_GW' } });
+  assert.equal(plan.ok, true, plan.errors.join('；'));
+  assert.equal(plan.segments[0].date, '28Sep2005');
+
+  // Overwrite the file with another release of the same TITEL after planning.
+  fs.writeFileSync(join(collection, 'O_GW', 'POTCAR'), syntheticPotcar({ titel: 'O_GW', date: '19Mar2012' }), 'utf8');
+  clearPotcarCache();
+  const stale = assemblePotcar(plan);
+  assert.equal(stale.ok, false, 'a release swap must not be assembled as if nothing changed');
+  assert.match(stale.errors.join(''), /发布版本|不一致/);
 });

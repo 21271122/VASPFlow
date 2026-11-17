@@ -41,8 +41,12 @@ export interface PotcarPlan {
   /** Species groups in POSCAR order, each with the resolved variant and source. */
   segments: Array<{
     element: string;
+    /** What selected this dataset: the variant name, or its folder on a collision. */
+    key?: string;
     variant?: string;
     titel?: string;
+    /** Release date from TITEL; two releases can share a TITEL. */
+    date?: string;
     functional?: string;
     zval?: number | null;
     enmax?: number | null;

@@ -87,12 +87,26 @@ test('each segment shows its TITEL, ZVAL/ENMAX, hash and source', () => {
   const rows = potcarSegments(plan());
   assert.equal(rows.length, 2);
   assert.deepEqual(rows.map((row) => row.titel), ['Ti_pv', 'O']);
-  assert.equal(rows[0].variant, 'pv');
-  assert.equal(rows[1].variant, '默认', 'the bare variant is spelled out, not left empty');
+  assert.equal(rows[0].label, 'Ti_pv', 'the full TITEL name identifies the dataset');
+  assert.equal(rows[1].label, 'O');
   assert.equal(rows[0].detail, 'ZVAL 10 · ENMAX 274.729 eV');
   assert.equal(rows[0].hash, 'a'.repeat(12));
   assert.match(rows[0].source, /Ti_pv/);
   assert.deepEqual(potcarSegments(null), [], 'no plan means no rows');
+});
+
+test('a colliding variant is shown by the key that selected it, with its date', () => {
+  // `O_GW` (28Sep2005) and `O_GW_new` (19Mar2012) share the TITEL `O_GW`, so the
+  // TITEL alone would not say which release a build used.
+  const rows = potcarSegments(plan({
+    segments: [
+      { element: 'O', key: 'O_GW', variant: 'GW', titel: 'O_GW', date: '28Sep2005', zval: 6, enmax: 400, source: 'D:/pot/O_GW/POTCAR', sha256: 'd'.repeat(64) },
+      { element: 'O', key: 'O_GW_new', variant: 'GW', titel: 'O_GW', date: '19Mar2012', zval: 6, enmax: 400, source: 'D:/pot/O_GW_new/POTCAR', sha256: 'e'.repeat(64) },
+    ],
+  }));
+  assert.deepEqual(rows.map((row) => row.label), ['O_GW', 'O_GW_new'], 'the folder key distinguishes the two releases');
+  assert.deepEqual(rows.map((row) => row.date), ['28Sep2005', '19Mar2012']);
+  assert.deepEqual(rows.map((row) => row.titel), ['O_GW', 'O_GW'], 'both really are TITEL O_GW');
 });
 
 test('the plan lines name the set, version, order, ENMAX and target state', () => {

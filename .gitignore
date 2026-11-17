@@ -54,6 +54,14 @@ preset-construction/build/sample-vasp/
 /.dsh-acl-recovery/
 plugins/dsh-vaspflow/.vaspflow-development
 
+# ---- VASP pseudopotentials: NEVER commit ----
+# `potpaw_*` datasets are VASP copyright, licensed per user; redistributing them
+# (including by committing them here) violates the VASP license. Keep a local
+# copy only, and point the plugin's POTCAR library setting at it.
+/POTCAR/
+*.tar.gz
+*.zip
+
 # ---- local DSH launch scripts ----
 /启动-开发测试版.bat
 /启动-正式用户版.bat

@@ -121,8 +121,16 @@ export interface FileContentResponse {
 
 /** One indexed POTCAR of an element, as the library view reports it (no content). */
 export interface PotcarVariant {
+  /** What a build request selects: the variant name, or the folder on a collision. */
+  key: string;
   variant: string;
   titel: string;
+  /** Release date from TITEL (`08Apr2002`); two releases can share a TITEL. */
+  date: string;
+  functional: string;
+  folder: string;
+  /** True when another dataset of this element carries the same variant name. */
+  collides: boolean;
   zval: number | null;
   enmax: number | null;
   compressed: boolean;
@@ -134,9 +142,15 @@ export interface PotcarCollection {
   name: string;
   path: string;
   functional: string;
+  /** Candidates whose functional differs from the set's majority. */
+  functionalOutliers: Array<{ element: string; folder: string; functional: string; majority: string }>;
   elementCount: number;
   errors: string[];
-  mismatches: Array<{ folder: string; symbol: string; variant: string; path: string }>;
+  mismatches: Array<{ folder: string; symbol: string; variant: string; date?: string; path: string }>;
+  /** Folders holding only a legacy `POTCAR.Z`. */
+  legacy: string[];
+  /** Datasets sharing one variant name; they are selected by folder. */
+  collisions: Array<{ element: string; variant: string; key: string; date: string }>;
   elements: Record<string, PotcarVariant[]>;
 }
 

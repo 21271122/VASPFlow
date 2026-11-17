@@ -61788,6 +61788,13 @@ function variantLabel(variant) {
   const value = typeof variant === "string" ? variant.trim() : "";
   return value === "" ? "\u9ED8\u8BA4" : value;
 }
+function segmentLabel(segment) {
+  const key = typeof segment?.key === "string" ? segment.key.trim() : "";
+  const variant = typeof segment?.variant === "string" ? segment.variant.trim() : "";
+  const titel = typeof segment?.titel === "string" ? segment.titel.trim() : "";
+  if (key !== "" && key !== variant) return key;
+  return titel || key || variant;
+}
 function formatNumber(value) {
   return typeof value === "number" && Number.isFinite(value) ? String(value) : "\u2014";
 }
@@ -61813,8 +61820,9 @@ function potcarSegments(plan) {
   const segments = Array.isArray(plan?.segments) ? plan.segments : [];
   return segments.map((segment) => ({
     element: String(segment?.element ?? ""),
-    variant: variantLabel(segment?.variant),
+    label: segmentLabel(segment) || String(segment?.element ?? ""),
     titel: String(segment?.titel ?? segment?.element ?? ""),
+    date: String(segment?.date ?? ""),
     detail: `ZVAL ${formatNumber(segment?.zval)} \xB7 ENMAX ${formatNumber(segment?.enmax)} eV`,
     hash: shortHash(segment?.sha256),
     source: String(segment?.source ?? "")
@@ -61833,7 +61841,7 @@ function potcarPlanLines(plan) {
   lines.push(`\u52BF\u5E93\u96C6\u5408\uFF1A${potcarAssemblyTitle(plan)}`);
   const segments = Array.isArray(plan.segments) ? plan.segments : [];
   if (segments.length > 0) {
-    lines.push(`\u7269\u79CD\u987A\u5E8F\uFF1A${segments.map((segment) => variantLabel(segment?.titel || segment?.element)).join(" + ")}\uFF08${segments.length} \u6BB5\uFF0C\u6309 POSCAR \u987A\u5E8F\uFF09`);
+    lines.push(`\u7269\u79CD\u987A\u5E8F\uFF1A${segments.map((segment) => segmentLabel(segment) || segment?.element || "").join(" + ")}\uFF08${segments.length} \u6BB5\uFF0C\u6309 POSCAR \u987A\u5E8F\uFF09`);
   }
   if (typeof plan.maxEnmax === "number" && Number.isFinite(plan.maxEnmax)) {
     lines.push(`\u6700\u5927 ENMAX\uFF1A${formatNumber(plan.maxEnmax)} eV\uFF08\u4EC5\u4F9B\u53C2\u8003\uFF1BENCUT \u4ECD\u6309\u4F60\u7684\u6536\u655B\u6D4B\u8BD5\u8BBE\u5B9A\uFF09`);
@@ -61844,7 +61852,11 @@ function potcarPlanLines(plan) {
   }
   const needsChoice = Array.isArray(plan.needsChoice) ? plan.needsChoice : [];
   if (needsChoice.length > 0) {
-    lines.push(`\u9700\u8981\u786E\u8BA4\u53D8\u4F53\uFF1A${needsChoice.map((entry) => `${entry?.element ?? ""}\uFF08${(entry?.variants ?? []).map(variantLabel).join("\u3001")}\uFF09`).join("\uFF1B")}`);
+    lines.push(`\u9700\u8981\u786E\u8BA4\u53D8\u4F53\uFF1A${needsChoice.map((entry) => {
+      const options = (entry?.options ?? []).map((option) => option?.label).filter(Boolean);
+      const names = options.length > 0 ? options : (entry?.variants ?? []).map(variantLabel);
+      return `${entry?.element ?? ""}\uFF08${names.join("\u3001")}\uFF09`;
+    }).join("\uFF1B")}`);
   }
   if (plan.targetState) lines.push(`\u76EE\u6807 POTCAR\uFF1A${targetStateLabel(plan.targetState)}`);
   return lines;
@@ -61853,7 +61865,7 @@ function potcarAssemblyClause(plan) {
   if (!plan || typeof plan !== "object") return "";
   const segments = Array.isArray(plan.segments) ? plan.segments : [];
   if (segments.length === 0 && !plan.error) return "";
-  const order = segments.map((segment) => variantLabel(segment?.titel || segment?.element)).join(" + ");
+  const order = segments.map((segment) => segmentLabel(segment) || segment?.element || "").filter(Boolean).join(" + ");
   const head = `POTCAR \u7EC4\u88C5 ${potcarAssemblyTitle(plan)}`;
   return order === "" ? head : `${head}\uFF1A${order}`;
 }
@@ -62103,7 +62115,7 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
                   }
                 )
               ] }),
-              collection.mismatches.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
+              collection.mismatches?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
                   "\u76EE\u5F55\u540D\u4E0E TITEL \u4E0D\u4E00\u81F4\uFF08",
                   collection.mismatches.length,
@@ -62117,7 +62129,7 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
                   "\uFF08\u6309\u6587\u4EF6\u5185\u7684 TITEL \u5904\u7406\uFF09"
                 ] }, `${collection.id}-${mismatch.folder}`)) })
               ] }),
-              collection.errors.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
+              collection.errors?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
                   "\u8BFB\u53D6\u95EE\u9898\uFF08",
                   collection.errors.length,
@@ -62125,11 +62137,55 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.errors.map((line2, index2) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("li", { children: line2 }, `${collection.id}-err-${index2}`)) })
               ] }),
+              collection.collisions?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
+                  "\u540C\u540D\u53D8\u4F53\u9700\u8981\u6309\u76EE\u5F55\u9009\u62E9\uFF08",
+                  collection.collisions.length,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.collisions.map((collision) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
+                  collision.element,
+                  " \u7684\u300C",
+                  variantLabel(collision.variant),
+                  "\u300D\u6709\u591A\u4E2A\u53D1\u5E03\u7248\u672C\uFF0C\u9009\u62E9\u65F6\u4F7F\u7528\u76EE\u5F55\u540D ",
+                  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: collision.key }),
+                  collision.date ? `\uFF08${collision.date}\uFF09` : ""
+                ] }, `${collection.id}-col-${collision.key}`)) })
+              ] }),
+              collection.functionalOutliers?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
+                  "\u96C6\u5408\u5185\u6CDB\u51FD\u4E0D\u4E00\u81F4\uFF08",
+                  collection.functionalOutliers.length,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.functionalOutliers.map((outlier) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
+                  outlier.folder,
+                  " \u662F ",
+                  outlier.functional,
+                  "\uFF0C\u5176\u4F59\u591A\u4E3A ",
+                  outlier.majority,
+                  "\uFF1B\u6DF7\u7528\u4F1A\u964D\u4F4E\u7ED3\u679C\u53EF\u6BD4\u6027"
+                ] }, `${collection.id}-fn-${outlier.folder}`)) })
+              ] }),
+              collection.legacy?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
+                  "\u65E7\u5F0F POTCAR.Z \u672A\u7D22\u5F15\uFF08",
+                  collection.legacy.length,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("ul", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("li", { children: "\u8FD9\u4E9B\u76EE\u5F55\u53EA\u6709 POTCAR.Z\uFF08Unix compress \u538B\u7F29\uFF09\uFF0C\u9700\u8981\u5148\u89E3\u538B\u6210 POTCAR \u624D\u80FD\u4F7F\u7528\u3002" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
+                    collection.legacy.slice(0, 12).join("\u3001"),
+                    collection.legacy.length > 12 ? ` \u2026\u53E6\u6709 ${collection.legacy.length - 12} \u4E2A` : ""
+                  ] })
+                ] })
+              ] }),
               /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("summary", { children: "\u53EF\u7528\u53D8\u4F53" }),
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "vfp-potcar-variants", children: Object.keys(collection.elements).sort().map((element) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
                   /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: element }),
-                  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: collection.elements[element].map((variant) => variantLabel(variant.variant)).join("\u3001") })
+                  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: collection.elements[element].map((variant) => variant.collides ? `${variant.key}\uFF08${variant.date || "\u540C\u540D"}\uFF09` : variantLabel(variant.variant)).join("\u3001") })
                 ] }, `${collection.id}-${element}`)) })
               ] })
             ] }, collection.id);
@@ -62144,7 +62200,6 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
             ] })
           ] }),
           mappingRows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "vfp-potcar-empty", children: "\u8FD9\u4E2A\u96C6\u5408\u91CC\u6BCF\u4E2A\u5143\u7D20\u90FD\u53EA\u6709\u4E00\u4E2A\u52BF\uFF0C\u65E0\u9700\u9009\u62E9\u3002" }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "vfp-potcar-mappings", children: mappingRows.map((row) => {
-            const bare = row.variants.some((variant) => variant.variant === "");
             const current = Object.prototype.hasOwnProperty.call(mappings, row.element) ? mappings[row.element] : void 0;
             return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: row.element }),
@@ -62164,9 +62219,11 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
                     }
                     chooseVariant(row.element, String(value) === BARE_OPTION ? "" : String(value));
                   },
-                  options: row.variants.filter((variant) => variant.variant !== "" || bare).map((variant) => ({
-                    value: variant.variant === "" ? BARE_OPTION : variant.variant,
-                    label: `${variant.variant === "" ? "\u9ED8\u8BA4\uFF08\u88F8\u5143\u7D20\uFF09" : variant.variant} \xB7 ENMAX ${variant.enmax ?? "\u2014"}`
+                  options: row.variants.map((variant) => ({
+                    // The key is what a build selects: the variant name, or
+                    // the folder when two releases share one variant name.
+                    value: variant.variant === "" && !variant.collides ? BARE_OPTION : variant.key ?? variant.variant,
+                    label: `${variant.collides ? variant.folder ?? variant.key : variant.variant === "" ? "\u9ED8\u8BA4\uFF08\u88F8\u5143\u7D20\uFF09" : variant.variant}${variant.date ? ` \xB7 ${variant.date}` : ""} \xB7 ENMAX ${variant.enmax ?? "\u2014"}`
                   }))
                 }
               ),
@@ -103232,7 +103289,10 @@ function BuildPreviewDetail({ detail }) {
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ul", { className: "vfp-potcar-segments", children: planSegments.map((segment, index2) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("li", { title: segment.source || void 0, children: [
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-potcar-segment-index", children: index2 + 1 }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: segment.titel || segment.element }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-potcar-muted", children: segment.detail }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "vfp-potcar-muted", children: [
+          segment.detail,
+          segment.date ? ` \xB7 ${segment.date}` : ""
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { title: segment.hash === "\u2014" ? void 0 : "\u5185\u5BB9\u54C8\u5E0C", children: segment.hash }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { className: "vfp-potcar-source", children: segment.source ? basenameOf(segment.source) : "\u2014" })
       ] }, `segment-${index2}-${segment.element}`)) }),
