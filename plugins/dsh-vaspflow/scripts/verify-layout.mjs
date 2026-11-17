@@ -71,13 +71,32 @@ try {
     console.log('[layout] no Files chip found; coexistence check skipped');
   }
 
-  // 5) Narrow viewport: the host presents the column differently, geometry stays sane.
+  // 5) The POTCAR library dialog opens from the panel's gear and closes again.
+  //    It renders in a portal, so it is found outside the panel element; an
+  //    unconfigured library must explain itself instead of showing an empty box.
+  const gear = body.locator('button[aria-label="POTCAR 势库设置"]');
+  await gear.waitFor({ state: 'visible', timeout: 15000 });
+  await gear.click();
+  const dialog = page.locator('.vfp-potcar-settings');
+  await dialog.waitFor({ state: 'visible', timeout: 15000 });
+  await page.screenshot({ path: resolve(output, 'potcar-settings.png') });
+  const dialogText = await dialog.innerText();
+  console.log('potcar dialog', JSON.stringify(dialogText.slice(0, 160)));
+  assert.match(await page.locator('.ant-modal-title').first().innerText(), /POTCAR 势库设置/, 'the gear opens the library settings');
+  assert.match(dialogText, /势库根目录/, 'the dialog explains which directory to configure');
+  const dialogBox = await dialog.boundingBox();
+  assert.ok(dialogBox.width > 300 && dialogBox.height > 120, 'the settings dialog has real size');
+  await page.locator('.ant-modal-footer button', { hasText: '关闭' }).click();
+  await dialog.waitFor({ state: 'hidden', timeout: 10000 });
+  assert.ok(await body.isVisible(), 'closing the dialog leaves the VASP tab in place');
+
+  // 6) Narrow viewport: the host presents the column differently, geometry stays sane.
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: resolve(output, 'narrow.png') });
   assert.ok(await body.isVisible(), 'body must remain visible when the viewport narrows');
 
-  console.log('[layout] native VASP tab: guide entry, host geometry, coexistence and narrow viewport passed');
+  console.log('[layout] native VASP tab: guide entry, host geometry, coexistence, POTCAR settings dialog and narrow viewport passed');
 } finally {
   await browser.close();
 }
