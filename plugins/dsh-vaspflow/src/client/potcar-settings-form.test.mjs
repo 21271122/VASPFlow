@@ -115,3 +115,35 @@ test('a withdrawn variant becomes null while the other decisions survive', () =>
   });
   assert.deepEqual(bare.variants, { Ti: '' });
 });
+
+test('an empty index does not unregister a working library', () => {
+  // A scan that failed (or had not finished) leaves the dialog with no indexed
+  // collections. Saving then must not send `collections: []`, which would wipe a
+  // registration the user already made — that is how a configured library
+  // silently turned into "root set, no set chosen".
+  const failed = potcarSettingsPatch({
+    root: 'D:\\Projects\\VASPFlow-0.2\\POTCAR\\PBE',
+    collections: [],
+    versions: {},
+    defaultCollectionId: '',
+    mappings: {},
+    autoAssemble: false,
+    storedVariants: {},
+  });
+  assert.equal('collections' in failed, false, 'the host keeps what it already had');
+  assert.equal('defaultCollectionId' in failed, false);
+  assert.equal(failed.root, 'D:\\Projects\\VASPFlow-0.2\\POTCAR\\PBE', 'the root the user typed is still saved');
+
+  // A real index still registers normally.
+  const ok = potcarSettingsPatch({
+    root: 'D:\\pot',
+    collections: collections(),
+    versions: {},
+    defaultCollectionId: 'potpaw_PBE.54',
+    mappings: {},
+    autoAssemble: false,
+    storedVariants: {},
+  });
+  assert.equal(ok.collections.length, 2);
+  assert.equal(ok.defaultCollectionId, 'potpaw_PBE.54');
+});

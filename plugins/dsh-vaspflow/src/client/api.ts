@@ -128,6 +128,8 @@ export interface PotcarVariant {
   /** Release date from TITEL (`08Apr2002`); two releases can share a TITEL. */
   date: string;
   functional: string;
+  /** The exchange-correlation actually compiled in (`PE` = PBE), when stated. */
+  lexch?: string;
   folder: string;
   /** True when another dataset of this element carries the same variant name. */
   collides: boolean;
@@ -142,8 +144,10 @@ export interface PotcarCollection {
   name: string;
   path: string;
   functional: string;
-  /** Candidates whose functional differs from the set's majority. */
-  functionalOutliers: Array<{ element: string; folder: string; functional: string; majority: string }>;
+  /** Candidates whose real functional (LEXCH) differs from the set's majority. */
+  functionalOutliers: Array<{ element: string; folder: string; functional: string; lexch?: string; majority: string }>;
+  /** Candidates whose TITEL label differs while LEXCH matches: naming only. */
+  labelOutliers: Array<{ element: string; folder: string; label: string; lexch?: string; majority: string }>;
   elementCount: number;
   errors: string[];
   mismatches: Array<{ folder: string; symbol: string; variant: string; date?: string; path: string }>;

@@ -30,6 +30,15 @@ const HEADER_LINE_LIMIT = 400;
 /** `PAW_PBE`, `PAW_GGA`, `US`, `OEPC`, ... — recorded but never interpreted. */
 const FUNCTIONAL_RE = /^[A-Z][A-Z0-9_]*$/;
 /**
+ * The token shape that marks a TITEL's first word as a functional label.
+ *
+ * A TITEL is either `PAW_PBE Ti 08Apr2002` or, for the all-electron potentials,
+ * just `H`: requiring two words dropped `H_AE` from the library entirely.
+ */
+const FUNCTIONAL_TOKEN_RE = /^(?:PAW|US|NC|SL|OEPC)(?:_[A-Z0-9]+)*$/;
+/** The exchange-correlation actually compiled into the potential. */
+const LEXCH_RE = /LEXCH\s*=\s*(\S+)/;
+/**
  * An element directory: the symbol followed by an optional variant suffix.
  *
  * The suffix may contain underscores and dots, and need not be separated by one:
@@ -107,22 +116,47 @@ export function splitPotcarDatasets(buffer) {
   return { datasets, error: null };
 }
 
-/** Read TITEL/ZVAL/ENMAX from one dataset's header lines. */
+/**
+ * Split a `TITEL = …` line into functional, name and release date.
+ *
+ * Accepted shapes, all of which appear in shipped sets:
+ *   `PAW_PBE Ti 08Apr2002`  — functional, name, date (the common case)
+ *   `PAW_PBE Ti_pv`         — functional and name only
+ *   `H`                     — all-electron potentials carry no functional prefix
+ * @param line - one header line.
+ * @returns `{ functional, titel, date }`, or null when the line is not a TITEL.
+ */
+function parseTitelLine(line) {
+  // Shipped sets mix line endings: a CRLF line leaves a `\r` that `.*$` cannot
+  // consume, which silently dropped 14 datasets until this was stripped.
+  const match = /^\s*TITEL\s*=\s*(.*)$/.exec(line.replace(/\s+$/, ''));
+  if (!match) return null;
+  const tokens = match[1].trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return null;
+  if (FUNCTIONAL_TOKEN_RE.test(tokens[0])) {
+    return { functional: tokens[0], titel: tokens[1] ?? '', date: tokens[2] ?? '' };
+  }
+  // No functional prefix: the first token is the potential's own name.
+  return { functional: '', titel: tokens[0], date: tokens[1] ?? '' };
+}
+
+/** Read TITEL/LEXCH/ZVAL/ENMAX from one dataset's header lines. */
 function parseDatasetMetadata(lines) {
   let titel = null;
   let functional = '';
   let date = '';
+  let lexch = '';
   let zval = null;
   let enmax = null;
   const limit = Math.min(lines.length, HEADER_LINE_LIMIT);
   for (let i = 0; i < limit; i += 1) {
     const line = lines[i].toString('utf8');
     if (titel === null) {
-      const match = TITEL_RE.exec(line);
-      if (match) {
-        functional = match[1];
-        titel = match[2];
-        date = match[3] ?? '';
+      const parsed = parseTitelLine(line);
+      if (parsed) {
+        functional = parsed.functional;
+        titel = parsed.titel;
+        date = parsed.date;
       } else if (i === 0) {
         const title = TITLE_LINE_RE.exec(line);
         if (title && FUNCTIONAL_RE.test(title[1])) {
@@ -132,6 +166,10 @@ function parseDatasetMetadata(lines) {
         }
       }
     }
+    if (lexch === '') {
+      const match = LEXCH_RE.exec(line);
+      if (match) lexch = match[1];
+    }
     if (zval === null) {
       const match = ZVAL_RE.exec(line);
       if (match) zval = Number(match[1]);
@@ -140,7 +178,7 @@ function parseDatasetMetadata(lines) {
       const match = ENMAX_RE.exec(line);
       if (match) enmax = Number(match[1]);
     }
-    if (titel !== null && zval !== null && enmax !== null) break;
+    if (titel !== null && zval !== null && enmax !== null && lexch !== '') break;
   }
   // Split the TITEL name the way VASP names its files: the element symbol comes
   // first, everything after it (with or without a separating underscore) is the
@@ -148,7 +186,7 @@ function parseDatasetMetadata(lines) {
   const split = SYMBOL_RE.exec(titel ?? '');
   const symbol = split ? split[1] : '';
   const variant = split ? (split[2] ?? '') : '';
-  return { titel: titel ?? '', functional, symbol, variant, date, zval, enmax };
+  return { titel: titel ?? '', functional, lexch, symbol, variant, date, zval, enmax };
 }
 
 /** A stable identity for a collection id: the posix relative path within the root. */
@@ -355,6 +393,7 @@ export function indexCollection(collectionPath) {
       variant: header.variant,
       titel: header.titel,
       functional: header.functional,
+      lexch: header.lexch ?? '',
       date: header.date,
       zval: header.zval,
       enmax: header.enmax,
@@ -474,29 +513,88 @@ export function scanPotcarLibrary(rootPath) {
       elementCount: Object.keys(index.elements).length,
       functional: commonFunctional(index.elements),
       functionalOutliers: functionalOutliers(index.elements),
+      labelOutliers: labelOutliers(index.elements),
     };
   });
   return { collections, errors };
 }
 
-/** The functional shared by every candidate, or '' when the set mixes them. */
+/**
+ * The set's functional, judged by the exchange-correlation actually compiled in.
+ *
+ * Labels disagree without the physics disagreeing (`Ru_sv` is labelled `PAW_GGA`
+ * but is `PE` like the rest), so the answer is the majority *label* while `LEXCH`
+ * is uniform, and `混合` only when the real functional differs.
+ * @param elements - indexed candidates per element.
+ * @returns the majority label, `混合`, or '' when nothing states one.
+ */
 function commonFunctional(elements) {
-  const seen = new Set();
+  const real = new Set();
+  const labels = new Map();
   for (const candidates of Object.values(elements)) {
-    for (const candidate of candidates) if (candidate.functional) seen.add(candidate.functional);
+    for (const candidate of candidates) {
+      const key = (candidate.lexch || candidate.functional || '').toUpperCase();
+      if (key) real.add(key);
+      if (candidate.functional) labels.set(candidate.functional, (labels.get(candidate.functional) ?? 0) + 1);
+    }
   }
-  return seen.size === 1 ? [...seen][0] : (seen.size === 0 ? '' : '混合');
+  if (real.size === 0) return '';
+  if (real.size > 1) return '混合';
+  if (labels.size === 0) return [...real][0];
+  return [...labels.entries()].sort((left, right) => right[1] - left[1])[0][0];
 }
 
 /**
- * Candidates whose functional differs from the set's majority.
+ * Candidates whose *real* functional differs from the set's majority.
  *
- * `potpaw_PBE.54` ships one `PAW_GGA` dataset among 325 `PAW_PBE` ones; mixing
- * functionals inside one POTCAR is a scientific error, so it is named.
+ * The TITEL label is not the functional: `potpaw_PBE.54` ships `Ru_sv` labelled
+ * `PAW_GGA` while its `LEXCH` is `PE`, i.e. it really is a PBE potential carried
+ * over under an old name. Comparing labels would warn about a mixture that does
+ * not exist, so the comparison uses `LEXCH` and falls back to the label only when
+ * a file does not state one.
  * @param elements - indexed candidates per element.
- * @returns one row per deviating candidate, or an empty array.
+ * @returns one row per genuinely deviating candidate, or an empty array.
  */
 function functionalOutliers(elements) {
+  const keyOf = (candidate) => (candidate.lexch || candidate.functional || '').toUpperCase();
+  const tally = new Map();
+  for (const candidates of Object.values(elements)) {
+    for (const candidate of candidates) {
+      const key = keyOf(candidate);
+      if (key) tally.set(key, (tally.get(key) ?? 0) + 1);
+    }
+  }
+  if (tally.size <= 1) return [];
+  const majority = [...tally.entries()].sort((left, right) => right[1] - left[1])[0][0];
+  const rows = [];
+  for (const candidates of Object.values(elements)) {
+    for (const candidate of candidates) {
+      const key = keyOf(candidate);
+      if (key && key !== majority) {
+        rows.push({
+          element: candidate.element,
+          folder: candidate.folder,
+          functional: candidate.functional,
+          lexch: candidate.lexch ?? '',
+          majority,
+        });
+      }
+    }
+  }
+  return rows;
+}
+
+/**
+ * Candidates whose TITEL *label* differs from the set's majority, while the real
+ * functional does not.
+ *
+ * Reported separately and without a comparability warning: the label is
+ * historical naming, and telling the user "mixed functionals" here would be
+ * false.
+ * @param elements - indexed candidates per element.
+ * @returns one row per label-only difference, or an empty array.
+ */
+function labelOutliers(elements) {
   const tally = new Map();
   for (const candidates of Object.values(elements)) {
     for (const candidate of candidates) {
@@ -509,7 +607,13 @@ function functionalOutliers(elements) {
   for (const candidates of Object.values(elements)) {
     for (const candidate of candidates) {
       if (candidate.functional && candidate.functional !== majority) {
-        rows.push({ element: candidate.element, folder: candidate.folder, functional: candidate.functional, majority });
+        rows.push({
+          element: candidate.element,
+          folder: candidate.folder,
+          label: candidate.functional,
+          lexch: candidate.lexch ?? '',
+          majority,
+        });
       }
     }
   }
@@ -529,6 +633,7 @@ export function summarizeLibrary(scan) {
       path: collection.path,
       functional: collection.functional,
       functionalOutliers: collection.functionalOutliers ?? [],
+      labelOutliers: collection.labelOutliers ?? [],
       elementCount: collection.elementCount,
       errors: collection.errors,
       mismatches: collection.mismatches,

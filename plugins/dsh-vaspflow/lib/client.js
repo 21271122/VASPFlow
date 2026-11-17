@@ -61903,13 +61903,16 @@ function potcarSettingsPatch(draft) {
   for (const element of Object.keys(draft.storedVariants)) {
     if (!Object.prototype.hasOwnProperty.call(draft.mappings, element)) variants[element] = null;
   }
-  return {
+  const patch = {
     root: draft.root.trim(),
-    collections: registered,
-    defaultCollectionId,
     variants,
     autoAssemble: draft.autoAssemble === true
   };
+  if (registered.length > 0) {
+    patch.collections = registered;
+    patch.defaultCollectionId = defaultCollectionId;
+  }
+  return patch;
 }
 
 // src/client/PotcarSettings.tsx
@@ -61965,6 +61968,16 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
     () => potcarMappingRows(collections, effectiveDefault, mappings),
     [collections, effectiveDefault, mappings]
   );
+  const collisionGroups = (0, import_react135.useMemo)(() => {
+    const groups = /* @__PURE__ */ new Map();
+    for (const collision of defaultCollection?.collisions ?? []) {
+      const groupKey = `${collision.element}:${collision.variant}`;
+      const group = groups.get(groupKey) ?? { key: groupKey, element: collision.element, variant: collision.variant, options: [] };
+      group.options.push({ key: collision.key, date: collision.date });
+      groups.set(groupKey, group);
+    }
+    return [...groups.values()].sort((left, right) => left.element.localeCompare(right.element));
+  }, [defaultCollection]);
   const scanRoot = async () => {
     const next2 = root.trim();
     if (next2 === "") {
@@ -62137,35 +62150,52 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.errors.map((line2, index2) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("li", { children: line2 }, `${collection.id}-err-${index2}`)) })
               ] }),
-              collection.collisions?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
+              collisionGroups.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
                   "\u540C\u540D\u53D8\u4F53\u9700\u8981\u6309\u76EE\u5F55\u9009\u62E9\uFF08",
-                  collection.collisions.length,
-                  "\uFF09"
+                  collisionGroups.length,
+                  " \u7EC4\uFF09"
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.collisions.map((collision) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
-                  collision.element,
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collisionGroups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
+                  group.element,
                   " \u7684\u300C",
-                  variantLabel(collision.variant),
-                  "\u300D\u6709\u591A\u4E2A\u53D1\u5E03\u7248\u672C\uFF0C\u9009\u62E9\u65F6\u4F7F\u7528\u76EE\u5F55\u540D ",
-                  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: collision.key }),
-                  collision.date ? `\uFF08${collision.date}\uFF09` : ""
-                ] }, `${collection.id}-col-${collision.key}`)) })
+                  variantLabel(group.variant),
+                  "\u300D\u6709 ",
+                  group.options.length,
+                  " \u4E2A\u53D1\u5E03\u7248\u672C\uFF1A",
+                  group.options.map((option) => `${option.key}${option.date ? `\uFF08${option.date}\uFF09` : ""}`).join("\u3001")
+                ] }, `${collection.id}-col-${group.key}`)) }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "vfp-potcar-muted", children: "\u8FD9\u4E9B\u52BF\u7684\u6570\u636E\u6BB5\u4E0D\u540C\uFF08\u90E8\u5206\u8FD8\u5171\u7528\u540C\u4E00\u4E2A TITEL\uFF09\uFF0C\u53EA\u80FD\u6309\u76EE\u5F55\u540D\u533A\u5206\uFF1B\u4E0D\u9009\u65F6\u4F1A\u62A5\u9519\u800C\u4E0D\u662F\u4EFB\u53D6\u4E00\u4E2A\u3002" })
               ] }),
               collection.functionalOutliers?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", open: true, children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
-                  "\u96C6\u5408\u5185\u6CDB\u51FD\u4E0D\u4E00\u81F4\uFF08",
+                  "\u96C6\u5408\u5185\u6CDB\u51FD\u786E\u5B9E\u4E0D\u540C\uFF08",
                   collection.functionalOutliers.length,
                   "\uFF09"
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.functionalOutliers.map((outlier) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
                   outlier.folder,
-                  " \u662F ",
-                  outlier.functional,
-                  "\uFF0C\u5176\u4F59\u591A\u4E3A ",
+                  " \u7684 LEXCH \u662F ",
+                  outlier.lexch || outlier.functional,
+                  "\uFF0C\u4E0E\u96C6\u5408\u591A\u6570\uFF08",
                   outlier.majority,
-                  "\uFF1B\u6DF7\u7528\u4F1A\u964D\u4F4E\u7ED3\u679C\u53EF\u6BD4\u6027"
+                  "\uFF09\u4E0D\u540C\uFF1B\u6DF7\u7528\u4F1A\u964D\u4F4E\u7ED3\u679C\u53EF\u6BD4\u6027"
                 ] }, `${collection.id}-fn-${outlier.folder}`)) })
+              ] }),
+              collection.labelOutliers?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [
+                  "\u4EC5 TITEL \u6807\u7B7E\u4E0D\u540C\uFF08",
+                  collection.labelOutliers.length,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: collection.labelOutliers.map((outlier) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
+                  outlier.folder,
+                  " \u7684 TITEL \u5199\u4F5C ",
+                  outlier.label,
+                  "\uFF0C\u4F46 LEXCH = ",
+                  outlier.lexch || "\u672A\u6807\u6CE8",
+                  "\uFF0C\u4E0E\u5176\u4F59\u52BF\u76F8\u540C\uFF1B\u53EA\u662F\u5386\u53F2\u547D\u540D\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6DF7\u7528"
+                ] }, `${collection.id}-lbl-${outlier.folder}`)) })
               ] }),
               collection.legacy?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("details", { className: "vfp-potcar-note", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("summary", { children: [

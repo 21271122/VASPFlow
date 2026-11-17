@@ -89,6 +89,23 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
     [collections, effectiveDefault, mappings],
   );
 
+  /**
+   * Colliding variants, one row per element+variant.
+   *
+   * The host reports one row per colliding dataset, so a pair produced two rows
+   * saying the same thing; grouping them shows the actual choice.
+   */
+  const collisionGroups = useMemo(() => {
+    const groups = new Map<string, { key: string; element: string; variant: string; options: Array<{ key: string; date: string }> }>();
+    for (const collision of defaultCollection?.collisions ?? []) {
+      const groupKey = `${collision.element}:${collision.variant}`;
+      const group = groups.get(groupKey) ?? { key: groupKey, element: collision.element, variant: collision.variant, options: [] };
+      group.options.push({ key: collision.key, date: collision.date });
+      groups.set(groupKey, group);
+    }
+    return [...groups.values()].sort((left, right) => left.element.localeCompare(right.element));
+  }, [defaultCollection]);
+
   /** Save the root only; the response is the fresh index of that directory. */
   const scanRoot = async () => {
     const next = root.trim();
@@ -255,26 +272,39 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
                         <ul>{collection.errors.map((line, index) => <li key={`${collection.id}-err-${index}`}>{line}</li>)}</ul>
                       </details>
                     )}
-                    {collection.collisions?.length > 0 && (
+                    {collisionGroups.length > 0 && (
                       <details className="vfp-potcar-note" open>
-                        <summary>同名变体需要按目录选择（{collection.collisions.length}）</summary>
+                        <summary>同名变体需要按目录选择（{collisionGroups.length} 组）</summary>
                         <ul>
-                          {collection.collisions.map((collision) => (
-                            <li key={`${collection.id}-col-${collision.key}`}>
-                              {collision.element} 的「{variantLabel(collision.variant)}」有多个发布版本，选择时使用目录名 <b>{collision.key}</b>
-                              {collision.date ? `（${collision.date}）` : ''}
+                          {collisionGroups.map((group) => (
+                            <li key={`${collection.id}-col-${group.key}`}>
+                              {group.element} 的「{variantLabel(group.variant)}」有 {group.options.length} 个发布版本：
+                              {group.options.map((option) => `${option.key}${option.date ? `（${option.date}）` : ''}`).join('、')}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="vfp-potcar-muted">这些势的数据段不同（部分还共用同一个 TITEL），只能按目录名区分；不选时会报错而不是任取一个。</div>
+                      </details>
+                    )}
+                    {collection.functionalOutliers?.length > 0 && (
+                      <details className="vfp-potcar-note" open>
+                        <summary>集合内泛函确实不同（{collection.functionalOutliers.length}）</summary>
+                        <ul>
+                          {collection.functionalOutliers.map((outlier) => (
+                            <li key={`${collection.id}-fn-${outlier.folder}`}>
+                              {outlier.folder} 的 LEXCH 是 {outlier.lexch || outlier.functional}，与集合多数（{outlier.majority}）不同；混用会降低结果可比性
                             </li>
                           ))}
                         </ul>
                       </details>
                     )}
-                    {collection.functionalOutliers?.length > 0 && (
-                      <details className="vfp-potcar-note" open>
-                        <summary>集合内泛函不一致（{collection.functionalOutliers.length}）</summary>
+                    {collection.labelOutliers?.length > 0 && (
+                      <details className="vfp-potcar-note">
+                        <summary>仅 TITEL 标签不同（{collection.labelOutliers.length}）</summary>
                         <ul>
-                          {collection.functionalOutliers.map((outlier) => (
-                            <li key={`${collection.id}-fn-${outlier.folder}`}>
-                              {outlier.folder} 是 {outlier.functional}，其余多为 {outlier.majority}；混用会降低结果可比性
+                          {collection.labelOutliers.map((outlier) => (
+                            <li key={`${collection.id}-lbl-${outlier.folder}`}>
+                              {outlier.folder} 的 TITEL 写作 {outlier.label}，但 LEXCH = {outlier.lexch || '未标注'}，与其余势相同；只是历史命名，可以直接混用
                             </li>
                           ))}
                         </ul>

@@ -26,14 +26,14 @@ import {
 } from './potcar-builder.js';
 
 /** One synthetic POTCAR dataset, in the real file's header/terminator shape. */
-export function syntheticPotcar({ functional = 'PAW_PBE', titel = 'Ti', zval = 12, enmax = 274.729, date = '06Sep2000', body = [] } = {}) {
+export function syntheticPotcar({ functional = 'PAW_PBE', titel = 'Ti', zval = 12, enmax = 274.729, date = '06Sep2000', lexch = 'PE', body = [] } = {}) {
   const element = titel.split('_')[0];
   return [
     `  ${functional} ${titel} ${date}`,
     '   11.0000000000000',
     ' parameters from PSCTR are:',
     `   VRHFIN =${element}: d3 s2 p0`,
-    '   LEXCH  = PE',
+    `   LEXCH  = ${lexch}`,
     `   TITEL  = ${functional} ${titel} ${date}`,
     '   POMASS =  47.880; ZVAL   =  ' + Number(zval).toFixed(3) + '    mass and valenz',
     ...body,
@@ -503,22 +503,39 @@ test('the shipped POTCAR/{GGA,LDA,PBE} layout yields one collection per set', ()
   assert.deepEqual(single.collections.map((collection) => collection.id), ['PBE']);
 });
 
-test('a set whose functional is mixed names the deviating dataset', () => {
+test('a real functional difference is flagged; a label-only difference is not', () => {
+  // `potpaw_PBE.54` ships `Ru_sv` labelled PAW_GGA whose LEXCH is PE, i.e. it is
+  // a PBE potential under an old name. Warning "mixed functionals" there would be
+  // false, so the comparison uses LEXCH and the label difference is a separate,
+  // milder note.
   const root = tempRoot();
-  const collection = writeCollection(root, 'set', {
-    Ru: { titel: 'Ru', functional: 'PAW_PBE' },
-    Ru_sv: { titel: 'Ru_sv', functional: 'PAW_GGA' },
-    O: { titel: 'O', functional: 'PAW_PBE' },
+  writeCollection(root, 'set', {
+    Ru: { titel: 'Ru', functional: 'PAW_PBE', lexch: 'PE' },
+    Ru_sv: { titel: 'Ru_sv', functional: 'PAW_GGA', lexch: 'PE' },
+    O: { titel: 'O', functional: 'PAW_PBE', lexch: 'PE' },
   });
   clearPotcarCache();
-  const scan = scanPotcarLibrary(root);
-  const indexed = scan.collections[0];
-  assert.equal(indexed.functional, '混合');
-  assert.deepEqual(indexed.functionalOutliers.map((row) => row.folder), ['Ru_sv']);
-  assert.equal(indexed.functionalOutliers[0].majority, 'PAW_PBE');
+  const same = scanPotcarLibrary(root).collections[0];
+  assert.deepEqual(same.functionalOutliers, [], 'identical LEXCH is not a functional mix');
+  assert.deepEqual(same.labelOutliers.map((row) => row.folder), ['Ru_sv'], 'the label difference is still named');
+  assert.equal(same.labelOutliers[0].lexch, 'PE');
+  assert.equal(same.functional, 'PAW_PBE', 'the set is described by its real functional, not as 混合');
 
-  const summary = summarizeLibrary(scan);
-  assert.deepEqual(summary.collections[0].functionalOutliers.map((row) => row.folder), ['Ru_sv']);
+  // A genuine difference in LEXCH stays a hard warning. Two PE datasets against
+  // one CA dataset so "majority" is unambiguous.
+  const other = tempRoot();
+  writeCollection(other, 'set', {
+    Ru: { titel: 'Ru', functional: 'PAW_PBE', lexch: 'PE' },
+    H: { titel: 'H', functional: 'PAW_PBE', lexch: 'PE' },
+    O: { titel: 'O', functional: 'PAW_PBE', lexch: 'CA' },
+  });
+  clearPotcarCache();
+  const mixed = scanPotcarLibrary(other).collections[0];
+  assert.deepEqual(mixed.functionalOutliers.map((row) => row.folder), ['O']);
+  assert.equal(mixed.functionalOutliers[0].majority, 'PE');
+  assert.equal(mixed.functional, '混合');
+  const summary = summarizeLibrary(scanPotcarLibrary(other));
+  assert.deepEqual(summary.collections[0].functionalOutliers.map((row) => row.folder), ['O']);
 });
 
 test('a legacy POTCAR.Z folder is reported as needing decompression, not silently skipped', () => {

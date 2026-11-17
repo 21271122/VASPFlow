@@ -109,11 +109,17 @@ export function potcarSettingsPatch(draft: PotcarSettingsDraft): PotcarSettingsP
   for (const element of Object.keys(draft.storedVariants)) {
     if (!Object.prototype.hasOwnProperty.call(draft.mappings, element)) variants[element] = null;
   }
-  return {
+  const patch: PotcarSettingsPatch = {
     root: draft.root.trim(),
-    collections: registered,
-    defaultCollectionId,
     variants,
     autoAssemble: draft.autoAssemble === true,
   };
+  // An empty index is a failed or not-yet-finished scan, not a decision to forget
+  // the library. Omitting the fields keeps whatever the host already stored, so a
+  // transient scan failure cannot unregister a working set.
+  if (registered.length > 0) {
+    patch.collections = registered;
+    patch.defaultCollectionId = defaultCollectionId;
+  }
+  return patch;
 }
