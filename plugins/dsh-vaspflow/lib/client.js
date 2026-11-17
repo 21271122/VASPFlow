@@ -61957,6 +61957,28 @@ function potcarSettingsPatch(draft) {
   return patch;
 }
 
+// lib/shared/potcar-defaults.js
+var DEFAULT_VARIANTS = Object.freeze({
+  K: "pv",
+  Ca: "pv",
+  Rb: "pv",
+  Nb: "pv",
+  Sr: "sv",
+  Y: "sv",
+  Zr: "sv",
+  Cs: "sv",
+  Ba: "sv"
+});
+function keyOf(candidate) {
+  return candidate?.key ?? candidate?.variant ?? "";
+}
+function builtinVariantKey(element, available) {
+  const wanted = DEFAULT_VARIANTS[element];
+  if (typeof wanted !== "string" || wanted === "") return void 0;
+  const keys3 = Array.isArray(available) ? available.map((entry) => typeof entry === "string" ? entry : keyOf(entry)) : [];
+  return keys3.includes(wanted) ? wanted : void 0;
+}
+
 // src/client/periodic-table.ts
 var MAIN_TABLE_ROWS = 7;
 var POSITIONS = {
@@ -62087,6 +62109,11 @@ function implicitCandidate(variants, symbol) {
   const bare = variants.filter((variant) => variant.variant === "");
   const canonical = bare.find((variant) => variant.folder === symbol);
   if (canonical) return canonical;
+  const builtin = builtinVariantKey(symbol, variants);
+  if (builtin !== void 0) {
+    const chosen = variants.find((variant) => (variant.key ?? variant.variant) === builtin);
+    if (chosen) return chosen;
+  }
   if (bare.length === 1) return bare[0];
   if (variants.length === 1) return variants[0];
   return void 0;

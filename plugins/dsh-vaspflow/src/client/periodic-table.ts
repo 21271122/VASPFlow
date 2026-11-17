@@ -12,6 +12,7 @@
  * @module dsh-vaspflow/client/periodic-table
  */
 import type { PotcarVariant } from './api';
+import { builtinVariantKey } from '../../lib/shared/potcar-defaults.js';
 
 /** Rows 1–7 are the main table; 8–9 hold the f-block. */
 export const MAIN_TABLE_ROWS = 7;
@@ -77,9 +78,12 @@ function labelOf(variant: string): string {
 /**
  * The candidate a bare request would use, mirroring the host's rule.
  *
- * The directory named exactly like the element is that element's default
- * potential; `H_AE/`, `B_GW/`, `Ti_pv/` are variants. Without this the tile for
- * hydrogen said 未选 even though a plain PAW `H` sits right there.
+ *  1. the directory named exactly like the element is that element's default
+ *     potential; `H_AE/`, `B_GW/`, `Ti_pv/` are variants. Without this the tile
+ *     for hydrogen said 未选 even though a plain PAW `H` sits right there.
+ *  2. the plugin's built-in pick, for elements a set ships only as variants
+ *     (K → `pv`, Ba → `sv`, …), so those tiles show a value instead of asking.
+ *  3. a lone bare candidate, then a lone candidate.
  * @param variants - the element's candidates.
  * @param symbol - the element symbol.
  * @returns the implied candidate, or undefined when a choice is genuinely needed.
@@ -88,6 +92,11 @@ function implicitCandidate(variants: PotcarVariant[], symbol: string): PotcarVar
   const bare = variants.filter((variant) => variant.variant === '');
   const canonical = bare.find((variant) => variant.folder === symbol);
   if (canonical) return canonical;
+  const builtin = builtinVariantKey(symbol, variants);
+  if (builtin !== undefined) {
+    const chosen = variants.find((variant) => (variant.key ?? variant.variant) === builtin);
+    if (chosen) return chosen;
+  }
   if (bare.length === 1) return bare[0];
   if (variants.length === 1) return variants[0];
   return undefined;

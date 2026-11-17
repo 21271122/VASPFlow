@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { readPotcarFile } from './potcar-library.js';
+import { builtinVariantKey } from '../shared/potcar-defaults.js';
 
 /** The variant key used when the user means "the bare element" (e.g. `Ti`). */
 export const DEFAULT_VARIANT = '';
@@ -81,11 +82,17 @@ export function describeCollectionChoice(species, collection) {
 /**
  * The potential a request gets when it names no variant.
  *
- * In a VASP set the directory named exactly like the element — `H/`, `Ti/`,
- * `Fe/` — *is* that element's default potential; `H_AE/`, `B_GW/`, `Ti_pv/` are
- * variants. Without that rule a special dataset sharing the empty variant blocks
- * the real default: `H_AE` (all-electron, ENMAX 1000) made every structure
- * containing hydrogen unassemblable.
+ * Order matters:
+ *  1. the directory named exactly like the element — `H/`, `Ti/`, `Fe/` — is that
+ *     element's default potential; `H_AE/`, `B_GW/`, `Ti_pv/` are variants. Without
+ *     this rule a special dataset sharing the empty variant blocks the real
+ *     default: `H_AE` (all-electron, ENMAX 1000) made every structure containing
+ *     hydrogen unassemblable.
+ *  2. the plugin's built-in pick, for elements a set ships only as variants
+ *     (K, Ca, Rb, Nb → `pv`; Sr, Y, Zr, Cs, Ba → `sv`). See
+ *     `shared/potcar-defaults.js` for why.
+ *  3. a lone bare candidate, then a lone candidate.
+ * Anything else is a genuine choice and is reported.
  * @param candidates - the element's candidates.
  * @returns `{ chosen, ambiguous }`.
  */
@@ -93,6 +100,11 @@ function defaultCandidate(candidates) {
   const bare = candidates.filter((candidate) => candidate.variant === DEFAULT_VARIANT);
   const canonical = bare.find((candidate) => candidate.folder === candidate.element);
   if (canonical) return { chosen: canonical, ambiguous: [] };
+  const builtin = builtinVariantKey(candidates[0]?.element, candidates);
+  if (builtin !== undefined) {
+    const chosen = candidates.find((candidate) => candidateKey(candidate) === builtin);
+    if (chosen) return { chosen, ambiguous: [] };
+  }
   if (bare.length === 1) return { chosen: bare[0], ambiguous: [] };
   if (candidates.length === 1) return { chosen: candidates[0], ambiguous: [] };
   return { chosen: null, ambiguous: bare.length > 1 ? bare : candidates };

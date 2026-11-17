@@ -128,6 +128,32 @@ test('an element with several variants and no bare default must be chosen', () =
   assert.equal(tiDecided.needsChoice, false);
 });
 
+test('an element the set ships only as variants shows the built-in pick', () => {
+  // `potpaw_PBE.54` has no `K/` directory at all — only K_pv, K_sv, K_sv_GW.
+  const cells = buildPeriodicCells({
+    K: [variant('pv'), variant('sv'), variant('sv_GW')],
+    Ba: [variant('sv'), variant('sv_GW')],
+    // A set that lacks the curated variant (Y wants `sv`) must still ask rather
+    // than fall back to something else.
+    Y: [variant('pv'), variant('sv_GW')],
+  }, {});
+  const bySymbol = Object.fromEntries(cells.map((cell) => [cell.symbol, cell]));
+  assert.equal(bySymbol.K.caption, 'pv', 'the built-in pick is shown, not 未选');
+  assert.equal(bySymbol.K.needsChoice, false);
+  assert.equal(bySymbol.K.current, undefined, 'it is the plugin default, not a stored decision');
+  assert.equal(bySymbol.Ba.caption, 'sv');
+  assert.equal(bySymbol.Y.caption, '未选', 'the set has no Y_sv, so nothing may be assumed');
+  assert.equal(bySymbol.Y.needsChoice, true);
+});
+
+test('a stored decision still beats the built-in pick', () => {
+  const cells = buildPeriodicCells({ K: [variant('pv'), variant('sv')] }, { K: 'sv' });
+  const k = cells.find((cell) => cell.symbol === 'K');
+  assert.equal(k.caption, 'sv');
+  assert.equal(k.current, 'sv');
+  assert.equal(k.needsChoice, false);
+});
+
 test('the f-block rows are marked so the layout can separate them', () => {
   const cells = buildPeriodicCells({}, {});
   const bySymbol = Object.fromEntries(cells.map((cell) => [cell.symbol, cell]));

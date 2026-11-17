@@ -63,7 +63,7 @@
     "build": "node scripts/build-client.mjs",
     "install-dsh": "node scripts/install-dsh.mjs",
     "prepublishOnly": "npm run verify",
-    "test": "node --test lib/host/*.test.mjs src/client/*.test.mjs",
+    "test": "node --test lib/host/*.test.mjs lib/shared/*.test.mjs src/client/*.test.mjs",
     "verify": "node scripts/verify.mjs",
     "test:runtime": "node scripts/verify-dsh-runtime.mjs",
     "test:layout": "node scripts/verify-layout.mjs"
