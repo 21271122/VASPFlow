@@ -8,7 +8,7 @@
  */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apply } from '../index.js';
@@ -262,4 +262,84 @@ test('auto-assembly only fills a task that has no POTCAR source at all', async (
   }, {});
   assert.equal(manual.results[0].potcar, 'N/A');
   assert.match(manual.results[0].warnings.join(''), /未提供 POTCAR/);
+});
+
+test('one batch mixes a copied template POTCAR with an assembled one', async () => {
+  // 第四段完成门槛: 模板复制与自动组装在同一批里各自成立。
+  const fixture = makeFixture();
+  await configure(fixture);
+  const template = join(fixture.project, 'template');
+  mkdirSync(template, { recursive: true });
+  writeFileSync(join(template, 'INCAR'), 'SYSTEM = copied\nIBRION = 2\nNSW = 5\n', 'utf8');
+  const templatePotcar = syntheticPotcar({ titel: 'Ti' }) + syntheticPotcar({ titel: 'O', zval: 6, enmax: 400 });
+  writeFileSync(join(template, 'POTCAR'), templatePotcar, 'utf8');
+
+  const preview = await builder.execute({
+    projectRoot: fixture.project,
+    tasks: [
+      { dir: 'copied', template: 'template', poscarSrc: 'POSCAR', kpointsSrc: 'KPOINTS', sdPolicy: 'keep' },
+      { dir: 'assembled', poscarSrc: 'POSCAR', incarSrc: 'INCAR', kpointsSrc: 'KPOINTS', sdPolicy: 'keep', potcarRecipe: {} },
+    ],
+  }, {});
+  assert.equal(preview.error, '', preview.error);
+  const [copied, assembled] = preview.results;
+  assert.equal(copied.potcar, 'OK', 'the template POTCAR is copied and matched against the POSCAR');
+  assert.equal(copied.potcarPlan, undefined, 'a copied file is not an assembly');
+  assert.equal(assembled.potcar, 'OK (组装)');
+  assert.equal(assembled.potcarPlan.segments.length, 2);
+
+  const confirmed = await callRoute(match, '/plugins/dsh-vaspflow/build-inputs/confirm', 'POST', {
+    planId: preview.planId, revision: preview.revision, selectedIndices: [0, 1],
+  });
+  assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
+  assert.equal(confirmed.body.wroteCount, 2);
+  assert.ok(readFileSync(join(fixture.project, 'copied', 'POTCAR')).equals(Buffer.from(templatePotcar, 'utf8')), 'the copied task keeps the template bytes');
+  assert.ok(readFileSync(join(fixture.project, 'assembled', 'POTCAR')).equals(Buffer.concat([
+    readFileSync(join(fixture.library, 'Ti', 'POTCAR')),
+    readFileSync(join(fixture.library, 'O', 'POTCAR')),
+  ])), 'the assembled task is the concatenation, in the same batch');
+});
+
+test('confirming an assembled plan twice is idempotent and leaves no temporary file', async () => {
+  const fixture = makeFixture();
+  await configure(fixture);
+  const preview = await builder.execute({
+    projectRoot: fixture.project,
+    tasks: [{ dir: 'twice', poscarSrc: 'POSCAR', incarSrc: 'INCAR', kpointsSrc: 'KPOINTS', sdPolicy: 'keep' }],
+    potcarRecipe: {},
+  }, {});
+  const select = { planId: preview.planId, revision: preview.revision, selectedIndices: [0] };
+  const first = await callRoute(match, '/plugins/dsh-vaspflow/build-inputs/confirm', 'POST', select);
+  assert.equal(first.status, 200, JSON.stringify(first.body));
+  const written = readFileSync(join(fixture.project, 'twice', 'POTCAR'));
+  const second = await callRoute(match, '/plugins/dsh-vaspflow/build-inputs/confirm', 'POST', select);
+  assert.equal(second.status, 200, JSON.stringify(second.body));
+  assert.deepEqual(second.body, first.body, 'a repeated confirmation returns the same result');
+  assert.ok(readFileSync(join(fixture.project, 'twice', 'POTCAR')).equals(written), 'the assembled POTCAR is byte-identical after the retry');
+  assert.deepEqual(
+    readdirSync(join(fixture.project, 'twice')).filter((name) => name.startsWith('.POTCAR') && name.endsWith('.tmp')),
+    [],
+    'the atomic writer leaves no temporary file behind',
+  );
+});
+
+test('a POSCAR whose species order changed after the preview is not written', async () => {
+  // 第四段完成门槛: POSCAR 变化触发重新预览，而不是写入另一份数据。
+  const fixture = makeFixture();
+  await configure(fixture);
+  const preview = await builder.execute({
+    projectRoot: fixture.project,
+    tasks: [{ dir: 'reordered', poscarSrc: 'POSCAR', incarSrc: 'INCAR', kpointsSrc: 'KPOINTS', sdPolicy: 'keep' }],
+    potcarRecipe: {},
+  }, {});
+  assert.deepEqual(preview.results[0].potcarPlan.segments.map((segment) => segment.element), ['Ti', 'O']);
+
+  // Same file, same path, reversed species groups: only the content changed.
+  writeFileSync(join(fixture.project, 'POSCAR'), 'OTi\n1\n3 0 0\n0 3 0\n0 0 20\nO Ti\n1 1\nDirect\n0 0 0\n0 0 2\n', 'utf8');
+  const confirmed = await callRoute(match, '/plugins/dsh-vaspflow/build-inputs/confirm', 'POST', {
+    planId: preview.planId, revision: preview.revision, selectedIndices: [0],
+  });
+  assert.equal(confirmed.status, 409, JSON.stringify(confirmed.body));
+  assert.match(confirmed.body.error, /构建来源在预览后已变化/);
+  assert.equal(existsSync(join(fixture.project, 'reordered')), false, 'nothing is written from a stale preview');
 });
