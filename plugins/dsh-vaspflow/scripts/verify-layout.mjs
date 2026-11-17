@@ -1,4 +1,12 @@
-/** Real-browser regression against an isolated DSH Web with onboarding dismissed. */
+/**
+ * Real-browser regression for the NATIVE right-sidebar VASP tab.
+ *
+ * The VASP page is a native tab type now, so this check asserts what the host
+ * owns (one separator, geometry inside the frame, no extra grid track) and what
+ * the plugin owns (the tab body and its content) — not a self-built dock.
+ *
+ * Run against an isolated DSH: DSH_TEST_URL=<authentication URL> node scripts/verify-layout.mjs
+ */
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,46 +23,61 @@ const browser = await chromium.launch({ executablePath, headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   await page.goto(process.env.DSH_TEST_URL);
-  const entry = page.locator('[data-dsh-vaspflow-entry]');
-  await entry.waitFor({ state: 'visible', timeout: 45000 });
-  const panel = page.locator('[data-dsh-vaspflow-panel]');
-  if (!(await panel.isVisible())) await entry.click();
-  await panel.waitFor({ state: 'visible' });
-  const output = process.env.LAYOUT_SCREENSHOT_DIR ?? fileURLToPath(new URL('../../../output/dsh-upgrade-runtime/layout/', import.meta.url));
+  const output = process.env.LAYOUT_SCREENSHOT_DIR ?? fileURLToPath(new URL('../../../output/dsh-upgrade-runtime/native-tab/', import.meta.url));
   mkdirSync(output, { recursive: true });
-  const checkDock = async (label) => {
-    const geometry = await panel.evaluate(el => {
-      const box = el.getBoundingClientRect();
-      const frame = el.parentElement.getBoundingClientRect();
-      const center = el.parentElement.querySelector('[class*="centerCol"]').getBoundingClientRect();
-      return { panel: { x: box.x, y: box.y, width: box.width, height: box.height }, frame: { x: frame.x, y: frame.y, width: frame.width, height: frame.height }, center: { right: center.right, height: center.height } };
-    });
-    console.log(label, JSON.stringify(geometry));
-    await page.screenshot({ path: resolve(output, label + '.png') });
-    assert.ok(Math.abs(geometry.panel.y - geometry.frame.y) < 2, 'panel must stay in the first grid row');
-    assert.ok(geometry.panel.height >= geometry.frame.height - 2, 'panel must fill the frame height');
-    assert.ok(geometry.panel.x >= geometry.center.right - 2, 'panel must dock to the right of the conversation');
-    assert.ok(geometry.panel.x + geometry.panel.width <= geometry.frame.x + geometry.frame.width + 2, 'panel must remain inside the frame');
-    return geometry;
-  };
-  const initial = await checkDock('opened');
-  const handle = panel.locator('div[style*="cursor: col-resize"]').first();
-  const grip = await handle.boundingBox();
-  assert.ok(grip, 'panel resize handle must be visible');
-  const gripX = grip.x + grip.width / 2;
-  const gripY = grip.y + grip.height / 2;
-  await page.mouse.move(gripX, gripY);
-  await page.mouse.down();
-  await page.mouse.move(gripX - 80, gripY, { steps: 8 });
-  await page.waitForFunction(width => document.querySelector('[data-dsh-vaspflow-panel]').getBoundingClientRect().width > width + 30, initial.panel.width);
-  await page.mouse.up();
-  await checkDock('dragged');
-  await entry.click();
-  assert.equal(await panel.isVisible(), false);
-  await entry.click();
-  await checkDock('reopened');
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.waitForTimeout(400);
-  await checkDock('resized');
-  console.log('[layout] real DSH docking, drag, close/reopen and viewport resize passed');
-} finally { await browser.close(); }
+
+  // 1) The native guide offers the VASP page; picking it opens the tab.
+  const guideCard = page.getByText('VASP 计算面板', { exact: false }).first();
+  await guideCard.waitFor({ state: 'visible', timeout: 45000 });
+  const gridBefore = await page.evaluate(() => document.querySelector('[data-dsh-frame]')?.style.gridTemplateColumns ?? '');
+  await guideCard.click();
+  const body = page.locator('[data-dsh-vaspflow-panel]');
+  await body.waitFor({ state: 'visible', timeout: 20000 });
+  await page.screenshot({ path: resolve(output, 'opened.png') });
+
+  // 2) Geometry is the host's: the body fills the right column inside the frame.
+  const geometry = await body.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const frame = el.closest('[data-dsh-frame]') ?? document.querySelector('[data-dsh-frame]');
+    const frameBox = frame.getBoundingClientRect();
+    return {
+      body: { x: box.x, y: box.y, width: box.width, height: box.height },
+      frame: { x: frameBox.x, y: frameBox.y, width: frameBox.width, height: frameBox.height },
+    };
+  });
+  console.log('opened', JSON.stringify(geometry));
+  assert.ok(geometry.body.width > 120 && geometry.body.height > 120, 'tab body must be rendered');
+  assert.ok(Math.abs(geometry.body.y - geometry.frame.y) < 4, 'body must sit in the first grid row');
+  assert.ok(geometry.body.height >= geometry.frame.height - 4, 'body must fill the frame height');
+  assert.ok(geometry.body.x >= geometry.frame.x + geometry.frame.width / 2, 'body must dock in the right column');
+  assert.ok(geometry.body.x + geometry.body.width <= geometry.frame.x + geometry.frame.width + 2, 'body must stay inside the frame');
+
+  // 3) The host must own the separator: registering the tab adds no grid track.
+  const gridAfter = await page.evaluate(() => document.querySelector('[data-dsh-frame]')?.style.gridTemplateColumns ?? '');
+  const tracks = (value) => value.split(/\s+/).filter(Boolean).length;
+  assert.equal(tracks(gridAfter), tracks(gridBefore), 'a native tab must not append a grid track of its own');
+
+  // 4) Coexistence with the shipped tabs: switch to Files, then back to VASP.
+  const filesChip = page.getByText('文件', { exact: true }).first();
+  if (await filesChip.count()) {
+    await filesChip.click();
+    await page.waitForTimeout(300);
+    await page.getByText('VASP', { exact: true }).first().click();
+    await body.waitFor({ state: 'visible', timeout: 10000 });
+    await page.screenshot({ path: resolve(output, 'reopened.png') });
+    const reopened = await body.evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(reopened >= geometry.frame.height - 4, 'reopened tab must still fill the column height');
+  } else {
+    console.log('[layout] no Files chip found; coexistence check skipped');
+  }
+
+  // 5) Narrow viewport: the host presents the column differently, geometry stays sane.
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: resolve(output, 'narrow.png') });
+  assert.ok(await body.isVisible(), 'body must remain visible when the viewport narrows');
+
+  console.log('[layout] native VASP tab: guide entry, host geometry, coexistence and narrow viewport passed');
+} finally {
+  await browser.close();
+}

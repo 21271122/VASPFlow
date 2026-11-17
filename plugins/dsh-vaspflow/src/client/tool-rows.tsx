@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Button, Modal, Spin } from 'antd';
 import { fetchConvergence, fetchFileContent, fetchStructureFiles, fetchStructureScene, openTaskByPath } from './api';
 import type { StructureScene } from './api';
-import { panelStore } from './store';
+import { panelStoreFor } from './store';
+import type { PanelStore, ViewTab } from './store';
+import { openVaspTab } from './native-sidebar';
+import { sameDirectory } from './session-directory';
 import ConvergenceChart from './ConvergenceChart';
 import StructureViewer from './StructureViewer';
 import { readStructureDrag, startStructureDrag, STRUCTURE_DRAG_TYPE } from './structure-drag';
@@ -28,29 +31,53 @@ function valueOf(block: any): any {
   return block?.result?.meta ?? block?.resultView?.meta ?? block?.result?.value ?? block?.meta ?? {};
 }
 
-async function openTask(rootPath: string, relPath: string, tab: 'status' | 'chart' | 'structure' | 'files') {
+/**
+ * The session a tool card belongs to: the store its "open in the panel" action
+ * targets, and the session id the native VASP tab is opened in.
+ */
+interface ToolSession {
+  store: PanelStore;
+  sessionId?: string;
+}
+
+const ToolSessionContext = React.createContext<ToolSession | null>(null);
+
+function useToolSession(): ToolSession {
+  return useContext(ToolSessionContext) ?? { store: panelStoreFor(null) };
+}
+
+/**
+ * Show one task in the VASP panel and open that session's native tab.
+ * A tool card must never aim at another session's panel, so the session is an
+ * explicit argument here rather than module-level state.
+ */
+async function openTask(session: ToolSession, rootPath: string, relPath: string, tab: ViewTab) {
   if (!rootPath || !relPath) return;
-  const snapshot = panelStore.getSnapshot();
-  let task = snapshot.projectPath === rootPath ? snapshot.tasks.find((item) => item.rel_path === relPath) : undefined;
+  const { store, sessionId } = session;
+  const snapshot = store.getSnapshot();
+  let task = sameDirectory(snapshot.projectPath, rootPath)
+    ? snapshot.tasks.find((item: any) => item.rel_path === relPath)
+    : undefined;
   if (!task) {
     try { task = await openTaskByPath(rootPath, relPath); } catch { return; }
   }
-  panelStore.setProjectPath(rootPath);
-  if (snapshot.projectPath !== rootPath) panelStore.setTasks([task]);
-  else if (!snapshot.tasks.some((item) => item.id === task.id)) panelStore.setTasks([...snapshot.tasks, task]);
-  panelStore.setSelectedTask(task);
-  panelStore.setViewTab(tab);
-  panelStore.setOpen(true);
+  store.setProjectPath(rootPath);
+  if (!sameDirectory(snapshot.projectPath, rootPath)) store.setTasks([task]);
+  else if (!snapshot.tasks.some((item: any) => item.id === task!.id)) store.setTasks([...snapshot.tasks, task]);
+  store.setSelectedTask(task);
+  store.setViewTab(tab);
+  openVaspTab(sessionId);
 }
 
-function IssueRows({ rows, rootPath, tab = 'status', revealPath }: { rows: Array<{ path: string; label: string; note?: string; status?: string }>; rootPath: string; tab?: 'status' | 'chart' | 'structure' | 'files'; revealPath?: string }) {
+function IssueRows({ rows, rootPath, tab = 'status', revealPath }: { rows: Array<{ path: string; label: string; note?: string; status?: string }>; rootPath: string; tab?: ViewTab; revealPath?: string }) {
+  const session = useToolSession();
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!revealPath) return;
     const frame = requestAnimationFrame(() => scrollExpandedTreeRow(listRef.current?.querySelector('.vfp-result-row') ?? null));
     return () => cancelAnimationFrame(frame);
   }, [revealPath]);
-  return <div ref={listRef} className="vfp-result-rows"><PathTree items={rows} pathOf={(row) => row.path || row.label} revealPath={revealPath} renderLeaf={(row, name) => <button type="button" className="vfp-result-row" title={`${row.path} · 可拖到其他工具卡片`} disabled={!row.path || !rootPath} draggable={!!row.path && !!rootPath} onDragStart={(event) => startStructureDrag(event.dataTransfer, { kind: 'task', rootPath, relPath: row.path })} onClick={() => { void openTask(rootPath, row.path, tab); }}>
+  return <div ref={listRef} className="vfp-result-rows"><PathTree items={rows} pathOf={(row) => row.path || row.label} revealPath={revealPath} renderLeaf={(row, name) => <button type="button" className="vfp-result-row" title={`${row.path} · 可拖到其他工具卡片`} disabled={!row.path || !rootPath} draggable={!!row.path && !!rootPath} onDragStart={(event) => startStructureDrag(event.dataTransfer, { kind: 'task', rootPath, relPath: row.path })} onClick={() => { void openTask(session, rootPath, row.path, tab); }}>
     <span>{name}</span><span className="vfp-tree-muted">{row.note}</span><span className="vfp-tree-status" data-status={row.status}>{row.status === 'error' ? '错误' : row.status === 'warn' ? '注意' : row.path ? '查看' : ''}</span>
   </button>} /></div>;
 }
@@ -412,6 +439,7 @@ function InputDiscovery({ value, rootPath, args }: { value: any; rootPath: strin
 }
 
 function StatusInspection({ value, rootPath }: { value: any; rootPath: string }) {
+  const session = useToolSession();
   const results = Array.isArray(value.results) ? value.results : [];
   const counts = scanStates.map(([code, label, color]) => ({ code, label, color, count: results.filter((row: any) => row.status?.code === code).length }));
   const failed = results.filter((row: any) => row.error).length;
@@ -428,7 +456,7 @@ function StatusInspection({ value, rootPath }: { value: any; rootPath: string })
         <div><b>先前输入检查</b><span>{row.inputCheck?.profileId ? `${row.inputCheck.profileId} · ${row.inputCheck.label}` : '无记录；本工具不检查输入正确性'}</span></div>
         {row.filesListed && Number.isFinite(row.fileCount) && <div><b>目录文件</b><span>{row.fileCount} 个；文件内容请在任务详情中查看</span></div>}
         {row.preview && <div><b>旧调用附带片段</b><span>{row.preview.name}；新调用已将文件读取与状态检查分开</span></div>}
-        {!row.error && <button type="button" onClick={() => { void openTask(row.rootPath ?? rootPath, row.relPath, 'status'); }}>在右侧打开任务详情</button>}
+        {!row.error && <button type="button" onClick={() => { void openTask(session, row.rootPath ?? rootPath, row.relPath, 'status'); }}>在右侧打开任务详情</button>}
       </div>
     </details>} /></div>
   </div>;
@@ -489,6 +517,7 @@ function InputChecks({ value, args, rootPath }: { value: any; args: any; rootPat
 }
 
 function CollectedResults({ value, rootPath }: { value: any; rootPath: string }) {
+  const session = useToolSession();
   const rows: any[] = Array.isArray(value.rows) ? value.rows : [];
   const excluded: any[] = Array.isArray(value.excluded) ? value.excluded : [];
   const frequency = value.query?.calculationType === 'FREQUENCY_ZPE';
@@ -521,7 +550,7 @@ function CollectedResults({ value, rootPath }: { value: any; rootPath: string })
           const energy = vals.last_ionic_free_energy;
           const pos = energy?.status === 'ok' ? (energy.value - axisMin) / (axisMax - axisMin) * 100 : 50;
           const modes = vals.frequencies?.value;
-          return <button type="button" className="vfp-collect-item" title={`${row.relPath} · 在右侧查看任务详情`} onClick={() => { void openTask(rootPath, row.relPath, 'status'); }}>
+          return <button type="button" className="vfp-collect-item" title={`${row.relPath} · 在右侧查看任务详情`} onClick={() => { void openTask(session, rootPath, row.relPath, 'status'); }}>
             <span className="vfp-collect-name" title={row.relPath}>{name}</span>
             {frequency ? <><span className="vfp-collect-track" aria-label={`频率分布 ${frequencyMin.toFixed(0)} 至 ${frequencyMax.toFixed(0)} cm⁻¹`}>{Array.isArray(modes) && modes.slice(0, 120).map((mode: any, index: number) => <i key={index} data-imaginary={mode.kind === 'imaginary' ? '' : undefined} style={{ left: `${Math.max(3, Math.min(97, (mode.frequencyCm1 - frequencyMin) / (frequencyMax - frequencyMin) * 100))}%` }} title={`${mode.frequencyCm1.toFixed(1)} cm⁻¹`} />)}</span>{metrics.includes('frequencies') && <b>{Array.isArray(modes) ? `${modes.length} 模式` : '—'}</b>}{metrics.includes('zpe') && <b>ZPE {number(vals.zpe, 4)} eV</b>}{metrics.includes('vibrational_entropy') && <b>Sᵥᵢᵦ {number(vals.vibrational_entropy, 6)} eV/K</b>}{metrics.includes('vibrational_free_energy') && <b>Fᵥᵢᵦ {number(vals.vibrational_free_energy, 4)} eV</b>}</>
               : <>{metrics.includes('last_ionic_free_energy') && <><span className="vfp-collect-track" data-range={hasEnergy ? '' : undefined} data-min={axisMin.toFixed(3)} data-max={axisMax.toFixed(3)} aria-label={hasEnergy ? `末步自由能轴：${axisMin.toFixed(3)} 至 ${axisMax.toFixed(3)} eV` : '暂无能量数据'}>{energy?.status === 'ok' && <i style={{ left: `${pos}%` }} />}</span><b className="vfp-collect-energy">{number(energy, 6)} eV</b></>}{metrics.includes('last_max_force') && <span className="vfp-collect-force">力 {number(vals.last_max_force, 3)}</span>}{metrics.includes('ionic_steps') && <span className="vfp-collect-steps">{number(vals.ionic_steps, 0)} 步</span>}</>}
@@ -532,7 +561,18 @@ function CollectedResults({ value, rootPath }: { value: any; rootPath: string })
   </div>;
 }
 
-export function VaspToolRow({ block, toolName }: { block: any; toolName: string }) {
+export function VaspToolRow(props: { block: any; toolName: string; sessionId?: string }) {
+  const store = panelStoreFor(props.sessionId);
+  const session = React.useMemo<ToolSession>(() => ({ store, sessionId: props.sessionId }), [store, props.sessionId]);
+  return (
+    <ToolSessionContext.Provider value={session}>
+      <VaspToolRowBody block={props.block} toolName={props.toolName} />
+    </ToolSessionContext.Provider>
+  );
+}
+
+function VaspToolRowBody({ block, toolName }: { block: any; toolName: string }) {
+  const session = useToolSession();
   const { collapsed, setCardCollapsed } = useToolCardCollapse(block, toolName);
   const args = argsOf(block);
   const settled = block?.kind === 'tool-result';
@@ -558,7 +598,7 @@ export function VaspToolRow({ block, toolName }: { block: any; toolName: string 
     ? <div data-dsh-vaspflow-tool="vasp_done" className="vfp-result-summary" data-error="">{toolError}</div>
     : <span data-dsh-vaspflow-tool="vasp_done" data-complete="" hidden />;
 
-  const rootPath = value.rootPath ?? args.rootPath ?? value.projectRoot ?? args.projectRoot ?? panelStore.getSnapshot().projectPath;
+  const rootPath = value.rootPath ?? args.rootPath ?? value.projectRoot ?? args.projectRoot ?? session.store.getSnapshot().projectPath;
   const relPath = value.relPath ?? value.rel_path ?? args.relPath ?? '';
   const visualRows = Array.isArray(value.results) ? value.results : [];
   let summary = '';

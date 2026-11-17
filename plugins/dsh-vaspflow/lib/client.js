@@ -2109,9 +2109,9 @@ var require_mapToArray = __commonJS({
 // node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_setToArray.js
 var require_setToArray = __commonJS({
   "node_modules/.pnpm/lodash@4.18.1/node_modules/lodash/_setToArray.js"(exports, module2) {
-    function setToArray(set3) {
-      var index2 = -1, result = Array(set3.size);
-      set3.forEach(function(value) {
+    function setToArray(set4) {
+      var index2 = -1, result = Array(set4.size);
+      set4.forEach(function(value) {
         result[++index2] = value;
       });
       return result;
@@ -3155,9 +3155,9 @@ var require_baseUniq = __commonJS({
         isCommon = false;
         includes2 = arrayIncludesWith;
       } else if (length2 >= LARGE_ARRAY_SIZE) {
-        var set3 = iteratee ? null : createSet(array4);
-        if (set3) {
-          return setToArray(set3);
+        var set4 = iteratee ? null : createSet(array4);
+        if (set4) {
+          return setToArray(set4);
         }
         isCommon = false;
         includes2 = cacheHas;
@@ -5347,7 +5347,7 @@ var require_eventemitter3 = __commonJS({
       }
       return names;
     };
-    EventEmitter2.prototype.listeners = function listeners(event) {
+    EventEmitter2.prototype.listeners = function listeners2(event) {
       var evt = prefix2 ? prefix2 + event : event, handlers = this._events[evt];
       if (!handlers) return [];
       if (handlers.fn) return [handlers.fn];
@@ -5357,57 +5357,57 @@ var require_eventemitter3 = __commonJS({
       return ee;
     };
     EventEmitter2.prototype.listenerCount = function listenerCount(event) {
-      var evt = prefix2 ? prefix2 + event : event, listeners = this._events[evt];
-      if (!listeners) return 0;
-      if (listeners.fn) return 1;
-      return listeners.length;
+      var evt = prefix2 ? prefix2 + event : event, listeners2 = this._events[evt];
+      if (!listeners2) return 0;
+      if (listeners2.fn) return 1;
+      return listeners2.length;
     };
-    EventEmitter2.prototype.emit = function emit(event, a1, a2, a3, a4, a5) {
+    EventEmitter2.prototype.emit = function emit2(event, a1, a2, a3, a4, a5) {
       var evt = prefix2 ? prefix2 + event : event;
       if (!this._events[evt]) return false;
-      var listeners = this._events[evt], len = arguments.length, args, i;
-      if (listeners.fn) {
-        if (listeners.once) this.removeListener(event, listeners.fn, void 0, true);
+      var listeners2 = this._events[evt], len = arguments.length, args, i;
+      if (listeners2.fn) {
+        if (listeners2.once) this.removeListener(event, listeners2.fn, void 0, true);
         switch (len) {
           case 1:
-            return listeners.fn.call(listeners.context), true;
+            return listeners2.fn.call(listeners2.context), true;
           case 2:
-            return listeners.fn.call(listeners.context, a1), true;
+            return listeners2.fn.call(listeners2.context, a1), true;
           case 3:
-            return listeners.fn.call(listeners.context, a1, a2), true;
+            return listeners2.fn.call(listeners2.context, a1, a2), true;
           case 4:
-            return listeners.fn.call(listeners.context, a1, a2, a3), true;
+            return listeners2.fn.call(listeners2.context, a1, a2, a3), true;
           case 5:
-            return listeners.fn.call(listeners.context, a1, a2, a3, a4), true;
+            return listeners2.fn.call(listeners2.context, a1, a2, a3, a4), true;
           case 6:
-            return listeners.fn.call(listeners.context, a1, a2, a3, a4, a5), true;
+            return listeners2.fn.call(listeners2.context, a1, a2, a3, a4, a5), true;
         }
         for (i = 1, args = new Array(len - 1); i < len; i++) {
           args[i - 1] = arguments[i];
         }
-        listeners.fn.apply(listeners.context, args);
+        listeners2.fn.apply(listeners2.context, args);
       } else {
-        var length2 = listeners.length, j;
+        var length2 = listeners2.length, j;
         for (i = 0; i < length2; i++) {
-          if (listeners[i].once) this.removeListener(event, listeners[i].fn, void 0, true);
+          if (listeners2[i].once) this.removeListener(event, listeners2[i].fn, void 0, true);
           switch (len) {
             case 1:
-              listeners[i].fn.call(listeners[i].context);
+              listeners2[i].fn.call(listeners2[i].context);
               break;
             case 2:
-              listeners[i].fn.call(listeners[i].context, a1);
+              listeners2[i].fn.call(listeners2[i].context, a1);
               break;
             case 3:
-              listeners[i].fn.call(listeners[i].context, a1, a2);
+              listeners2[i].fn.call(listeners2[i].context, a1, a2);
               break;
             case 4:
-              listeners[i].fn.call(listeners[i].context, a1, a2, a3);
+              listeners2[i].fn.call(listeners2[i].context, a1, a2, a3);
               break;
             default:
               if (!args) for (j = 1, args = new Array(len - 1); j < len; j++) {
                 args[j - 1] = arguments[j];
               }
-              listeners[i].fn.apply(listeners[i].context, args);
+              listeners2[i].fn.apply(listeners2[i].context, args);
           }
         }
       }
@@ -5426,15 +5426,15 @@ var require_eventemitter3 = __commonJS({
         clearEvent(this, evt);
         return this;
       }
-      var listeners = this._events[evt];
-      if (listeners.fn) {
-        if (listeners.fn === fn && (!once || listeners.once) && (!context || listeners.context === context)) {
+      var listeners2 = this._events[evt];
+      if (listeners2.fn) {
+        if (listeners2.fn === fn && (!once || listeners2.once) && (!context || listeners2.context === context)) {
           clearEvent(this, evt);
         }
       } else {
-        for (var i = 0, events = [], length2 = listeners.length; i < length2; i++) {
-          if (listeners[i].fn !== fn || once && !listeners[i].once || context && listeners[i].context !== context) {
-            events.push(listeners[i]);
+        for (var i = 0, events = [], length2 = listeners2.length; i < length2; i++) {
+          if (listeners2[i].fn !== fn || once && !listeners2[i].once || context && listeners2[i].context !== context) {
+            events.push(listeners2[i]);
           }
         }
         if (events.length) this._events[evt] = events.length === 1 ? events[0] : events;
@@ -5467,10 +5467,385 @@ var require_eventemitter3 = __commonJS({
 var index_exports = {};
 __export(index_exports, {
   apply: () => apply,
-  inject: () => inject,
-  setProjectPathForPrefill: () => setProjectPathForPrefill
+  inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
+var import_react175 = __toESM(require("react"), 1);
+
+// src/client/presentation.ts
+var PRESENTATION_CSS = `
+[data-dsh-vaspflow-panel], [data-dsh-vaspflow-tool], .vaspflow-task-popover {
+  --vfp-surface: var(--dsw-alias-bg-base, #fff);
+  --vfp-soft: var(--dsw-alias-bg-elevated, #f5f7fa);
+  --vfp-text: var(--dsw-alias-label-primary, #243247);
+  --vfp-muted: var(--dsw-alias-label-secondary, #66758a);
+  --vfp-line: var(--dsw-alias-border-l2, #e2e7ee);
+  --vfp-accent: #396bd7;
+  --vfp-selected: #edf3ff;
+  --vfp-success: #23836a;
+  --vfp-warning: #956817;
+  --vfp-error: #bc505b;
+}
+body[data-ds-dark-theme] [data-dsh-vaspflow-panel],
+body[data-ds-dark-theme] [data-dsh-vaspflow-tool],
+body[data-ds-dark-theme] .vaspflow-task-popover {
+  --vfp-soft: var(--dsw-alias-bg-elevated, #263143);
+  --vfp-accent: #99baff;
+  --vfp-selected: #283957;
+  --vfp-success: #89d5b9;
+  --vfp-warning: #edc783;
+  --vfp-error: #ef9fa7;
+}
+.vfp-panel { display:flex; flex-direction:column; height:100%; min-height:0; position:relative; color:var(--vfp-text); container:vfp-panel / inline-size; }
+.vfp-panel-header { flex:none; padding:10px 16px 12px; border-bottom:1px solid var(--vfp-line); }
+.vfp-panel-brand { display:flex; align-items:center; gap:12px; margin-bottom:8px; font-size:13px; font-weight:500; color:var(--vfp-muted); }
+.vfp-panel-brand > span { flex:none; }
+.vfp-panel-brand > .ant-btn { margin-left:auto; flex:none; }
+.vfp-dir-mode { display:inline-flex; align-items:center; padding:0 6px; height:18px; border-radius:9px; background:var(--vfp-soft); color:var(--vfp-muted); font-size:11px; cursor:default; }
+.vfp-dir-mode[data-temporary] { background:rgba(215,166,45,.18); color:#a5791b; }
+body[data-ds-dark-theme] .vfp-dir-mode[data-temporary] { color:#f4c65d; }
+.vfp-dev-tag.ant-tag { margin:0; padding:0 5px; height:18px; line-height:18px; font-size:10px; border-radius:9px; background:#fa8c16; color:#fff; }
+.vfp-follow-button.ant-btn { padding:0 2px; height:24px; font-size:12px; }
+.vfp-header-statistics { display:flex; flex:1; min-width:0; align-items:center; flex-wrap:wrap; gap:0 8px; font-size:11px; }
+.vfp-project-controls { display:flex; align-items:center; gap:6px; min-width:0; }
+.vfp-workspace-picker { width:90px; flex:none; }
+.vfp-stat-states { display:flex; align-items:center; gap:2px; flex-wrap:wrap; flex-basis:100%; order:1; }
+.vfp-stat-total { font-weight:500; white-space:nowrap; }
+.vfp-stat-directory { color:var(--vfp-muted); white-space:nowrap; }
+.vfp-scan-progress { flex-basis:100%; color:var(--vfp-accent); font-size:11px; }
+[data-dsh-vaspflow-panel] .vfp-stat-filter.ant-btn { height:24px; min-height:24px; padding:0 4px; font-size:11px!important; border-radius:4px; }
+[data-dsh-vaspflow-panel] .vfp-stat-filter[aria-pressed="false"] { color:var(--vfp-muted)!important; }
+[data-dsh-vaspflow-panel] .vfp-stat-filter[data-status="ERROR_DETECTED"]:not([data-count="0"]) { color:var(--vfp-error)!important; }
+.vfp-stat-filter[aria-pressed="true"] { background:var(--vfp-selected); box-shadow:inset 0 0 0 1px var(--vfp-line); }
+[data-dsh-vaspflow-panel] .vfp-task-list-trigger.ant-btn { margin-left:auto; font-size:11px!important; height:26px; min-height:26px; padding:0 7px; border-color:transparent; box-shadow:none; color:var(--vfp-muted); background:transparent; }
+.vfp-panel-body { flex:1; min-height:0; display:flex; flex-direction:column; padding:22px 20px 12px; overflow:auto; }
+.vfp-panel-body-build { display:block; }
+.vfp-task-summary { flex:none; margin-bottom:4px; }
+.vfp-task-overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px) auto; align-items:center; gap:16px; margin-bottom:14px; }
+.vfp-task-identity { min-width:0; }
+.vfp-task-status { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.vfp-task-navigation-standby { display:flex; justify-content:flex-end; flex:none; margin-bottom:8px; }
+.vfp-task-title { display:flex; align-items:center; gap:8px; min-width:0; }
+.vfp-task-status .ant-tag:not(.ant-tag-red) { color:var(--vfp-muted); background:transparent; border-color:transparent; }
+[data-dsh-vaspflow-panel] .vfp-task-status .ant-tag { font-size:11px!important; }
+.vfp-task-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; cursor:grab; }
+.vfp-task-name .ant-typography { font-size:inherit; }
+.vfp-task-path { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vfp-muted); font:10px/1.6 Consolas,monospace; margin-bottom:6px; }
+.vfp-task-facts { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr); gap:8px 16px; }
+.vfp-task-facts > div { display:flex; align-items:baseline; gap:6px; min-width:0; max-width:100%; }
+.vfp-task-facts span { flex:none; color:var(--vfp-muted); font-size:11px; }
+.vfp-task-facts strong { font-size:12px; font-weight:400; overflow-wrap:anywhere; }
+.vfp-task-facts .vfp-number { font:12px/1.5 Consolas,monospace; font-variant-numeric:tabular-nums; }
+.vfp-task-facts small { color:var(--vfp-muted); font:11px sans-serif; }
+.vfp-task-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
+.vfp-task-actions > .ant-dropdown-button { width:auto; }
+[data-dsh-vaspflow-panel] .vfp-task-actions .ant-btn { border-color:var(--vfp-line); background:transparent; box-shadow:none; font-size:12px!important; color:var(--vfp-muted); }
+[data-dsh-vaspflow-panel] .vfp-task-actions .ant-btn:hover { color:var(--vfp-accent); }
+.vfp-detail-tabs { flex:1; min-height:240px; }
+.vfp-detail-tabs > .ant-tabs-nav { flex:none; margin-bottom:12px; }
+.vfp-detail-tabs > .ant-tabs-nav .ant-tabs-tab { padding:9px 0; }
+.vfp-detail-tabs > .ant-tabs-content-holder { display:flex; min-height:0; }
+.vfp-detail-tabs > .ant-tabs-content-holder > .ant-tabs-content { flex:1; min-height:0; height:100%; }
+.vfp-detail-tabs > .ant-tabs-content-holder > .ant-tabs-content > .ant-tabs-tabpane-active { display:flex; flex-direction:column; height:100%; min-height:0; overflow:auto; }
+.vfp-convergence { min-width:0; }
+.vfp-convergence-source { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; font-size:10px; line-height:1.6; color:var(--vfp-muted, var(--dsw-alias-label-secondary, #66758a)); }
+.vfp-convergence-controls { display:flex; align-items:center; gap:8px; margin:4px 0 12px; font-size:11px; color:var(--vfp-muted, var(--dsw-alias-label-secondary, #66758a)); }
+.vfp-convergence-plot { width:100%; height:340px; }
+.vfp-convergence-plot > .recharts-responsive-container { display:block; }
+.vfp-convergence-plot .recharts-wrapper > .recharts-surface { display:block; }
+[data-dsh-vaspflow-panel] .vfp-convergence { display:flex; flex-direction:column; flex:1; min-height:0; }
+[data-dsh-vaspflow-panel] .vfp-convergence-source { order:1; margin-top:12px; flex:none; }
+[data-dsh-vaspflow-panel] .vfp-convergence-controls { flex:none; }
+[data-dsh-vaspflow-panel] .vfp-convergence-plot { flex:1; min-height:170px; height:0; }
+[data-dsh-vaspflow-panel] .vfp-structure-viewer { flex:1; min-height:240px; }
+[data-dsh-vaspflow-panel] .vfp-structure-viewer > [data-vasp-structure-mount] { flex:1; min-height:130px; height:0!important; }
+[data-dsh-vaspflow-panel] .vfp-structure-viewer > :not([data-vasp-structure-mount]) { flex:none; }
+.vfp-structure-toolbar .ant-tabs-nav { margin-bottom:4px; }
+.vfp-task-popup { width:min(380px,calc(100vw - 32px)); display:flex; flex-direction:column; gap:8px; }
+.vfp-task-search { display:flex; min-width:0; }
+.vfp-task-filters { display:flex; align-items:center; gap:6px; }
+.vfp-task-filters .ant-segmented { margin-left:auto; }
+.vfp-task-popup-list { max-height:min(55vh,480px); overflow:auto; min-height:120px; }
+.vaspflow-task-popover .ant-popover-inner { padding:12px!important; border-color:var(--vfp-line); box-shadow:0 12px 36px rgba(24,40,66,.14); }
+[data-dsh-vaspflow-panel] .ant-tree-node-content-wrapper, .vaspflow-task-popover .ant-tree-node-content-wrapper { min-height:24px!important; line-height:24px!important; border-radius:4px; }
+[data-dsh-vaspflow-panel] .ant-tree-title, .vaspflow-task-popover .ant-tree-title { font-size:12px!important; }
+.vaspflow-task-popover .ant-input-affix-wrapper, .vaspflow-task-popover .ant-select-selector, .vaspflow-task-popover .ant-segmented { font-size:12px!important; }
+.vfp-status-evidence { font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:12px; padding-top:4px; }
+.vfp-status-card { padding:12px 14px; border:1px solid var(--vfp-line); border-left:3px solid; border-radius:7px; background:var(--vfp-soft); }
+.vfp-status-card-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.vfp-status-card-head .ant-typography { font-size:13px; }
+.vfp-status-card-head .ant-typography-secondary { font-size:11px; white-space:nowrap; }
+.vfp-status-reason { margin-top:6px; font-size:13px; }
+.vfp-status-source { display:block; margin-top:6px; font-size:11px; }
+.vfp-status-excerpt { margin-top:7px; padding:8px 10px; color:var(--vfp-text); background:var(--vfp-surface); border:1px solid var(--vfp-line); border-radius:5px; font:12px/1.6 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.vfp-status-extra { margin-top:7px; color:var(--vfp-muted); font-size:12px; }
+/* Conversation cards keep the shell's own chrome: no border, background or
+   padding here, and the tree keeps its tinted rows. Only the dock uses the
+   --vfp-* presentation layer above. */
+/* Build inheritance ledger: batch distribution bars + one row per inherited input. */
+.vfp-inherit-batch { display:grid; gap:7px; margin:10px 0 2px; padding:10px 12px; border:1px solid var(--vfp-line); border-radius:8px; background:var(--vfp-soft); }
+.vfp-inherit-batch-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; color:var(--vfp-muted); }
+.vfp-inherit-templates { display:flex; flex-wrap:wrap; gap:5px; }
+.vfp-inherit-templates span { padding:1px 7px; border:1px solid var(--vfp-line); border-radius:9px; background:var(--vfp-surface); color:var(--vfp-text); font-size:11px; white-space:nowrap; }
+.vfp-inherit-bars { display:grid; gap:4px; }
+.vfp-inherit-bar { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:11px; color:var(--vfp-muted); }
+.vfp-inherit-bar-label { color:var(--vfp-text); }
+.vfp-inherit-bar-track { display:flex; height:6px; border-radius:3px; overflow:hidden; background:rgba(120,132,150,.18); }
+.vfp-inherit-bar-track i { display:block; height:100%; }
+.vfp-inherit-bar-track i[data-origin="inherit"] { background:var(--vfp-success); }
+.vfp-inherit-bar-track i[data-origin="override"] { background:var(--vfp-warning); }
+.vfp-inherit-bar-track i[data-origin="explicit"] { background:var(--vfp-accent); }
+.vfp-inherit-bar-track i[data-origin="missing"] { background:rgba(120,132,150,.55); }
+.vfp-inherit-bar-count { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.vfp-inherit-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--vfp-muted); }
+.vfp-inherit-legend span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:2px; vertical-align:baseline; background:rgba(120,132,150,.55); }
+.vfp-inherit-legend span[data-origin="inherit"]::before { background:var(--vfp-success); }
+.vfp-inherit-legend span[data-origin="override"]::before { background:var(--vfp-warning); }
+.vfp-inherit-legend span[data-origin="explicit"]::before { background:var(--vfp-accent); }
+.vfp-inherit-template { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:baseline; gap:8px; font-size:12px; }
+.vfp-inherit-rows { display:grid; gap:1px; margin:2px 0 0; padding:0; list-style:none; }
+.vfp-inherit-row { display:grid; grid-template-columns:64px 44px minmax(0,1fr) auto; align-items:baseline; gap:8px; padding:3px 0; border-bottom:1px dashed var(--vfp-line); }
+.vfp-inherit-row:last-child { border-bottom:0; }
+.vfp-inherit-name { color:var(--vfp-muted); font-size:11px; }
+.vfp-inherit-badge { justify-self:start; padding:0 5px; border:1px solid transparent; border-radius:3px; font-size:11px; line-height:16px; white-space:nowrap; }
+.vfp-inherit-badge[data-origin="inherit"] { color:var(--vfp-success); background:rgba(35,131,106,.11); border-color:rgba(35,131,106,.24); }
+.vfp-inherit-badge[data-origin="override"] { color:var(--vfp-warning); background:rgba(149,104,23,.12); border-color:rgba(149,104,23,.26); }
+.vfp-inherit-badge[data-origin="explicit"] { color:var(--vfp-accent); background:rgba(57,107,215,.10); border-color:rgba(57,107,215,.24); }
+.vfp-inherit-badge[data-origin="pending"], .vfp-inherit-badge[data-origin="missing"] { color:var(--vfp-muted); background:transparent; border-style:dashed; border-color:var(--vfp-line); }
+.vfp-inherit-path { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vfp-text); font:11.5px/1.5 Consolas,"Cascadia Mono",monospace; }
+.vfp-inherit-row[data-origin="missing"] .vfp-inherit-path, .vfp-inherit-row[data-origin="pending"] .vfp-inherit-path { color:var(--vfp-muted); }
+.vfp-inherit-share { color:var(--vfp-muted); font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.vfp-inherit-empty { color:var(--vfp-muted); font-size:12px; }
+.vfp-inherit-extras { display:grid; grid-template-columns:64px minmax(0,1fr); align-items:baseline; gap:8px; margin-top:3px; font-size:12px; }
+.vfp-inherit-extras code { margin-right:8px; color:var(--vfp-text); }
+/* Hover drill-down: the two candidate files side by side, then where the
+   adopted file lives. */
+.vfp-cmp-popover .ant-popover-inner {
+  padding:0; border:1px solid var(--vfp-line); border-radius:10px; overflow:hidden;
+  box-shadow:0 16px 38px -12px rgba(20,32,52,.28), 0 2px 6px rgba(20,32,52,.06);
+  max-height:calc(100vh - 28px);
+}
+.vfp-cmp-popover .ant-popover-arrow { display:none; }
+.vfp-cmp {
+  display:grid; gap:12px; width:clamp(420px,46vw,560px); padding:13px 15px;
+  max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; font-size:12px;
+  scrollbar-width:thin; scrollbar-color:rgba(120,132,150,.38) transparent;
+}
+.vfp-cmp::-webkit-scrollbar,
+.vfp-cmp-side pre::-webkit-scrollbar,
+.vfp-cmp-address .ant-tree::-webkit-scrollbar { width:8px; height:8px; }
+.vfp-cmp::-webkit-scrollbar-track,
+.vfp-cmp-side pre::-webkit-scrollbar-track,
+.vfp-cmp-address .ant-tree::-webkit-scrollbar-track { background:transparent; }
+.vfp-cmp::-webkit-scrollbar-thumb,
+.vfp-cmp-side pre::-webkit-scrollbar-thumb,
+.vfp-cmp-address .ant-tree::-webkit-scrollbar-thumb {
+  background:rgba(120,132,150,.34); background-clip:padding-box; border:2px solid transparent; border-radius:99px;
+}
+.vfp-cmp::-webkit-scrollbar-thumb:hover,
+.vfp-cmp-side pre::-webkit-scrollbar-thumb:hover,
+.vfp-cmp-address .ant-tree::-webkit-scrollbar-thumb:hover { background:rgba(120,132,150,.55); background-clip:padding-box; }
+body[data-ds-dark-theme] .vfp-cmp { scrollbar-color:rgba(158,170,188,.42) transparent; }
+body[data-ds-dark-theme] .vfp-cmp::-webkit-scrollbar-thumb,
+body[data-ds-dark-theme] .vfp-cmp-side pre::-webkit-scrollbar-thumb,
+body[data-ds-dark-theme] .vfp-cmp-address .ant-tree::-webkit-scrollbar-thumb { background:rgba(158,170,188,.38); background-clip:padding-box; border:2px solid transparent; }
+body[data-ds-dark-theme] .vfp-cmp-side pre { scrollbar-color:rgba(158,170,188,.38) transparent; }
+.vfp-cmp-head { display:flex; align-items:center; gap:9px; min-width:0; padding:0 1px 9px; border-bottom:1px solid var(--vfp-line); }
+.vfp-cmp-title { flex:none; font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--vfp-text); }
+.vfp-cmp-notes { display:flex; align-items:center; gap:7px; flex:1 1 auto; min-width:0; overflow:hidden; }
+.vfp-cmp-note { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vfp-muted); font-size:11px; }
+.vfp-cmp-chip { flex:none; padding:0 7px; border:1px solid var(--vfp-line); border-radius:99px; background:var(--vfp-surface); color:var(--vfp-muted); font-size:10.5px; line-height:16px; }
+.vfp-cmp-same[data-tone="muted"] { color:var(--vfp-muted); }
+.vfp-cmp-delta { display:inline-flex; gap:7px; margin-left:7px; font-style:normal; font-variant-numeric:tabular-nums; }
+.vfp-cmp-delta b { font-weight:500; }
+.vfp-cmp-delta b:first-child { color:var(--vfp-success); }
+.vfp-cmp-delta b:last-child { color:var(--vfp-error); }
+.vfp-cmp-diff, .vfp-cmp-same { display:inline-flex; align-items:center; gap:5px; flex:none; margin-left:auto; padding:1px 7px; border-radius:99px; font-size:11px; }
+.vfp-cmp-diff { background:rgba(196,132,20,.10); }
+.vfp-cmp-same { background:rgba(38,146,96,.10); }
+.vfp-cmp-diff::before, .vfp-cmp-same::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.vfp-cmp-diff { color:var(--vfp-warning); }
+.vfp-cmp-same { color:var(--vfp-success); }
+.vfp-cmp-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.vfp-cmp-grid[data-single] { grid-template-columns:minmax(0,1fr); }
+/* Pointer-position scrolling: the pane follows the pointer while it is inside,
+   and stops by itself when the pointer leaves. */
+.vfp-cmp-side:hover > header { background:var(--vfp-selected); }
+.vfp-cmp-side pre { cursor:crosshair; }
+.vfp-cmp-side { min-width:0; border:1px solid var(--vfp-line); border-radius:8px; overflow:hidden; background:var(--vfp-surface); }
+.vfp-cmp-side>header { display:flex; align-items:center; gap:6px; padding:6px 9px; background:var(--vfp-soft); border-bottom:1px solid var(--vfp-line); }
+.vfp-cmp-step { flex:none; padding:0 5px; border:1px solid var(--vfp-line); border-radius:4px; background:var(--vfp-surface); color:var(--vfp-muted); font-size:10.5px; line-height:16px; }
+.vfp-cmp-side[data-side="write"] .vfp-cmp-step { color:var(--vfp-accent); border-color:rgba(57,107,215,.34); background:rgba(57,107,215,.08); }
+.vfp-cmp-role { flex:none; color:var(--vfp-muted); font-size:11px; }
+.vfp-cmp-dir { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; color:var(--vfp-muted); font:10.5px/1.4 Consolas,"Cascadia Mono",monospace; }
+.vfp-cmp-side pre {
+  margin:0; padding:6px 0; max-height:252px; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+  font:11px/1.55 Consolas,"Cascadia Mono",monospace;
+  scrollbar-width:thin; scrollbar-color:rgba(120,132,150,.32) transparent;
+}
+/* Collapsed run of unchanged lines inside a compare pane. */
+.vfp-cmp-gap { display:flex; align-items:center; gap:8px; padding:3px 9px; }
+.vfp-cmp-gap::before, .vfp-cmp-gap::after { content:""; flex:1 1 auto; border-top:1px dashed var(--vfp-line); }
+.vfp-cmp-gap button { flex:none; border:1px solid var(--vfp-line); border-radius:99px; background:var(--vfp-surface); color:var(--vfp-muted); font:inherit; font-size:10.5px; line-height:16px; padding:0 9px; cursor:pointer; }
+.vfp-cmp-gap button:hover { color:var(--vfp-text); border-color:var(--vfp-accent); }
+.vfp-cmp-body { width:max-content; min-width:100%; box-sizing:border-box; }
+.vfp-cmp-line { display:block; padding:0 9px; white-space:pre; }
+.vfp-cmp-line i { display:inline-block; width:24px; margin-right:8px; color:var(--vfp-muted); opacity:.72; font-style:normal; text-align:right; user-select:none; font-variant-numeric:tabular-nums; }
+.vfp-cmp-line[data-changed] { background:rgba(149,104,23,.13); box-shadow:inset 2px 0 0 var(--vfp-warning); }
+.vfp-cmp-line[data-changed] i { opacity:1; color:var(--vfp-warning); }
+.vfp-cmp-empty { padding:16px 10px; text-align:center; color:var(--vfp-muted); font-size:11.5px; }
+.vfp-cmp-empty[data-error] { color:var(--vfp-warning); }
+.vfp-cmp-side[data-loading] { min-height:214px; }
+.vfp-cmp-side[data-loading] .vfp-cmp-empty { padding:0; height:212px; display:flex; align-items:center; justify-content:center; }
+.vfp-cmp-more { padding:5px 9px 6px; color:var(--vfp-muted); font-size:11px; border-top:1px dashed var(--vfp-line); }
+.vfp-cmp-address { border-top:1px solid var(--vfp-line); padding-top:9px; }
+.vfp-cmp-address-head { display:flex; align-items:center; gap:6px; margin-bottom:4px; color:var(--vfp-muted); font-size:11px; }
+.vfp-cmp-address .ant-tree { max-height:200px; overflow:auto; overscroll-behavior:contain; background:transparent; }
+.vfp-cmp-address .ant-tree-list, .vfp-cmp-address .ant-tree-list-holder-inner { background:transparent; }
+/* Same tree language as the task list, at popover scale. */
+.vfp-cmp-address .ant-tree .ant-tree-treenode { padding:0!important; line-height:22px; }
+.vfp-cmp-address .ant-tree-indent-unit { width:10px!important; }
+.vfp-cmp-address .ant-tree-switcher { width:12px!important; margin-right:0!important; }
+.vfp-cmp-address .ant-tree-title { font-size:12px!important; }
+.vfp-cmp-address .ant-tree-iconEle { color:var(--vfp-muted); }
+.vfp-cmp-address .ant-tree-node-content-wrapper { padding:0 4px!important; min-height:22px!important; line-height:22px!important; border-radius:4px; }
+.vfp-cmp-address .ant-tree-node-content-wrapper:hover { background:var(--vfp-soft); }
+.vfp-cmp-file { color:var(--vfp-text); font-weight:500; }
+.vfp-cmp-ellipsis { color:var(--vfp-muted); }
+/* Batch source view: file type \u2192 source file node \u2192 task nodes. */
+.vfp-batch-popover .ant-popover-inner { width:auto; max-width:none; }
+.vfp-batch { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; box-sizing:border-box; max-height:min(86vh,820px); overflow:auto; overscroll-behavior:contain; padding:13px 15px; font-size:12px; scrollbar-width:thin; scrollbar-color:rgba(120,132,150,.38) transparent; }
+.vfp-batch::-webkit-scrollbar { width:8px; }
+.vfp-batch::-webkit-scrollbar-thumb { background:rgba(120,132,150,.34); border-radius:99px; }
+.vfp-batch-head { display:flex; align-items:baseline; gap:8px; padding-bottom:9px; border-bottom:1px solid var(--vfp-line); }
+.vfp-batch-head strong { font-size:13px; }
+.vfp-batch-body { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; }
+.vfp-batch-group { min-width:0; border:1px solid var(--vfp-line); border-radius:8px; overflow:hidden; }
+.vfp-batch-group-head { display:flex; align-items:center; gap:6px; padding:3px 6px 3px 3px; background:var(--vfp-soft); }
+.vfp-batch-group-toggle { display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0; padding:5px 6px; border:0; border-radius:6px; background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:left; }
+.vfp-batch-group-toggle:hover { background:var(--vfp-surface); }
+.vfp-batch-group-toggle strong { font-size:12px; }
+.vfp-batch-group-toggle .vfp-cmp-note { margin-left:auto; }
+.vfp-batch-dirbutton { flex:none; padding:2px 9px; border:1px solid var(--vfp-line); border-radius:99px; background:var(--vfp-surface); color:var(--vfp-muted); font:inherit; font-size:11px; line-height:16px; cursor:pointer; }
+.vfp-batch-dirbutton:hover { color:var(--vfp-text); }
+.vfp-batch-dirbutton[aria-pressed="true"] { color:var(--vfp-accent); border-color:rgba(57,107,215,.42); background:rgba(57,107,215,.09); }
+.vfp-batch-missing { color:var(--vfp-warning); font-size:11px; }
+.vfp-batch-tree { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; min-width:0; padding:9px 10px 10px; }
+.vfp-batch-source { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; max-width:100%; overflow:hidden; }
+.vfp-batch-source + .vfp-batch-source { margin-top:12px; padding-top:12px; border-top:1px dashed var(--vfp-line); }
+.vfp-batch-node { display:flex; align-items:center; gap:6px; min-width:0; }
+.vfp-batch-root { display:inline-flex; align-self:flex-start; max-width:100%; padding:4px 7px; border:1px solid var(--vfp-line); border-radius:6px; background:var(--vfp-surface); }
+.vfp-batch-dot { width:7px; height:7px; border-radius:50%; background:var(--vfp-accent); flex:none; }
+.vfp-batch-path-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:11px/1.5 Consolas,"Cascadia Mono",monospace; color:var(--vfp-text); }
+.vfp-batch-count { margin-left:auto; color:var(--vfp-muted); font-size:11px; font-variant-numeric:tabular-nums; }
+.vfp-batch-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:8px; width:min(100%,586px); margin:0 auto; }
+.vfp-batch-row + .vfp-batch-row { margin-top:12px; padding-top:12px; border-top:1px dashed var(--vfp-line); }
+.vfp-batch-row-source { flex:0 0 190px; min-width:0; }
+.vfp-batch-children { display:contents; }
+
+.vfp-batch-children li::before { content:none; }
+.vfp-batch-task { width:100%; padding:2px 6px; border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:left; }
+.vfp-batch-task:hover { background:var(--vfp-soft); }
+.vfp-batch-task[data-active] { background:var(--vfp-selected); }
+.vfp-batch-name { flex:none; font-weight:500; }
+.vfp-batch-branch { display:none; }
+.vfp-batch-dir { margin-left:auto; flex:none; color:var(--vfp-muted); font-size:10.5px; font-variant-numeric:tabular-nums; }
+/* Directory graph: one node per folder, edges are nesting. */
+.vfp-dirtree { margin:2px 0 4px; padding:10px 12px 12px; border:1px solid var(--vfp-line); border-radius:8px; background:var(--vfp-surface); }
+.vfp-dirtree-head { display:flex; align-items:baseline; gap:10px; margin-bottom:8px; }
+.vfp-dirtree > .vfp-dirtree-head:not(:has(strong)) { margin-bottom:6px; justify-content:flex-end; }
+.vfp-dirtree-head strong { font-size:12px; }
+.vfp-dirtree-legend { display:flex; align-items:center; gap:5px; margin-left:auto; color:var(--vfp-muted); font-size:10.5px; }
+.vfp-dirtree-legend i { width:7px; height:7px; border-radius:50%; display:inline-block; }
+.vfp-dirtree-legend i[data-kind="template"] { background:var(--vfp-warning); }
+.vfp-dirtree-legend i[data-kind="task"] { margin-left:9px; background:var(--vfp-accent); }
+.vfp-dirtree-legend i[data-kind="plain"] { margin-left:9px; background:var(--vfp-line); }
+.vfp-dirtree ul { margin:0; padding:0 0 0 15px; list-style:none; }
+.vfp-dirtree-root { padding-left:0; }
+.vfp-dir-item { position:relative; padding:1px 0 1px 14px; }
+.vfp-dirtree ul ul > .vfp-dir-item::before { content:""; position:absolute; left:0; top:0; bottom:0; border-left:1px solid var(--vfp-line); }
+.vfp-dirtree ul ul > .vfp-dir-item:last-child::before { bottom:auto; height:13px; }
+.vfp-dirtree ul ul > .vfp-dir-item::after { content:""; position:absolute; left:0; top:13px; width:9px; border-top:1px solid var(--vfp-line); }
+.vfp-dir-label { display:inline-flex; align-items:center; gap:7px; font:12px/1.65 Consolas,"Cascadia Mono",monospace; color:var(--vfp-text); }
+.vfp-dir-dot { flex:none; width:7px; height:7px; border-radius:50%; background:var(--vfp-line); }
+.vfp-dir-item[data-kind="template"] .vfp-dir-dot { background:var(--vfp-warning); }
+.vfp-dir-item[data-kind="task"] .vfp-dir-dot { background:var(--vfp-accent); }
+.vfp-dir-item[data-kind="both"] .vfp-dir-dot { background:linear-gradient(90deg,var(--vfp-warning) 50%,var(--vfp-accent) 50%); }
+.vfp-dir-item[data-kind="template"] > .vfp-dir-label b { color:var(--vfp-warning); font-weight:600; }
+.vfp-dir-item[data-kind="task"] > .vfp-dir-label b,
+.vfp-dir-item[data-kind="both"] > .vfp-dir-label b { color:var(--vfp-accent); font-weight:600; }
+.vfp-dir-item[data-kind="plain"] > .vfp-dir-label b { color:var(--vfp-text); font-weight:400; }
+.vfp-dir-tag { padding:0 6px; border-radius:99px; font-style:normal; font-size:10px; line-height:15px; color:var(--vfp-warning); background:rgba(196,132,20,.13); }
+.vfp-dir-item[data-kind="task"] .vfp-dir-tag,
+.vfp-dir-item[data-kind="both"] .vfp-dir-tag { color:var(--vfp-accent); background:rgba(57,107,215,.11); }
+.vfp-batch-missing-row { color:var(--vfp-warning); font-size:11px; }
+.vfp-batch-source > .vfp-cmp, .vfp-batch-source > .vfp-cmp[data-compact] { width:190px; max-width:190px; margin:0; padding:8px 9px 9px; border:1px solid var(--vfp-line); border-radius:10px; background:var(--vfp-soft); box-shadow:0 1px 2px rgba(16,24,40,.05); }
+/* The template is the first tile of the row, so a 1:1 batch reads as
+   template \u2192 task pairs instead of a tall centred column. */
+.vfp-batch-leaf-source, .vfp-batch-row-source { flex:0 0 190px; }
+.vfp-batch-leaf-source .vfp-cmp, .vfp-batch-row-source .vfp-cmp { border-color:rgba(196,132,20,.34); background:rgba(196,132,20,.055); }
+.vfp-batch-leaf-source .vfp-cmp-step, .vfp-batch-row-source .vfp-cmp-step { border-color:transparent; background:rgba(196,132,20,.14); color:var(--vfp-warning); }
+.vfp-batch-leaf { margin:0; }
+.vfp-batch-leaf { flex:0 0 190px; min-width:190px; }
+.vfp-batch-leaf .vfp-cmp { width:100%; max-height:none; overflow:visible; gap:7px; padding:8px 9px 9px; border:1px solid var(--vfp-line); border-radius:10px; background:var(--vfp-surface); box-shadow:0 1px 2px rgba(16,24,40,.05); }
+.vfp-cmp[data-compact] .vfp-cmp-side { border-radius:7px; }
+.vfp-cmp[data-compact] .vfp-cmp-side > header { padding:4px 8px; gap:6px; }
+.vfp-cmp[data-compact] .vfp-cmp-step { padding:0 4px; line-height:15px; font-size:10px; }
+.vfp-cmp[data-compact] .vfp-cmp-dir { font-size:10px; }
+.vfp-cmp[data-compact] .vfp-cmp-side pre { padding:5px 0 6px; }
+.vfp-cmp[data-compact] { width:100%; max-height:none; overflow:visible; padding:0; gap:6px; }
+.vfp-cmp[data-compact] .vfp-cmp-head { padding-bottom:5px; flex-wrap:nowrap; gap:6px; align-items:baseline; }
+.vfp-cmp[data-compact] .vfp-cmp-title { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vfp-cmp[data-compact] .vfp-cmp-diff, .vfp-cmp[data-compact] .vfp-cmp-same { margin-left:auto; flex:none; }
+.vfp-cmp[data-compact] .vfp-cmp-head strong { font-size:12px; }
+.vfp-cmp[data-compact] .vfp-cmp-side > header { padding:3px 7px; }
+.vfp-cmp[data-compact] .vfp-cmp-side > header code { font-size:10px; }
+/* Slim, self-effacing scrollbars inside a preview pane. */
+.vfp-cmp-side pre::-webkit-scrollbar { width:9px; height:9px; }
+.vfp-cmp-side pre::-webkit-scrollbar-track { background:transparent; }
+.vfp-cmp-side pre::-webkit-scrollbar-corner { background:transparent; }
+.vfp-cmp-side pre::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:99px; background:rgba(120,132,150,.30); background-clip:content-box; }
+.vfp-cmp-side pre::-webkit-scrollbar-thumb:hover { background:rgba(120,132,150,.52); background-clip:content-box; }
+.vfp-cmp[data-compact] .vfp-cmp-step { border-color:transparent; background:rgba(57,107,215,.07); color:var(--vfp-accent); }
+.vfp-cmp[data-compact] .vfp-cmp-side[data-side="read"] .vfp-cmp-step { background:rgba(120,132,150,.10); color:var(--vfp-muted); }
+.vfp-cmp[data-compact] .vfp-cmp-side pre { max-height:150px; }
+.vfp-cmp[data-compact] .vfp-cmp-line { padding:0 7px; }
+
+
+
+.vfp-batch-trigger { cursor:pointer; border-radius:8px; }
+.vfp-batch-trigger[data-pinned] { outline:1px solid var(--vfp-accent); outline-offset:2px; }
+.vfp-inherit-row { cursor:pointer; }
+.vfp-inherit-row[data-pinned] { background:var(--vfp-selected); }/* The detail section styles any div holding a <span> as a two-column row; the
+   ledger needs its own columns (name / badge / path / share). */
+[data-dsh-vaspflow-panel] .vfp-build-detail-section>.vfp-inherit-template,
+[data-dsh-vaspflow-panel] .vfp-build-detail-section>.vfp-inherit-extras { grid-template-columns:64px minmax(0,1fr) auto; }
+@container vfp-panel (max-width:360px) {
+  .vfp-inherit-bar { grid-template-columns:52px minmax(0,1fr); }
+  .vfp-inherit-bar-count { grid-column:2; max-width:none; text-align:left; }
+  .vfp-inherit-row { grid-template-columns:56px 40px minmax(0,1fr) auto; gap:6px; }
+  .vfp-inherit-template { grid-template-columns:56px minmax(0,1fr) auto; gap:6px; }
+}
+[data-dsh-vaspflow-panel] button:focus-visible, [data-dsh-vaspflow-tool] button:focus-visible { outline:2px solid var(--vfp-accent); outline-offset:2px; }
+@media (max-height:740px) {
+  .vfp-panel-header { padding-top:7px; padding-bottom:7px; }
+  .vfp-panel-brand { margin-bottom:5px; }
+  .vfp-panel-body { padding-top:10px; padding-bottom:8px; }
+  .vfp-task-facts { gap:5px 16px; }
+  .vfp-detail-tabs > .ant-tabs-nav { margin-bottom:8px; }
+}
+@container vfp-panel (max-width:600px) {
+  .vfp-task-overview { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+  .vfp-task-identity { grid-column:1; grid-row:1; }
+  .vfp-task-status { grid-column:2; grid-row:1; }
+  .vfp-task-facts { grid-column:1 / -1; grid-row:2; }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-dsh-vaspflow-panel] *, [data-dsh-vaspflow-tool] *, .vaspflow-task-popover * { transition:none!important; animation:none!important; }
+}
+`;
+
+// src/client/native-sidebar.tsx
 var import_react173 = __toESM(require("react"), 1);
 
 // node_modules/.pnpm/@babel+runtime@7.29.7/node_modules/@babel/runtime/helpers/esm/extends.js
@@ -7016,7 +7391,7 @@ var ThemeCache = /* @__PURE__ */ (function() {
     }
   }, {
     key: "set",
-    value: function set3(derivativeOption, value) {
+    value: function set4(derivativeOption, value) {
       var _this = this;
       if (!this.has(derivativeOption)) {
         if (this.size() + 1 > ThemeCache2.MAX_CACHE_SIZE + ThemeCache2.MAX_CACHE_OFFSET) {
@@ -10477,7 +10852,7 @@ var ArrayKeyMap = /* @__PURE__ */ (function() {
   }
   _createClass(ArrayKeyMap2, [{
     key: "set",
-    value: function set3(keys3, value) {
+    value: function set4(keys3, value) {
       this.clear();
       var compositeKey = this.getCompositeKey(keys3);
       this.map.set(compositeKey, value);
@@ -19653,7 +20028,7 @@ var NameMap = /* @__PURE__ */ (function() {
   }
   _createClass(NameMap2, [{
     key: "set",
-    value: function set3(key, value) {
+    value: function set4(key, value) {
       this.kvs.set(normalize(key), value);
     }
   }, {
@@ -26016,7 +26391,7 @@ var CacheMap = /* @__PURE__ */ (function() {
   }
   _createClass(CacheMap2, [{
     key: "set",
-    value: function set3(key, value) {
+    value: function set4(key, value) {
       this.diffRecords.set(key, this.maps[key]);
       this.maps[key] = value;
       this.id += 1;
@@ -36857,21 +37232,21 @@ function useUpdate(callback) {
 function useUpdateState(defaultState) {
   var batchRef = (0, import_react88.useRef)([]);
   var _useState3 = (0, import_react88.useState)({}), _useState4 = _slicedToArray(_useState3, 2), forceUpdate = _useState4[1];
-  var state = (0, import_react88.useRef)(typeof defaultState === "function" ? defaultState() : defaultState);
+  var state2 = (0, import_react88.useRef)(typeof defaultState === "function" ? defaultState() : defaultState);
   var flushUpdate = useUpdate(function() {
-    var current = state.current;
+    var current = state2.current;
     batchRef.current.forEach(function(callback) {
       current = callback(current);
     });
     batchRef.current = [];
-    state.current = current;
+    state2.current = current;
     forceUpdate({});
   });
   function updater(callback) {
     batchRef.current.push(callback);
     flushUpdate();
   }
-  return [state.current, updater];
+  return [state2.current, updater];
 }
 
 // node_modules/.pnpm/rc-tabs@15.7.0_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/rc-tabs/es/hooks/useVisibleRange.js
@@ -42850,7 +43225,7 @@ var style_default16 = genStyleHooks("Slider", (token2) => {
 // node_modules/.pnpm/antd@5.29.3_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd/es/slider/useRafLock.js
 var React272 = __toESM(require("react"));
 function useRafLock() {
-  const [state, setState] = React272.useState(false);
+  const [state2, setState] = React272.useState(false);
   const rafRef = React272.useRef(null);
   const cleanup2 = () => {
     raf_default.cancel(rafRef.current);
@@ -42866,7 +43241,7 @@ function useRafLock() {
     }
   };
   React272.useEffect(() => cleanup2, []);
-  return [state, setDelayState];
+  return [state2, setDelayState];
 }
 
 // node_modules/.pnpm/antd@5.29.3_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/antd/es/slider/index.js
@@ -48049,7 +48424,7 @@ function useContext108(holder, selector) {
     return obj;
   });
   var context = React308.useContext(holder === null || holder === void 0 ? void 0 : holder.Context);
-  var _ref2 = context || {}, listeners = _ref2.listeners, getValue3 = _ref2.getValue;
+  var _ref2 = context || {}, listeners2 = _ref2.listeners, getValue3 = _ref2.getValue;
   var valueRef = React308.useRef();
   valueRef.current = eventSelector(context ? getValue3() : holder === null || holder === void 0 ? void 0 : holder.defaultValue);
   var _React$useState3 = React308.useState({}), _React$useState4 = _slicedToArray(_React$useState3, 2), forceUpdate = _React$useState4[1];
@@ -48063,9 +48438,9 @@ function useContext108(holder, selector) {
         forceUpdate({});
       }
     }
-    listeners.add(trigger);
+    listeners2.add(trigger);
     return function() {
-      listeners.delete(trigger);
+      listeners2.delete(trigger);
     };
   }, [context]);
   return valueRef.current;
@@ -49721,16 +50096,16 @@ var StickyScrollBar = function StickyScrollBar2(_ref, ref) {
       var tableOffsetTop = getOffset3(scrollBodyRef.current).top;
       var tableBottomOffset = tableOffsetTop + scrollBodyRef.current.offsetHeight;
       var currentClientOffset = container === window ? document.documentElement.scrollTop + window.innerHeight : getOffset3(container).top + container.clientHeight;
-      setScrollState(function(state) {
-        return _objectSpread2(_objectSpread2({}, state), {}, {
+      setScrollState(function(state2) {
+        return _objectSpread2(_objectSpread2({}, state2), {}, {
           isHiddenScrollBar: tableBottomOffset - getScrollBarSize() <= currentClientOffset || tableOffsetTop >= currentClientOffset - offsetScroll
         });
       });
     });
   };
   var setScrollLeft = function setScrollLeft2(left) {
-    setScrollState(function(state) {
-      return _objectSpread2(_objectSpread2({}, state), {}, {
+    setScrollState(function(state2) {
+      return _objectSpread2(_objectSpread2({}, state2), {}, {
         scrollLeft: bodyScrollWidth ? left / bodyScrollWidth * bodyWidth : 0
       });
     });
@@ -49775,12 +50150,12 @@ var StickyScrollBar = function StickyScrollBar2(_ref, ref) {
   }, [container]);
   React335.useEffect(function() {
     if (!scrollState.isHiddenScrollBar) {
-      setScrollState(function(state) {
+      setScrollState(function(state2) {
         var bodyNode = scrollBodyRef.current;
         if (!bodyNode) {
-          return state;
+          return state2;
         }
-        return _objectSpread2(_objectSpread2({}, state), {}, {
+        return _objectSpread2(_objectSpread2({}, state2), {}, {
           scrollLeft: bodyNode.scrollLeft / bodyNode.scrollWidth * bodyNode.clientWidth
         });
       });
@@ -50523,7 +50898,7 @@ var Grid = /* @__PURE__ */ React339.forwardRef(function(props, ref) {
         var _listRef$current3;
         return ((_listRef$current3 = listRef.current) === null || _listRef$current3 === void 0 ? void 0 : _listRef$current3.getScrollInfo().x) || 0;
       },
-      set: function set3(value) {
+      set: function set4(value) {
         var _listRef$current4;
         (_listRef$current4 = listRef.current) === null || _listRef$current4 === void 0 || _listRef$current4.scrollTo({
           left: value
@@ -50535,7 +50910,7 @@ var Grid = /* @__PURE__ */ React339.forwardRef(function(props, ref) {
         var _listRef$current5;
         return ((_listRef$current5 = listRef.current) === null || _listRef$current5 === void 0 ? void 0 : _listRef$current5.getScrollInfo().y) || 0;
       },
-      set: function set3(value) {
+      set: function set4(value) {
         var _listRef$current6;
         (_listRef$current6 = listRef.current) === null || _listRef$current6 === void 0 || _listRef$current6.scrollTo({
           top: value
@@ -52910,20 +53285,20 @@ var Tree = /* @__PURE__ */ (function(_React$Component) {
       }
       onKeyDown2 === null || onKeyDown2 === void 0 || onKeyDown2(event);
     });
-    _defineProperty(_assertThisInitialized(_this), "setUncontrolledState", function(state) {
+    _defineProperty(_assertThisInitialized(_this), "setUncontrolledState", function(state2) {
       var atomic = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
       var forceState = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : null;
       if (!_this.destroyed) {
         var needSync = false;
         var allPassed = true;
         var newState = {};
-        Object.keys(state).forEach(function(name) {
+        Object.keys(state2).forEach(function(name) {
           if (_this.props.hasOwnProperty(name)) {
             allPassed = false;
             return;
           }
           needSync = true;
-          newState[name] = state[name];
+          newState[name] = state2[name];
         });
         if (needSync && (!atomic || allPassed)) {
           _this.setState(_objectSpread2(_objectSpread2({}, newState), forceState));
@@ -55294,31 +55669,31 @@ var useFilterSorter = (props) => {
       }) => mergedColumnsKeys.includes(key));
     }
     const validateStates = [];
-    function patchStates(state) {
+    function patchStates(state2) {
       if (validate) {
-        validateStates.push(state);
+        validateStates.push(state2);
       } else {
-        validateStates.push(Object.assign(Object.assign({}, state), {
+        validateStates.push(Object.assign(Object.assign({}, state2), {
           sortOrder: null
         }));
       }
     }
     let multipleMode = null;
-    collectedStates.forEach((state) => {
+    collectedStates.forEach((state2) => {
       if (multipleMode === null) {
-        patchStates(state);
-        if (state.sortOrder) {
-          if (state.multiplePriority === false) {
+        patchStates(state2);
+        if (state2.sortOrder) {
+          if (state2.multiplePriority === false) {
             validate = false;
           } else {
             multipleMode = true;
           }
         }
-      } else if (multipleMode && state.multiplePriority !== false) {
-        patchStates(state);
+      } else if (multipleMode && state2.multiplePriority !== false) {
+        patchStates(state2);
       } else {
         validate = false;
-        patchStates(state);
+        patchStates(state2);
       }
     });
     return validateStates;
@@ -59051,11 +59426,11 @@ Typography2.Title = Title_default2;
 Typography2.Paragraph = Paragraph_default2;
 var typography_default = Typography2;
 
-// src/client/index.tsx
+// src/client/native-sidebar.tsx
 var import_zh_CN2 = __toESM(require_zh_CN7(), 1);
 
 // src/client/Panel.tsx
-var import_react171 = __toESM(require("react"), 1);
+var import_react172 = require("react");
 
 // node_modules/.pnpm/@ant-design+icons@5.6.1_rea_e7698d4cd1fc8436afad1b188c3665aa/node_modules/@ant-design/icons/es/icons/AppstoreOutlined.js
 var React392 = __toESM(require("react"));
@@ -59199,15 +59574,56 @@ var UnorderedListOutlined_default2 = RefIcon39;
 
 // src/client/store.ts
 var import_react128 = require("react");
-function readInitialOpen() {
+
+// src/client/session-directory.ts
+function normalizeDirectory(path3) {
+  if (typeof path3 !== "string") return "";
+  let value = path3.trim();
+  if (value === "") return "";
+  while (value.length > 1 && /[\\/]$/.test(value) && !/^[A-Za-z]:[\\/]?$/.test(value)) {
+    value = value.slice(0, -1);
+  }
+  return value;
+}
+function sameDirectory(left, right) {
+  const a2 = normalizeDirectory(left);
+  const b = normalizeDirectory(right);
+  if (a2 === "" || b === "") return a2 === b;
+  const windowsStyle = /^[A-Za-z]:/.test(a2) || a2.includes("\\");
+  return windowsStyle ? a2.toLowerCase() === b.toLowerCase() : a2 === b;
+}
+function resolveSessionDirectory(input) {
+  const manual = normalizeDirectory(input.manualPath);
+  if (!input.followSession && manual !== "") return { path: manual, source: "manual" };
+  const projection = normalizeDirectory(input.projection);
+  if (projection !== "") return { path: projection, source: "projection" };
+  const cwd = normalizeDirectory(input.cwd);
+  if (cwd !== "") return { path: cwd, source: "cwd" };
+  return { path: "", source: "none" };
+}
+
+// src/client/store.ts
+var DIR_STORAGE_PREFIX = "dsh-vaspflow:session-dir:";
+function readStoredDirectory(sessionId) {
   try {
-    return localStorage.getItem("dsh-vaspflow:panel-collapse:") === "expanded";
+    const raw = localStorage.getItem(DIR_STORAGE_PREFIX + sessionId);
+    if (raw === null) return { manualPath: "", followSession: true };
+    const parsed = JSON.parse(raw);
+    return {
+      manualPath: typeof parsed?.manualPath === "string" ? parsed.manualPath : "",
+      followSession: parsed?.followSession !== false
+    };
   } catch {
-    return false;
+    return { manualPath: "", followSession: true };
   }
 }
-var initial = {
-  projectPath: "",
+function writeStoredDirectory(sessionId, value) {
+  try {
+    localStorage.setItem(DIR_STORAGE_PREFIX + sessionId, JSON.stringify(value));
+  } catch {
+  }
+}
+var EMPTY_SCAN = {
   projectId: null,
   tasks: [],
   directories: [],
@@ -59218,31 +59634,53 @@ var initial = {
   loading: false,
   selectedTask: null,
   selectedBuildTask: null,
-  buildDryRun: null,
-  buildModeError: null,
-  viewTab: "chart",
-  filterStatus: null,
-  filterConverged: null,
-  searchText: "",
-  open: readInitialOpen(),
-  workspaceItems: []
+  lastScanRoot: ""
 };
 var PanelStore = class {
-  constructor() {
-    __publicField(this, "state", { ...initial });
+  constructor(sessionId = "") {
+    __publicField(this, "state");
     __publicField(this, "listeners", /* @__PURE__ */ new Set());
+    __publicField(this, "sessionId");
     __publicField(this, "getSnapshot", () => this.state);
     __publicField(this, "subscribe", (listener) => {
       this.listeners.add(listener);
       return () => this.listeners.delete(listener);
     });
+    this.sessionId = sessionId;
+    const stored = sessionId ? readStoredDirectory(sessionId) : { manualPath: "", followSession: true };
+    this.state = {
+      projectPath: stored.followSession ? "" : stored.manualPath,
+      sessionDir: "",
+      manualPath: stored.manualPath,
+      followSession: stored.followSession,
+      ...EMPTY_SCAN,
+      scanGeneration: 0,
+      selectedBuildTask: null,
+      viewTab: "chart",
+      filterStatus: null,
+      filterConverged: null,
+      searchText: ""
+    };
   }
   set(patch) {
     this.state = { ...this.state, ...patch };
     this.listeners.forEach((fn) => fn());
   }
+  persistDirectory() {
+    if (!this.sessionId) return;
+    writeStoredDirectory(this.sessionId, {
+      manualPath: this.state.manualPath,
+      followSession: this.state.followSession
+    });
+  }
+  /** Cancel any in-flight scan: the bumped generation is what callers compare. */
+  cancelScan() {
+    const generation = this.state.scanGeneration + 1;
+    this.set({ scanGeneration: generation });
+    return generation;
+  }
   setProjectPath(path3) {
-    this.set({ projectPath: path3 });
+    this.setManualPath(path3);
   }
   setProjectId(id) {
     this.set({ projectId: id });
@@ -59260,13 +59698,7 @@ var PanelStore = class {
     this.set({ selectedTask: task, selectedBuildTask: null });
   }
   setSelectedBuildTask(detail) {
-    this.set({ selectedBuildTask: detail, open: detail ? true : this.state.open });
-  }
-  setBuildDryRun(dryRun) {
-    this.set({ buildDryRun: dryRun });
-  }
-  setBuildModeError(error) {
-    this.set({ buildModeError: error });
+    this.set({ selectedBuildTask: detail });
   }
   setTaskInputCheck(taskId, inputCheck) {
     const patchTask = (task) => task?.id === taskId ? { ...task, input_check: inputCheck } : task;
@@ -59287,24 +59719,78 @@ var PanelStore = class {
   setSearchText(text) {
     this.set({ searchText: text });
   }
-  setOpen(open) {
-    this.set({ open });
-    try {
-      localStorage.setItem("dsh-vaspflow:panel-collapse:", open ? "expanded" : "collapsed");
-    } catch {
+  /**
+   * Adopt the directory the host resolved for this session.
+   *
+   * D1/D2: while following, a changed session directory replaces the scanned
+   * tree and invalidates every in-flight scan, so a late response from the
+   * previous directory can never be committed.
+   */
+  applySessionDirectory(path3) {
+    const next2 = normalizeDirectory(path3);
+    if (next2 === "" || sameDirectory(next2, this.state.sessionDir)) return;
+    const patch = { sessionDir: next2 };
+    if (this.state.followSession && !sameDirectory(next2, this.state.projectPath)) {
+      Object.assign(patch, EMPTY_SCAN, { projectPath: next2, scanGeneration: this.state.scanGeneration + 1 });
     }
+    this.set(patch);
   }
-  toggleOpen() {
-    this.setOpen(!this.state.open);
+  /** D4: a temporary directory only affects this session's panel. */
+  setManualPath(path3) {
+    const next2 = normalizeDirectory(path3);
+    if (!this.state.followSession && sameDirectory(next2, this.state.manualPath) && sameDirectory(next2, this.state.projectPath)) return;
+    if (this.state.followSession && sameDirectory(next2, this.state.sessionDir) && sameDirectory(next2, this.state.projectPath)) return;
+    this.set({
+      followSession: false,
+      manualPath: next2,
+      projectPath: next2,
+      ...EMPTY_SCAN,
+      scanGeneration: this.state.scanGeneration + 1
+    });
+    this.persistDirectory();
   }
-  setWorkspaceItems(items) {
-    this.set({ workspaceItems: items });
+  /** D4: return to automatic following of the session directory. */
+  followSessionDirectory() {
+    const path3 = this.state.sessionDir;
+    this.set({
+      followSession: true,
+      manualPath: "",
+      projectPath: path3,
+      ...EMPTY_SCAN,
+      scanGeneration: this.state.scanGeneration + 1
+    });
+    this.persistDirectory();
   }
   reset() {
-    this.set({ ...initial });
+    this.state = {
+      ...this.state,
+      ...EMPTY_SCAN,
+      scanGeneration: this.state.scanGeneration + 1,
+      selectedBuildTask: null,
+      viewTab: "chart",
+      filterStatus: null,
+      filterConverged: null,
+      searchText: ""
+    };
+    this.listeners.forEach((fn) => fn());
   }
-  beginIncrementalScan(batchId) {
-    this.set({ projectId: null, tasks: [], directories: [], pendingDirectories: [], failedDirectories: [], selectedTask: null, scanProgress: { batchId, scannedDirectories: 0, discoveredDirectories: 0 }, scanError: null, loading: true });
+  /** Start an incremental scan; the returned generation identifies its results. */
+  beginIncrementalScan(batchId, rootPath = this.state.projectPath) {
+    const generation = this.state.scanGeneration + 1;
+    this.set({
+      projectId: null,
+      tasks: [],
+      directories: [],
+      pendingDirectories: [],
+      failedDirectories: [],
+      selectedTask: null,
+      scanProgress: { batchId, rootPath, scannedDirectories: 0, discoveredDirectories: 0 },
+      scanError: null,
+      loading: true,
+      scanGeneration: generation,
+      lastScanRoot: rootPath
+    });
+    return generation;
   }
   recordScanEvent(type5, event) {
     const progress = this.state.scanProgress;
@@ -59370,10 +59856,60 @@ var PanelStore = class {
     });
   }
 };
-var panelStore = new PanelStore();
-function usePanelStore() {
-  return (0, import_react128.useSyncExternalStore)(panelStore.subscribe, panelStore.getSnapshot);
+var stores = /* @__PURE__ */ new Map();
+function panelStoreFor(sessionId) {
+  const key = sessionId || "__unscoped__";
+  let store = stores.get(key);
+  if (store === void 0) {
+    store = new PanelStore(key === "__unscoped__" ? "" : key);
+    stores.set(key, store);
+  }
+  return store;
 }
+var PanelStoreContext = (0, import_react128.createContext)(null);
+function usePanelActions() {
+  const store = (0, import_react128.useContext)(PanelStoreContext) ?? panelStoreFor(null);
+  return store;
+}
+function usePanelStore() {
+  const store = usePanelActions();
+  return (0, import_react128.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+}
+
+// src/client/host-bridge.ts
+var import_react129 = require("react");
+var state = { buildDryRun: null, buildModeError: null, workspaceItems: [], development: false };
+var listeners = /* @__PURE__ */ new Set();
+function emit() {
+  listeners.forEach((fn) => fn());
+}
+function set2(patch) {
+  state = { ...state, ...patch };
+  emit();
+}
+function subscribeHostBridge(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+function hostBridgeSnapshot() {
+  return state;
+}
+function setBuildDryRun(dryRun) {
+  set2({ buildDryRun: dryRun });
+}
+function setBuildModeError(error) {
+  set2({ buildModeError: error });
+}
+function setWorkspaceItems(items) {
+  set2({ workspaceItems: items });
+}
+function setDevelopment(development) {
+  set2({ development });
+}
+function useHostBridge() {
+  return (0, import_react129.useSyncExternalStore)(subscribeHostBridge, hostBridgeSnapshot, hostBridgeSnapshot);
+}
+var hostActions = {};
 
 // src/client/inheritance.ts
 var BUILD_SLOTS = [
@@ -59602,7 +60138,7 @@ function originLabel(origin) {
 }
 
 // src/client/source-compare.tsx
-var import_react130 = __toESM(require("react"), 1);
+var import_react131 = __toESM(require("react"), 1);
 
 // src/client/source-content.ts
 init_api();
@@ -59744,18 +60280,18 @@ async function loadSourceComparison(request2) {
     } catch {
     }
   }
-  const state = await readProjectFile(projectRoot, sourcePath);
-  if (state.error) return { source: [], error: state.error };
-  if (state.truncated && !rewritten && !Object.keys(incarOverrides ?? {}).length) {
-    const lines = state.lines.slice(0, SOURCE_PREVIEW_LINES);
+  const state2 = await readProjectFile(projectRoot, sourcePath);
+  if (state2.error) return { source: [], error: state2.error };
+  if (state2.truncated && !rewritten && !Object.keys(incarOverrides ?? {}).length) {
+    const lines = state2.lines.slice(0, SOURCE_PREVIEW_LINES);
     return { source: lines, written: lines, partial: true, notice: "\u4EC5\u663E\u793A\u6587\u4EF6\u5F00\u5934\u7684\u90E8\u5206\u5185\u5BB9\uFF1B\u6784\u5EFA\u65F6\u4ECD\u5B8C\u6574\u590D\u5236\uFF0C\u672A\u5BF9\u5168\u6587\u4EF6\u8FDB\u884C\u6BD4\u8F83" };
   }
-  if (state.truncated || rewritten && variant !== "source") {
-    return { source: state.lines.slice(0, SOURCE_PREVIEW_LINES), writeError: state.truncated ? "\u6765\u6E90\u5185\u5BB9\u672A\u5B8C\u6574\u8BFB\u53D6\uFF0C\u65E0\u6CD5\u6BD4\u8F83\u5199\u5165\u7ED3\u679C" : "\u672A\u53D6\u5F97\u5BBF\u4E3B\u5199\u5165\u5185\u5BB9\uFF0C\u4E0D\u80FD\u4EE5\u6765\u6E90\u4EE3\u66FF\u7ED3\u679C" };
+  if (state2.truncated || rewritten && variant !== "source") {
+    return { source: state2.lines.slice(0, SOURCE_PREVIEW_LINES), writeError: state2.truncated ? "\u6765\u6E90\u5185\u5BB9\u672A\u5B8C\u6574\u8BFB\u53D6\uFF0C\u65E0\u6CD5\u6BD4\u8F83\u5199\u5165\u7ED3\u679C" : "\u672A\u53D6\u5F97\u5BBF\u4E3B\u5199\u5165\u5185\u5BB9\uFF0C\u4E0D\u80FD\u4EE5\u6765\u6E90\u4EE3\u66FF\u7ED3\u679C" };
   }
   return {
-    source: state.lines,
-    written: Object.keys(incarOverrides ?? {}).length ? toLines(applyIncarOverrides(state.text, incarOverrides)) : state.lines,
+    source: state2.lines,
+    written: Object.keys(incarOverrides ?? {}).length ? toLines(applyIncarOverrides(state2.text, incarOverrides)) : state2.lines,
     notice: hostStale ? "\u6784\u5EFA\u8BA1\u5212\u4E0D\u53EF\u7528\uFF0C\u6B64\u5904\u6309\u5F53\u524D\u6765\u6E90\u9884\u89C8" : void 0
   };
 }
@@ -59789,19 +60325,19 @@ async function readProjectFile(projectRoot, absolutePath) {
 }
 
 // src/client/compare-group.tsx
-var import_react129 = __toESM(require("react"), 1);
+var import_react130 = __toESM(require("react"), 1);
 var import_jsx_runtime = require("react/jsx-runtime");
-var CompareGroupContext = import_react129.default.createContext(null);
+var CompareGroupContext = import_react130.default.createContext(null);
 function sameFlags(left, right) {
   if (left.length !== right.length) return false;
   for (let index2 = 0; index2 < left.length; index2 += 1) if (left[index2] !== right[index2]) return false;
   return true;
 }
 function CompareGroupProvider({ id, children }) {
-  const [gapsOpen, setGapsOpen] = import_react129.default.useState(false);
-  const panes = import_react129.default.useRef(/* @__PURE__ */ new Map()).current;
-  const [version4, setVersion] = import_react129.default.useState(0);
-  const reportChanged = import_react129.default.useCallback((paneId, flags) => {
+  const [gapsOpen, setGapsOpen] = import_react130.default.useState(false);
+  const panes = import_react130.default.useRef(/* @__PURE__ */ new Map()).current;
+  const [version4, setVersion] = import_react130.default.useState(0);
+  const reportChanged = import_react130.default.useCallback((paneId, flags) => {
     if (!flags) {
       if (panes.delete(paneId)) setVersion((current) => current + 1);
       return;
@@ -59811,7 +60347,7 @@ function CompareGroupProvider({ id, children }) {
     panes.set(paneId, next2);
     setVersion((current) => current + 1);
   }, [panes]);
-  const changed = import_react129.default.useMemo(() => {
+  const changed = import_react130.default.useMemo(() => {
     const union = /* @__PURE__ */ new Set();
     for (const flags of panes.values()) {
       flags.forEach((flag, index2) => {
@@ -59820,15 +60356,15 @@ function CompareGroupProvider({ id, children }) {
     }
     return union;
   }, [panes, version4]);
-  const toggleGaps = import_react129.default.useCallback(() => setGapsOpen((current) => !current), []);
-  const value = import_react129.default.useMemo(
+  const toggleGaps = import_react130.default.useCallback(() => setGapsOpen((current) => !current), []);
+  const value = import_react130.default.useMemo(
     () => ({ id, changed, gapsOpen, toggleGaps, reportChanged }),
     [id, changed, gapsOpen, toggleGaps, reportChanged]
   );
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CompareGroupContext.Provider, { value, children });
 }
 function useCompareGroup() {
-  return import_react129.default.useContext(CompareGroupContext);
+  return import_react130.default.useContext(CompareGroupContext);
 }
 
 // src/client/source-compare.tsx
@@ -59849,10 +60385,10 @@ function positionRatio(offset3, size, band2) {
   return (offset3 - band2) / Math.max(1, size - band2 * 2);
 }
 function FilePane({ step, path: path3, dirLabel, lines, changed, error, showGroupChanges }) {
-  const bodyRef = import_react130.default.useRef(null);
+  const bodyRef = import_react131.default.useRef(null);
   const group = useCompareGroup();
-  const [localGapsOpen, setLocalGapsOpen] = import_react130.default.useState(false);
-  const paneId = import_react130.default.useId();
+  const [localGapsOpen, setLocalGapsOpen] = import_react131.default.useState(false);
+  const paneId = import_react131.default.useId();
   const reportChanged = group?.reportChanged;
   const gapsOpen = group ? group.gapsOpen : localGapsOpen;
   const toggleGaps = group ? group.toggleGaps : () => setLocalGapsOpen((current) => !current);
@@ -59868,11 +60404,11 @@ function FilePane({ step, path: path3, dirLabel, lines, changed, error, showGrou
     body.scrollTop = ratioY * (body.scrollHeight - body.clientHeight);
     body.scrollLeft = ratioX * (body.scrollWidth - body.clientWidth);
   };
-  import_react130.default.useEffect(() => {
+  import_react131.default.useEffect(() => {
     reportChanged?.(paneId, changed);
     return () => reportChanged?.(paneId, void 0);
   }, [reportChanged, paneId, changed]);
-  const hideFlags = import_react130.default.useMemo(() => {
+  const hideFlags = import_react131.default.useMemo(() => {
     if (!lines?.length) return void 0;
     const length2 = lines.length;
     const flags = new Array(length2).fill(false);
@@ -59885,7 +60421,7 @@ function FilePane({ step, path: path3, dirLabel, lines, changed, error, showGrou
     return flags.some(Boolean) ? flags : void 0;
   }, [changed, group, lines]);
   const highlightFlags = showGroupChanges ? hideFlags : changed;
-  const rows = import_react130.default.useMemo(
+  const rows = import_react131.default.useMemo(
     () => collapseUnchanged(lines, hideFlags, gapsOpen),
     [lines, hideFlags, gapsOpen]
   );
@@ -59939,7 +60475,7 @@ function buildAddressTree(projectName, projectRoot, absolutePath) {
   node2.children = [...node2.children ?? [], { title: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "vfp-cmp-file", children: file }), key: `${node2.key}/${file}`, icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(FileTextOutlined_default2, {}) }];
   return [root];
 }
-var SourceCompareBoundary = class extends import_react130.default.Component {
+var SourceCompareBoundary = class extends import_react131.default.Component {
   constructor() {
     super(...arguments);
     __publicField(this, "state", { failed: false });
@@ -59960,8 +60496,8 @@ function SourceCompare(props) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SourceCompareBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SourceCompareContent, { ...props }) }, identity7);
 }
 function SourceCompareContent({ projectRoot, projectName, slotLabel, source, fileName, files, planId, taskIndex, incarOverrides, rewritten, note: note2, compact, writtenLabel, hint, compareWith, variant = "both" }) {
-  const [compared, setCompared] = import_react130.default.useState();
-  import_react130.default.useEffect(() => {
+  const [compared, setCompared] = import_react131.default.useState();
+  import_react131.default.useEffect(() => {
     let cancelled = false;
     setCompared(void 0);
     void loadSourceComparison({
@@ -59985,13 +60521,13 @@ function SourceCompareContent({ projectRoot, projectName, slotLabel, source, fil
   }, [projectRoot, source.path, fileName, files, planId, taskIndex, incarOverrides, rewritten, variant]);
   const overrideCount = Object.keys(incarOverrides ?? {}).length;
   const error = compared?.error;
-  const marks = import_react130.default.useMemo(
+  const marks = import_react131.default.useMemo(
     () => compared?.written && !error && !compared.partial ? markDifferences(compared.source, compared.written) : void 0,
     [compared, error]
   );
   const same = marks ? marks.left.every((flag) => !flag) && marks.right.every((flag) => !flag) : false;
   const delta = marks ? { added: marks.right.filter(Boolean).length, removed: marks.left.filter(Boolean).length } : void 0;
-  const unionMarks = import_react130.default.useMemo(() => {
+  const unionMarks = import_react131.default.useMemo(() => {
     if (variant !== "source" || !compareWith?.length || !compared?.source?.length) return void 0;
     const flags = new Array(compared.source.length).fill(false);
     for (const text of compareWith) {
@@ -60003,7 +60539,7 @@ function SourceCompareContent({ projectRoot, projectName, slotLabel, source, fil
     }
     return flags;
   }, [variant, compareWith, compared]);
-  const addressTree = import_react130.default.useMemo(
+  const addressTree = import_react131.default.useMemo(
     () => buildAddressTree(projectName, projectRoot, source.path),
     [projectName, projectRoot, source.path]
   );
@@ -60075,16 +60611,16 @@ function SourceCompareContent({ projectRoot, projectName, slotLabel, source, fil
 }
 
 // src/client/batch-compare.tsx
-var import_react131 = __toESM(require("react"), 1);
+var import_react132 = __toESM(require("react"), 1);
 var import_jsx_runtime3 = require("react/jsx-runtime");
 function taskLabel(dir) {
   const parts = toPosix(dir || "").split("/").filter(Boolean);
   return parts[parts.length - 1] || dir || "\u4EFB\u52A1";
 }
 function BatchCompare({ batch, projectRoot, projectName, planId, maxWidth }) {
-  const groups = import_react131.default.useMemo(() => groupBatchBySource(batch, projectRoot), [batch, projectRoot]);
-  const [openKey, setOpenKey] = import_react131.default.useState(() => groups[0]?.key ?? null);
-  const [treeKeys, setTreeKeys] = import_react131.default.useState(() => /* @__PURE__ */ new Set());
+  const groups = import_react132.default.useMemo(() => groupBatchBySource(batch, projectRoot), [batch, projectRoot]);
+  const [openKey, setOpenKey] = import_react132.default.useState(() => groups[0]?.key ?? null);
+  const [treeKeys, setTreeKeys] = import_react132.default.useState(() => /* @__PURE__ */ new Set());
   const toggle = (key) => setOpenKey((current) => current === key ? null : key);
   const toggleTree = (key) => setTreeKeys((current) => {
     const next2 = new Set(current);
@@ -60256,13 +60792,13 @@ function readStructureDrag(dataTransfer) {
 init_api();
 
 // src/client/components.tsx
-var import_react133 = __toESM(require("react"), 1);
+var import_react134 = __toESM(require("react"), 1);
 
 // src/client/tree-scroll.ts
-var import_react132 = require("react");
+var import_react133 = require("react");
 function useTreeScrollPath(ref, version4) {
-  const [path3, setPath] = (0, import_react132.useState)("");
-  (0, import_react132.useEffect)(() => {
+  const [path3, setPath] = (0, import_react133.useState)("");
+  (0, import_react133.useEffect)(() => {
     const container = ref.current;
     if (!container) return;
     let frame = 0;
@@ -60468,8 +61004,9 @@ function collectKeys(nodes) {
   return keys3;
 }
 function TaskTable({ onTaskSelected }) {
+  const actions = usePanelActions();
   const { projectPath, tasks, loading, filterStatus, filterConverged, searchText, selectedTask } = usePanelStore();
-  const filteredTasks = import_react133.default.useMemo(() => {
+  const filteredTasks = import_react134.default.useMemo(() => {
     let result = tasks;
     if (filterStatus) result = result.filter((t) => taskStatusCode(t) === filterStatus);
     if (filterConverged !== null) result = result.filter((t) => t.is_converged === filterConverged);
@@ -60482,13 +61019,13 @@ function TaskTable({ onTaskSelected }) {
     return result;
   }, [tasks, filterStatus, filterConverged, searchText]);
   const handleConvergence = (task) => {
-    panelStore.setSelectedTask(task);
-    panelStore.setViewTab("chart");
+    actions.setSelectedTask(task);
+    actions.setViewTab("chart");
     onTaskSelected?.(task);
   };
   const handleStructure = (task) => {
-    panelStore.setSelectedTask(task);
-    panelStore.setViewTab("structure");
+    actions.setSelectedTask(task);
+    actions.setViewTab("structure");
     onTaskSelected?.(task);
   };
   const columns = [
@@ -60499,8 +61036,8 @@ function TaskTable({ onTaskSelected }) {
       width: 140,
       sorter: (a2, b) => a2.label.localeCompare(b.label),
       render: (v, record) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("a", { onClick: () => {
-        panelStore.setSelectedTask(record);
-        panelStore.setViewTab("status");
+        actions.setSelectedTask(record);
+        actions.setViewTab("status");
         onTaskSelected?.(record);
       }, children: v })
     },
@@ -60600,8 +61137,8 @@ function TaskTable({ onTaskSelected }) {
           startStructureDrag(event.dataTransfer, { kind: "task", rootPath: projectPath, relPath: record.rel_path });
         },
         onClick: () => {
-          panelStore.setSelectedTask(record);
-          panelStore.setViewTab("status");
+          actions.setSelectedTask(record);
+          actions.setViewTab("status");
         },
         style: {
           background: selectedTask?.id === record.id ? "var(--dsw-specific-sidebar-nav-item-active, #e6f4ff)" : void 0,
@@ -60618,6 +61155,7 @@ function TaskTable({ onTaskSelected }) {
   );
 }
 function TreeView({ onTaskSelected }) {
+  const actions = usePanelActions();
   const {
     projectPath,
     tasks,
@@ -60630,14 +61168,14 @@ function TreeView({ onTaskSelected }) {
     filterConverged,
     searchText
   } = usePanelStore();
-  const [expandedKeys, setExpandedKeys] = import_react133.default.useState([]);
-  const fullTree = import_react133.default.useMemo(() => buildProjectTree(directories, tasks, pendingDirectories, failedDirectories), [directories, tasks, pendingDirectories, failedDirectories]);
-  const visibleTree = import_react133.default.useMemo(
+  const [expandedKeys, setExpandedKeys] = import_react134.default.useState([]);
+  const fullTree = import_react134.default.useMemo(() => buildProjectTree(directories, tasks, pendingDirectories, failedDirectories), [directories, tasks, pendingDirectories, failedDirectories]);
+  const visibleTree = import_react134.default.useMemo(
     () => filterTaskTree(fullTree, filterStatus, filterConverged, searchText),
     [fullTree, filterStatus, filterConverged, searchText]
   );
-  import_react133.default.useEffect(() => setExpandedKeys([]), [projectPath]);
-  import_react133.default.useEffect(() => {
+  import_react134.default.useEffect(() => setExpandedKeys([]), [projectPath]);
+  import_react134.default.useEffect(() => {
     const visibleKeys = new Set(collectKeys(visibleTree));
     setExpandedKeys((prev2) => prev2.filter((key) => visibleKeys.has(String(key))));
   }, [visibleTree]);
@@ -60645,8 +61183,8 @@ function TreeView({ onTaskSelected }) {
   const handleSelect = (_keys, info) => {
     const task = info.node.__task;
     if (task) {
-      panelStore.setSelectedTask(task);
-      panelStore.setViewTab(task.is_vasp_task === false ? "files" : "status");
+      actions.setSelectedTask(task);
+      actions.setViewTab(task.is_vasp_task === false ? "files" : "status");
       onTaskSelected?.(task);
     }
   };
@@ -60655,22 +61193,22 @@ function TreeView({ onTaskSelected }) {
     if (!relPath || !projectPath) return;
     const existing = tasks.find((task) => normalizePath(task.rel_path) === normalizePath(relPath));
     if (existing) {
-      panelStore.setSelectedTask(existing);
-      panelStore.setViewTab(existing.is_vasp_task === false ? "files" : "status");
+      actions.setSelectedTask(existing);
+      actions.setViewTab(existing.is_vasp_task === false ? "files" : "status");
       onTaskSelected?.(existing);
       return;
     }
-    panelStore.setLoading(true);
+    actions.setLoading(true);
     try {
       const { openTaskByPath: openTaskByPath3 } = await Promise.resolve().then(() => (init_api(), api_exports));
       const newTask = await openTaskByPath3(projectPath, relPath);
-      panelStore.setTasks([...tasks, newTask]);
-      panelStore.setSelectedTask(newTask);
-      panelStore.setViewTab(newTask.is_vasp_task === false ? "files" : "status");
+      actions.setTasks([...tasks, newTask]);
+      actions.setSelectedTask(newTask);
+      actions.setViewTab(newTask.is_vasp_task === false ? "files" : "status");
       onTaskSelected?.(newTask);
     } catch {
     } finally {
-      panelStore.setLoading(false);
+      actions.setLoading(false);
     }
   };
   const titleRender = (node2) => {
@@ -60737,10 +61275,10 @@ function TreeView({ onTaskSelected }) {
 }
 
 // src/client/ConvergenceChart.tsx
-var import_react168 = require("react");
+var import_react169 = require("react");
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/container/Surface.js
-var import_react136 = __toESM(require("react"));
+var import_react137 = __toESM(require("react"));
 
 // node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs
 function r(e) {
@@ -60764,7 +61302,7 @@ var import_isNil2 = __toESM(require_isNil());
 var import_isString2 = __toESM(require_isString());
 var import_isFunction = __toESM(require_isFunction());
 var import_isObject2 = __toESM(require_isObject());
-var import_react135 = require("react");
+var import_react136 = require("react");
 var import_react_is2 = __toESM(require_react_is());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/DataUtils.js
@@ -60892,7 +61430,7 @@ function shallowEqual(a2, b) {
 }
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/types.js
-var import_react134 = require("react");
+var import_react135 = require("react");
 var import_isObject = __toESM(require_isObject());
 function _typeof2(o) {
   "@babel/helpers - typeof";
@@ -61225,7 +61763,7 @@ var adaptEventHandlers = function adaptEventHandlers2(props, newHandler) {
     return null;
   }
   var inputProps = props;
-  if (/* @__PURE__ */ (0, import_react134.isValidElement)(props)) {
+  if (/* @__PURE__ */ (0, import_react135.isValidElement)(props)) {
     inputProps = props.props;
   }
   if (!(0, import_isObject.default)(inputProps)) {
@@ -61331,7 +61869,7 @@ var toArray7 = function toArray8(children) {
     return lastResult;
   }
   var result = [];
-  import_react135.Children.forEach(children, function(child) {
+  import_react136.Children.forEach(children, function(child) {
     if ((0, import_isNil2.default)(child)) return;
     if ((0, import_react_is2.isFragment)(child)) {
       result = result.concat(toArray8(child.props.children));
@@ -61392,7 +61930,7 @@ var filterProps = function filterProps2(props, includeEvents, svgElementType) {
     return null;
   }
   var inputProps = props;
-  if (/* @__PURE__ */ (0, import_react135.isValidElement)(props)) {
+  if (/* @__PURE__ */ (0, import_react136.isValidElement)(props)) {
     inputProps = props.props;
   }
   if (!(0, import_isObject2.default)(inputProps)) {
@@ -61411,8 +61949,8 @@ var isChildrenEqual = function isChildrenEqual2(nextChildren, prevChildren) {
   if (nextChildren === prevChildren) {
     return true;
   }
-  var count = import_react135.Children.count(nextChildren);
-  if (count !== import_react135.Children.count(prevChildren)) {
+  var count = import_react136.Children.count(nextChildren);
+  if (count !== import_react136.Children.count(prevChildren)) {
     return false;
   }
   if (count === 0) {
@@ -61531,17 +62069,17 @@ function Surface(props) {
     y: 0
   };
   var layerClass = clsx_default("recharts-surface", className);
-  return /* @__PURE__ */ import_react136.default.createElement("svg", _extends2({}, filterProps(others, true, "svg"), {
+  return /* @__PURE__ */ import_react137.default.createElement("svg", _extends2({}, filterProps(others, true, "svg"), {
     className: layerClass,
     width,
     height,
     style: style2,
     viewBox: "".concat(svgView.x, " ").concat(svgView.y, " ").concat(svgView.width, " ").concat(svgView.height)
-  }), /* @__PURE__ */ import_react136.default.createElement("title", null, title), /* @__PURE__ */ import_react136.default.createElement("desc", null, desc), children);
+  }), /* @__PURE__ */ import_react137.default.createElement("title", null, title), /* @__PURE__ */ import_react137.default.createElement("desc", null, desc), children);
 }
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/container/Layer.js
-var import_react137 = __toESM(require("react"));
+var import_react138 = __toESM(require("react"));
 var _excluded61 = ["children", "className"];
 function _extends3() {
   _extends3 = Object.assign ? Object.assign.bind() : function(target) {
@@ -61583,10 +62121,10 @@ function _objectWithoutPropertiesLoose4(source, excluded) {
   }
   return target;
 }
-var Layer = /* @__PURE__ */ import_react137.default.forwardRef(function(props, ref) {
+var Layer = /* @__PURE__ */ import_react138.default.forwardRef(function(props, ref) {
   var children = props.children, className = props.className, others = _objectWithoutProperties4(props, _excluded61);
   var layerClass = clsx_default("recharts-layer", className);
-  return /* @__PURE__ */ import_react137.default.createElement("g", _extends3({
+  return /* @__PURE__ */ import_react138.default.createElement("g", _extends3({
     className: layerClass
   }, filterProps(others, true), {
     ref
@@ -61594,10 +62132,10 @@ var Layer = /* @__PURE__ */ import_react137.default.forwardRef(function(props, r
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/Legend.js
-var import_react140 = __toESM(require("react"));
+var import_react141 = __toESM(require("react"));
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/DefaultLegendContent.js
-var import_react139 = __toESM(require("react"));
+var import_react140 = __toESM(require("react"));
 var import_isFunction2 = __toESM(require_isFunction());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/LogUtils.js
@@ -61624,7 +62162,7 @@ var warn = function warn2(condition, format3) {
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/shape/Symbols.js
-var import_react138 = __toESM(require("react"));
+var import_react139 = __toESM(require("react"));
 var import_upperFirst = __toESM(require_upperFirst());
 
 // node_modules/.pnpm/d3-shape@3.2.0/node_modules/d3-shape/src/constant.js
@@ -62745,7 +63283,7 @@ var Symbols = function Symbols2(_ref) {
   var className = props.className, cx = props.cx, cy = props.cy;
   var filteredProps = filterProps(props, true);
   if (cx === +cx && cy === +cy && size === +size) {
-    return /* @__PURE__ */ import_react138.default.createElement("path", _extends4({}, filteredProps, {
+    return /* @__PURE__ */ import_react139.default.createElement("path", _extends4({}, filteredProps, {
       className: clsx_default("recharts-symbols", className),
       transform: "translate(".concat(cx, ", ").concat(cy, ")"),
       d: getPath5()
@@ -62912,7 +63450,7 @@ var DefaultLegendContent = /* @__PURE__ */ (function(_PureComponent) {
         var thirdSize = SIZE / 3;
         var color2 = data.inactive ? inactiveColor : data.color;
         if (data.type === "plainline") {
-          return /* @__PURE__ */ import_react139.default.createElement("line", {
+          return /* @__PURE__ */ import_react140.default.createElement("line", {
             strokeWidth: 4,
             fill: "none",
             stroke: color2,
@@ -62925,7 +63463,7 @@ var DefaultLegendContent = /* @__PURE__ */ (function(_PureComponent) {
           });
         }
         if (data.type === "line") {
-          return /* @__PURE__ */ import_react139.default.createElement("path", {
+          return /* @__PURE__ */ import_react140.default.createElement("path", {
             strokeWidth: 4,
             fill: "none",
             stroke: color2,
@@ -62934,19 +63472,19 @@ var DefaultLegendContent = /* @__PURE__ */ (function(_PureComponent) {
           });
         }
         if (data.type === "rect") {
-          return /* @__PURE__ */ import_react139.default.createElement("path", {
+          return /* @__PURE__ */ import_react140.default.createElement("path", {
             stroke: "none",
             fill: color2,
             d: "M0,".concat(SIZE / 8, "h").concat(SIZE, "v").concat(SIZE * 3 / 4, "h").concat(-SIZE, "z"),
             className: "recharts-legend-icon"
           });
         }
-        if (/* @__PURE__ */ import_react139.default.isValidElement(data.legendIcon)) {
+        if (/* @__PURE__ */ import_react140.default.isValidElement(data.legendIcon)) {
           var iconProps = _objectSpread3({}, data);
           delete iconProps.legendIcon;
-          return /* @__PURE__ */ import_react139.default.cloneElement(data.legendIcon, iconProps);
+          return /* @__PURE__ */ import_react140.default.cloneElement(data.legendIcon, iconProps);
         }
-        return /* @__PURE__ */ import_react139.default.createElement(Symbols, {
+        return /* @__PURE__ */ import_react140.default.createElement(Symbols, {
           fill: color2,
           cx: halfSize,
           cy: halfSize,
@@ -62995,16 +63533,16 @@ var DefaultLegendContent = /* @__PURE__ */ (function(_PureComponent) {
           // eslint-disable-line max-len
         );
         var color2 = entry.inactive ? inactiveColor : entry.color;
-        return /* @__PURE__ */ import_react139.default.createElement("li", _extends5({
+        return /* @__PURE__ */ import_react140.default.createElement("li", _extends5({
           className,
           style: itemStyle,
           key: "legend-item-".concat(i)
-        }, adaptEventsOfChild(_this.props, entry, i)), /* @__PURE__ */ import_react139.default.createElement(Surface, {
+        }, adaptEventsOfChild(_this.props, entry, i)), /* @__PURE__ */ import_react140.default.createElement(Surface, {
           width: iconSize,
           height: iconSize,
           viewBox,
           style: svgStyle
-        }, _this.renderIcon(entry)), /* @__PURE__ */ import_react139.default.createElement("span", {
+        }, _this.renderIcon(entry)), /* @__PURE__ */ import_react140.default.createElement("span", {
           className: "recharts-legend-item-text",
           style: {
             color: color2
@@ -63024,13 +63562,13 @@ var DefaultLegendContent = /* @__PURE__ */ (function(_PureComponent) {
         margin: 0,
         textAlign: layout === "horizontal" ? align : "left"
       };
-      return /* @__PURE__ */ import_react139.default.createElement("ul", {
+      return /* @__PURE__ */ import_react140.default.createElement("ul", {
         className: "recharts-default-legend",
         style: finalStyle
       }, this.renderItems());
     }
   }]);
-})(import_react139.PureComponent);
+})(import_react140.PureComponent);
 _defineProperty3(DefaultLegendContent, "displayName", "Legend");
 _defineProperty3(DefaultLegendContent, "defaultProps", {
   iconSize: 14,
@@ -63205,14 +63743,14 @@ function defaultUniqBy(entry) {
   return entry.value;
 }
 function renderContent(content, props) {
-  if (/* @__PURE__ */ import_react140.default.isValidElement(content)) {
-    return /* @__PURE__ */ import_react140.default.cloneElement(content, props);
+  if (/* @__PURE__ */ import_react141.default.isValidElement(content)) {
+    return /* @__PURE__ */ import_react141.default.cloneElement(content, props);
   }
   if (typeof content === "function") {
-    return /* @__PURE__ */ import_react140.default.createElement(content, props);
+    return /* @__PURE__ */ import_react141.default.createElement(content, props);
   }
   var ref = props.ref, otherProps = _objectWithoutProperties6(props, _excluded63);
-  return /* @__PURE__ */ import_react140.default.createElement(DefaultLegendContent, otherProps);
+  return /* @__PURE__ */ import_react141.default.createElement(DefaultLegendContent, otherProps);
 }
 var EPS = 1;
 var Legend = /* @__PURE__ */ (function(_PureComponent) {
@@ -63328,7 +63866,7 @@ var Legend = /* @__PURE__ */ (function(_PureComponent) {
         width: width || "auto",
         height: height || "auto"
       }, this.getDefaultPosition(wrapperStyle)), wrapperStyle);
-      return /* @__PURE__ */ import_react140.default.createElement("div", {
+      return /* @__PURE__ */ import_react141.default.createElement("div", {
         className: "recharts-legend-wrapper",
         style: outerStyle,
         ref: function ref(node2) {
@@ -63355,7 +63893,7 @@ var Legend = /* @__PURE__ */ (function(_PureComponent) {
       return null;
     }
   }]);
-})(import_react140.PureComponent);
+})(import_react141.PureComponent);
 _defineProperty4(Legend, "displayName", "Legend");
 _defineProperty4(Legend, "defaultProps", {
   iconSize: 14,
@@ -63365,10 +63903,10 @@ _defineProperty4(Legend, "defaultProps", {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/Tooltip.js
-var import_react143 = __toESM(require("react"));
+var import_react144 = __toESM(require("react"));
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/DefaultTooltipContent.js
-var import_react141 = __toESM(require("react"));
+var import_react142 = __toESM(require("react"));
 var import_sortBy = __toESM(require_sortBy());
 var import_isNil3 = __toESM(require_isNil());
 function _typeof7(o) {
@@ -63517,22 +64055,22 @@ var DefaultTooltipContent = function DefaultTooltipContent2(props) {
         }
         return (
           // eslint-disable-next-line react/no-array-index-key
-          /* @__PURE__ */ import_react141.default.createElement("li", {
+          /* @__PURE__ */ import_react142.default.createElement("li", {
             className: "recharts-tooltip-item",
             key: "tooltip-item-".concat(i),
             style: finalItemStyle
-          }, isNumOrStr(finalName) ? /* @__PURE__ */ import_react141.default.createElement("span", {
+          }, isNumOrStr(finalName) ? /* @__PURE__ */ import_react142.default.createElement("span", {
             className: "recharts-tooltip-item-name"
-          }, finalName) : null, isNumOrStr(finalName) ? /* @__PURE__ */ import_react141.default.createElement("span", {
+          }, finalName) : null, isNumOrStr(finalName) ? /* @__PURE__ */ import_react142.default.createElement("span", {
             className: "recharts-tooltip-item-separator"
-          }, separator) : null, /* @__PURE__ */ import_react141.default.createElement("span", {
+          }, separator) : null, /* @__PURE__ */ import_react142.default.createElement("span", {
             className: "recharts-tooltip-item-value"
-          }, finalValue), /* @__PURE__ */ import_react141.default.createElement("span", {
+          }, finalValue), /* @__PURE__ */ import_react142.default.createElement("span", {
             className: "recharts-tooltip-item-unit"
           }, entry.unit || ""))
         );
       });
-      return /* @__PURE__ */ import_react141.default.createElement("ul", {
+      return /* @__PURE__ */ import_react142.default.createElement("ul", {
         className: "recharts-tooltip-item-list",
         style: listStyle
       }, items);
@@ -63560,17 +64098,17 @@ var DefaultTooltipContent = function DefaultTooltipContent2(props) {
     role: "status",
     "aria-live": "assertive"
   } : {};
-  return /* @__PURE__ */ import_react141.default.createElement("div", _extends6({
+  return /* @__PURE__ */ import_react142.default.createElement("div", _extends6({
     className: wrapperCN,
     style: finalStyle
-  }, accessibilityAttributes), /* @__PURE__ */ import_react141.default.createElement("p", {
+  }, accessibilityAttributes), /* @__PURE__ */ import_react142.default.createElement("p", {
     className: labelCN,
     style: finalLabelStyle
-  }, /* @__PURE__ */ import_react141.default.isValidElement(finalLabel) ? finalLabel : "".concat(finalLabel)), renderContent3());
+  }, /* @__PURE__ */ import_react142.default.isValidElement(finalLabel) ? finalLabel : "".concat(finalLabel)), renderContent3());
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/TooltipBoundingBox.js
-var import_react142 = __toESM(require("react"));
+var import_react143 = __toESM(require("react"));
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/tooltip/translate.js
 function _typeof8(o) {
@@ -63917,7 +64455,7 @@ var TooltipBoundingBox = /* @__PURE__ */ (function(_PureComponent) {
       return (
         // This element allow listening to the `Escape` key.
         // See https://github.com/recharts/recharts/pull/2925
-        /* @__PURE__ */ import_react142.default.createElement("div", {
+        /* @__PURE__ */ import_react143.default.createElement("div", {
           tabIndex: -1,
           className: cssClasses,
           style: outerStyle,
@@ -63928,7 +64466,7 @@ var TooltipBoundingBox = /* @__PURE__ */ (function(_PureComponent) {
       );
     }
   }]);
-})(import_react142.PureComponent);
+})(import_react143.PureComponent);
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/Global.js
 var parseIsSsrByDefault = function parseIsSsrByDefault2() {
@@ -63939,7 +64477,7 @@ var Global = {
   get: function get4(key) {
     return Global[key];
   },
-  set: function set2(key, value) {
+  set: function set3(key, value) {
     if (typeof key === "string") {
       Global[key] = value;
     } else {
@@ -64078,13 +64616,13 @@ function defaultUniqBy2(entry) {
   return entry.dataKey;
 }
 function renderContent2(content, props) {
-  if (/* @__PURE__ */ import_react143.default.isValidElement(content)) {
-    return /* @__PURE__ */ import_react143.default.cloneElement(content, props);
+  if (/* @__PURE__ */ import_react144.default.isValidElement(content)) {
+    return /* @__PURE__ */ import_react144.default.cloneElement(content, props);
   }
   if (typeof content === "function") {
-    return /* @__PURE__ */ import_react143.default.createElement(content, props);
+    return /* @__PURE__ */ import_react144.default.createElement(content, props);
   }
-  return /* @__PURE__ */ import_react143.default.createElement(DefaultTooltipContent, props);
+  return /* @__PURE__ */ import_react144.default.createElement(DefaultTooltipContent, props);
 }
 var Tooltip4 = /* @__PURE__ */ (function(_PureComponent) {
   function Tooltip5() {
@@ -64104,7 +64642,7 @@ var Tooltip4 = /* @__PURE__ */ (function(_PureComponent) {
         }), payloadUniqBy, defaultUniqBy2);
       }
       var hasPayload = finalPayload.length > 0;
-      return /* @__PURE__ */ import_react143.default.createElement(TooltipBoundingBox, {
+      return /* @__PURE__ */ import_react144.default.createElement(TooltipBoundingBox, {
         allowEscapeViewBox,
         animationDuration,
         animationEasing,
@@ -64123,7 +64661,7 @@ var Tooltip4 = /* @__PURE__ */ (function(_PureComponent) {
       })));
     }
   }]);
-})(import_react143.PureComponent);
+})(import_react144.PureComponent);
 _defineProperty8(Tooltip4, "displayName", "Tooltip");
 _defineProperty8(Tooltip4, "defaultProps", {
   accessibilityLayer: false,
@@ -64162,7 +64700,7 @@ _defineProperty8(Tooltip4, "defaultProps", {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/ResponsiveContainer.js
-var import_react144 = __toESM(require("react"));
+var import_react145 = __toESM(require("react"));
 var import_throttle = __toESM(require_throttle());
 function _typeof11(o) {
   "@babel/helpers - typeof";
@@ -64259,15 +64797,15 @@ function _iterableToArrayLimit3(r2, l) {
 function _arrayWithHoles3(arr) {
   if (Array.isArray(arr)) return arr;
 }
-var ResponsiveContainer = /* @__PURE__ */ (0, import_react144.forwardRef)(function(_ref, ref) {
+var ResponsiveContainer = /* @__PURE__ */ (0, import_react145.forwardRef)(function(_ref, ref) {
   var aspect2 = _ref.aspect, _ref$initialDimension = _ref.initialDimension, initialDimension = _ref$initialDimension === void 0 ? {
     width: -1,
     height: -1
   } : _ref$initialDimension, _ref$width = _ref.width, width = _ref$width === void 0 ? "100%" : _ref$width, _ref$height = _ref.height, height = _ref$height === void 0 ? "100%" : _ref$height, _ref$minWidth = _ref.minWidth, minWidth = _ref$minWidth === void 0 ? 0 : _ref$minWidth, minHeight = _ref.minHeight, maxHeight = _ref.maxHeight, children = _ref.children, _ref$debounce = _ref.debounce, debounce2 = _ref$debounce === void 0 ? 0 : _ref$debounce, id = _ref.id, className = _ref.className, onResize2 = _ref.onResize, _ref$style = _ref.style, style2 = _ref$style === void 0 ? {} : _ref$style;
-  var containerRef = (0, import_react144.useRef)(null);
-  var onResizeRef = (0, import_react144.useRef)();
+  var containerRef = (0, import_react145.useRef)(null);
+  var onResizeRef = (0, import_react145.useRef)();
   onResizeRef.current = onResize2;
-  (0, import_react144.useImperativeHandle)(ref, function() {
+  (0, import_react145.useImperativeHandle)(ref, function() {
     return Object.defineProperty(containerRef.current, "current", {
       get: function get8() {
         console.warn("The usage of ref.current.current is deprecated and will no longer be supported.");
@@ -64276,11 +64814,11 @@ var ResponsiveContainer = /* @__PURE__ */ (0, import_react144.forwardRef)(functi
       configurable: true
     });
   });
-  var _useState = (0, import_react144.useState)({
+  var _useState = (0, import_react145.useState)({
     containerWidth: initialDimension.width,
     containerHeight: initialDimension.height
   }), _useState2 = _slicedToArray3(_useState, 2), sizes2 = _useState2[0], setSizes = _useState2[1];
-  var setContainerSize = (0, import_react144.useCallback)(function(newWidth, newHeight) {
+  var setContainerSize = (0, import_react145.useCallback)(function(newWidth, newHeight) {
     setSizes(function(prevState) {
       var roundedWidth = Math.round(newWidth);
       var roundedHeight = Math.round(newHeight);
@@ -64293,7 +64831,7 @@ var ResponsiveContainer = /* @__PURE__ */ (0, import_react144.forwardRef)(functi
       };
     });
   }, []);
-  (0, import_react144.useEffect)(function() {
+  (0, import_react145.useEffect)(function() {
     var callback = function callback2(entries) {
       var _onResizeRef$current;
       var _entries$0$contentRec = entries[0].contentRect, containerWidth2 = _entries$0$contentRec.width, containerHeight2 = _entries$0$contentRec.height;
@@ -64314,7 +64852,7 @@ var ResponsiveContainer = /* @__PURE__ */ (0, import_react144.forwardRef)(functi
       observer.disconnect();
     };
   }, [setContainerSize, debounce2]);
-  var chartContent = (0, import_react144.useMemo)(function() {
+  var chartContent = (0, import_react145.useMemo)(function() {
     var containerWidth = sizes2.containerWidth, containerHeight = sizes2.containerHeight;
     if (containerWidth < 0 || containerHeight < 0) {
       return null;
@@ -64335,9 +64873,9 @@ var ResponsiveContainer = /* @__PURE__ */ (0, import_react144.forwardRef)(functi
     }
     warn(calculatedWidth > 0 || calculatedHeight > 0, "The width(%s) and height(%s) of chart should be greater than 0,\n       please check the style of container, or the props width(%s) and height(%s),\n       or add a minWidth(%s) or minHeight(%s) or use aspect(%s) to control the\n       height and width.", calculatedWidth, calculatedHeight, width, height, minWidth, minHeight, aspect2);
     var isCharts = !Array.isArray(children) && getDisplayName(children.type).endsWith("Chart");
-    return import_react144.default.Children.map(children, function(child) {
-      if (/* @__PURE__ */ import_react144.default.isValidElement(child)) {
-        return /* @__PURE__ */ (0, import_react144.cloneElement)(child, _objectSpread8({
+    return import_react145.default.Children.map(children, function(child) {
+      if (/* @__PURE__ */ import_react145.default.isValidElement(child)) {
+        return /* @__PURE__ */ (0, import_react145.cloneElement)(child, _objectSpread8({
           width: calculatedWidth,
           height: calculatedHeight
         }, isCharts ? {
@@ -64352,7 +64890,7 @@ var ResponsiveContainer = /* @__PURE__ */ (0, import_react144.forwardRef)(functi
       return child;
     });
   }, [aspect2, children, height, maxHeight, minHeight, minWidth, sizes2, width]);
-  return /* @__PURE__ */ import_react144.default.createElement("div", {
+  return /* @__PURE__ */ import_react145.default.createElement("div", {
     id: id ? "".concat(id) : void 0,
     className: clsx_default("recharts-responsive-container", className),
     style: _objectSpread8(_objectSpread8({}, style2), {}, {
@@ -64373,7 +64911,7 @@ var Cell2 = function Cell3(_props) {
 Cell2.displayName = "Cell";
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/Text.js
-var import_react145 = __toESM(require("react"));
+var import_react146 = __toESM(require("react"));
 var import_isNil4 = __toESM(require_isNil());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/DOMUtils.js
@@ -64951,7 +65489,7 @@ var getWordsByLines = function getWordsByLines2(_ref4) {
 var DEFAULT_FILL = "#808080";
 var Text2 = function Text3(_ref5) {
   var _ref5$x = _ref5.x, propsX = _ref5$x === void 0 ? 0 : _ref5$x, _ref5$y = _ref5.y, propsY = _ref5$y === void 0 ? 0 : _ref5$y, _ref5$lineHeight = _ref5.lineHeight, lineHeight = _ref5$lineHeight === void 0 ? "1em" : _ref5$lineHeight, _ref5$capHeight = _ref5.capHeight, capHeight = _ref5$capHeight === void 0 ? "0.71em" : _ref5$capHeight, _ref5$scaleToFit = _ref5.scaleToFit, scaleToFit = _ref5$scaleToFit === void 0 ? false : _ref5$scaleToFit, _ref5$textAnchor = _ref5.textAnchor, textAnchor = _ref5$textAnchor === void 0 ? "start" : _ref5$textAnchor, _ref5$verticalAnchor = _ref5.verticalAnchor, verticalAnchor = _ref5$verticalAnchor === void 0 ? "end" : _ref5$verticalAnchor, _ref5$fill = _ref5.fill, fill = _ref5$fill === void 0 ? DEFAULT_FILL : _ref5$fill, props = _objectWithoutProperties7(_ref5, _excluded64);
-  var wordsByLines = (0, import_react145.useMemo)(function() {
+  var wordsByLines = (0, import_react146.useMemo)(function() {
     return getWordsByLines({
       breakAll: props.breakAll,
       children: props.children,
@@ -64991,7 +65529,7 @@ var Text2 = function Text3(_ref5) {
   if (transforms.length) {
     textProps.transform = transforms.join(" ");
   }
-  return /* @__PURE__ */ import_react145.default.createElement("text", _extends7({}, filterProps(textProps, true), {
+  return /* @__PURE__ */ import_react146.default.createElement("text", _extends7({}, filterProps(textProps, true), {
     x: x2,
     y: y2,
     className: clsx_default("recharts-text", className),
@@ -65002,7 +65540,7 @@ var Text2 = function Text3(_ref5) {
     return (
       // duplicate words will cause duplicate keys
       // eslint-disable-next-line react/no-array-index-key
-      /* @__PURE__ */ import_react145.default.createElement("tspan", {
+      /* @__PURE__ */ import_react146.default.createElement("tspan", {
         x: x2,
         dy: index2 === 0 ? startDy : lineHeight,
         key: "".concat(words, "-").concat(index2)
@@ -65012,14 +65550,14 @@ var Text2 = function Text3(_ref5) {
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/Label.js
-var import_react148 = __toESM(require("react"));
+var import_react149 = __toESM(require("react"));
 var import_isNil7 = __toESM(require_isNil());
 var import_isFunction6 = __toESM(require_isFunction());
 var import_isObject3 = __toESM(require_isObject());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/PolarUtils.js
 var import_isNil6 = __toESM(require_isNil());
-var import_react147 = require("react");
+var import_react148 = require("react");
 var import_isFunction5 = __toESM(require_isFunction());
 
 // node_modules/.pnpm/victory-vendor@36.9.2/node_modules/victory-vendor/es/d3-scale.js
@@ -68296,7 +68834,7 @@ var getTickValues = memoize(getTickValuesFn);
 var getTickValuesFixedDomain = memoize(getTickValuesFixedDomainFn);
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/ErrorBar.js
-var import_react146 = __toESM(require("react"));
+var import_react147 = __toESM(require("react"));
 
 // node_modules/.pnpm/tiny-invariant@1.3.3/node_modules/tiny-invariant/dist/esm/tiny-invariant.js
 var isProduction = true;
@@ -68574,23 +69112,23 @@ var ErrorBar = /* @__PURE__ */ (function(_React$Component) {
             y2: _yMin
           });
         }
-        return /* @__PURE__ */ import_react146.default.createElement(Layer, _extends8({
+        return /* @__PURE__ */ import_react147.default.createElement(Layer, _extends8({
           className: "recharts-errorBar",
           key: "bar-".concat(lineCoordinates.map(function(c2) {
             return "".concat(c2.x1, "-").concat(c2.x2, "-").concat(c2.y1, "-").concat(c2.y2);
           }))
         }, svgProps), lineCoordinates.map(function(coordinates) {
-          return /* @__PURE__ */ import_react146.default.createElement("line", _extends8({}, coordinates, {
+          return /* @__PURE__ */ import_react147.default.createElement("line", _extends8({}, coordinates, {
             key: "line-".concat(coordinates.x1, "-").concat(coordinates.x2, "-").concat(coordinates.y1, "-").concat(coordinates.y2)
           }));
         }));
       });
-      return /* @__PURE__ */ import_react146.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react147.default.createElement(Layer, {
         className: "recharts-errorBars"
       }, errorBars);
     }
   }]);
-})(import_react146.default.Component);
+})(import_react147.default.Component);
 _defineProperty11(ErrorBar, "defaultProps", {
   stroke: "black",
   strokeWidth: 1.5,
@@ -69887,13 +70425,13 @@ var renderRadialLabel = function renderRadialLabel2(labelProps, label, attrs) {
   var endPoint = polarToCartesian(cx, cy, radius2, labelAngle + (direction ? 1 : -1) * 359);
   var path3 = "M".concat(startPoint.x, ",").concat(startPoint.y, "\n    A").concat(radius2, ",").concat(radius2, ",0,1,").concat(direction ? 0 : 1, ",\n    ").concat(endPoint.x, ",").concat(endPoint.y);
   var id = (0, import_isNil7.default)(labelProps.id) ? uniqueId("recharts-radial-line-") : labelProps.id;
-  return /* @__PURE__ */ import_react148.default.createElement("text", _extends9({}, attrs, {
+  return /* @__PURE__ */ import_react149.default.createElement("text", _extends9({}, attrs, {
     dominantBaseline: "central",
     className: clsx_default("recharts-radial-bar-label", className)
-  }), /* @__PURE__ */ import_react148.default.createElement("defs", null, /* @__PURE__ */ import_react148.default.createElement("path", {
+  }), /* @__PURE__ */ import_react149.default.createElement("defs", null, /* @__PURE__ */ import_react149.default.createElement("path", {
     id,
     d: path3
-  })), /* @__PURE__ */ import_react148.default.createElement("textPath", {
+  })), /* @__PURE__ */ import_react149.default.createElement("textPath", {
     xlinkHref: "#".concat(id)
   }, label));
 };
@@ -70094,16 +70632,16 @@ function Label(_ref4) {
     offset: offset3
   }, restProps);
   var viewBox = props.viewBox, position3 = props.position, value = props.value, children = props.children, content = props.content, _props$className = props.className, className = _props$className === void 0 ? "" : _props$className, textBreakAll = props.textBreakAll;
-  if (!viewBox || (0, import_isNil7.default)(value) && (0, import_isNil7.default)(children) && !/* @__PURE__ */ (0, import_react148.isValidElement)(content) && !(0, import_isFunction6.default)(content)) {
+  if (!viewBox || (0, import_isNil7.default)(value) && (0, import_isNil7.default)(children) && !/* @__PURE__ */ (0, import_react149.isValidElement)(content) && !(0, import_isFunction6.default)(content)) {
     return null;
   }
-  if (/* @__PURE__ */ (0, import_react148.isValidElement)(content)) {
-    return /* @__PURE__ */ (0, import_react148.cloneElement)(content, props);
+  if (/* @__PURE__ */ (0, import_react149.isValidElement)(content)) {
+    return /* @__PURE__ */ (0, import_react149.cloneElement)(content, props);
   }
   var label;
   if ((0, import_isFunction6.default)(content)) {
-    label = /* @__PURE__ */ (0, import_react148.createElement)(content, props);
-    if (/* @__PURE__ */ (0, import_react148.isValidElement)(label)) {
+    label = /* @__PURE__ */ (0, import_react149.createElement)(content, props);
+    if (/* @__PURE__ */ (0, import_react149.isValidElement)(label)) {
       return label;
     }
   } else {
@@ -70115,7 +70653,7 @@ function Label(_ref4) {
     return renderRadialLabel(props, label, attrs);
   }
   var positionAttrs = isPolarLabel ? getAttrsOfPolarLabel(props) : getAttrsOfCartesianLabel(props);
-  return /* @__PURE__ */ import_react148.default.createElement(Text2, _extends9({
+  return /* @__PURE__ */ import_react149.default.createElement(Text2, _extends9({
     className: clsx_default("recharts-label", className)
   }, attrs, positionAttrs, {
     breakAll: textBreakAll
@@ -70174,40 +70712,40 @@ var parseLabel = function parseLabel2(label, viewBox) {
     return null;
   }
   if (label === true) {
-    return /* @__PURE__ */ import_react148.default.createElement(Label, {
+    return /* @__PURE__ */ import_react149.default.createElement(Label, {
       key: "label-implicit",
       viewBox
     });
   }
   if (isNumOrStr(label)) {
-    return /* @__PURE__ */ import_react148.default.createElement(Label, {
+    return /* @__PURE__ */ import_react149.default.createElement(Label, {
       key: "label-implicit",
       viewBox,
       value: label
     });
   }
-  if (/* @__PURE__ */ (0, import_react148.isValidElement)(label)) {
+  if (/* @__PURE__ */ (0, import_react149.isValidElement)(label)) {
     if (label.type === Label) {
-      return /* @__PURE__ */ (0, import_react148.cloneElement)(label, {
+      return /* @__PURE__ */ (0, import_react149.cloneElement)(label, {
         key: "label-implicit",
         viewBox
       });
     }
-    return /* @__PURE__ */ import_react148.default.createElement(Label, {
+    return /* @__PURE__ */ import_react149.default.createElement(Label, {
       key: "label-implicit",
       content: label,
       viewBox
     });
   }
   if ((0, import_isFunction6.default)(label)) {
-    return /* @__PURE__ */ import_react148.default.createElement(Label, {
+    return /* @__PURE__ */ import_react149.default.createElement(Label, {
       key: "label-implicit",
       content: label,
       viewBox
     });
   }
   if ((0, import_isObject3.default)(label)) {
-    return /* @__PURE__ */ import_react148.default.createElement(Label, _extends9({
+    return /* @__PURE__ */ import_react149.default.createElement(Label, _extends9({
       viewBox
     }, label, {
       key: "label-implicit"
@@ -70223,7 +70761,7 @@ var renderCallByParent = function renderCallByParent2(parentProps, viewBox) {
   var children = parentProps.children;
   var parentViewBox = parseViewBox(parentProps);
   var explicitChildren = findAllByType(children, Label).map(function(child, index2) {
-    return /* @__PURE__ */ (0, import_react148.cloneElement)(child, {
+    return /* @__PURE__ */ (0, import_react149.cloneElement)(child, {
       viewBox: viewBox || parentViewBox,
       // eslint-disable-next-line react/no-array-index-key
       key: "label-".concat(index2)
@@ -70239,7 +70777,7 @@ Label.parseViewBox = parseViewBox;
 Label.renderCallByParent = renderCallByParent;
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/LabelList.js
-var import_react149 = __toESM(require("react"));
+var import_react150 = __toESM(require("react"));
 var import_isNil8 = __toESM(require_isNil());
 var import_isObject4 = __toESM(require_isObject());
 var import_isFunction7 = __toESM(require_isFunction());
@@ -70372,14 +70910,14 @@ function LabelList(_ref) {
   if (!data || !data.length) {
     return null;
   }
-  return /* @__PURE__ */ import_react149.default.createElement(Layer, {
+  return /* @__PURE__ */ import_react150.default.createElement(Layer, {
     className: "recharts-label-list"
   }, data.map(function(entry, index2) {
     var value = (0, import_isNil8.default)(dataKey) ? valueAccessor(entry, index2) : getValueByDataKey(entry && entry.payload, dataKey);
     var idProps = (0, import_isNil8.default)(id) ? {} : {
       id: "".concat(id, "-").concat(index2)
     };
-    return /* @__PURE__ */ import_react149.default.createElement(Label, _extends10({}, filterProps(entry, true), others, idProps, {
+    return /* @__PURE__ */ import_react150.default.createElement(Label, _extends10({}, filterProps(entry, true), others, idProps, {
       parentViewBox: entry.parentViewBox,
       value,
       textBreakAll,
@@ -70397,20 +70935,20 @@ function parseLabelList(label, data) {
     return null;
   }
   if (label === true) {
-    return /* @__PURE__ */ import_react149.default.createElement(LabelList, {
+    return /* @__PURE__ */ import_react150.default.createElement(LabelList, {
       key: "labelList-implicit",
       data
     });
   }
-  if (/* @__PURE__ */ import_react149.default.isValidElement(label) || (0, import_isFunction7.default)(label)) {
-    return /* @__PURE__ */ import_react149.default.createElement(LabelList, {
+  if (/* @__PURE__ */ import_react150.default.isValidElement(label) || (0, import_isFunction7.default)(label)) {
+    return /* @__PURE__ */ import_react150.default.createElement(LabelList, {
       key: "labelList-implicit",
       data,
       content: label
     });
   }
   if ((0, import_isObject4.default)(label)) {
-    return /* @__PURE__ */ import_react149.default.createElement(LabelList, _extends10({
+    return /* @__PURE__ */ import_react150.default.createElement(LabelList, _extends10({
       data
     }, label, {
       key: "labelList-implicit"
@@ -70425,7 +70963,7 @@ function renderCallByParent3(parentProps, data) {
   }
   var children = parentProps.children;
   var explicitChildren = findAllByType(children, LabelList).map(function(child, index2) {
-    return /* @__PURE__ */ (0, import_react149.cloneElement)(child, {
+    return /* @__PURE__ */ (0, import_react150.cloneElement)(child, {
       data,
       // eslint-disable-next-line react/no-array-index-key
       key: "labelList-".concat(index2)
@@ -70440,7 +70978,7 @@ function renderCallByParent3(parentProps, data) {
 LabelList.renderCallByParent = renderCallByParent3;
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/shape/Sector.js
-var import_react150 = __toESM(require("react"));
+var import_react151 = __toESM(require("react"));
 function _typeof20(o) {
   "@babel/helpers - typeof";
   return _typeof20 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
@@ -70654,7 +71192,7 @@ var Sector = function Sector2(sectorProps) {
       endAngle
     });
   }
-  return /* @__PURE__ */ import_react150.default.createElement("path", _extends11({}, filterProps(props, true), {
+  return /* @__PURE__ */ import_react151.default.createElement("path", _extends11({}, filterProps(props, true), {
     className: layerClass,
     d: path3,
     role: "img"
@@ -70817,26 +71355,26 @@ var Curve = function Curve2(props) {
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/shape/Rectangle.js
-var import_react152 = __toESM(require("react"));
+var import_react153 = __toESM(require("react"));
 
 // node_modules/.pnpm/react-smooth@4.0.4_react-do_b6c06f245dfc0c697fe8a346e1e2c144/node_modules/react-smooth/es6/Animate.js
-var import_react151 = __toESM(require("react"));
+var import_react152 = __toESM(require("react"));
 var import_prop_types = __toESM(require_prop_types());
 
 // node_modules/.pnpm/fast-equals@5.4.1/node_modules/fast-equals/dist/es/index.mjs
 var { getOwnPropertyNames, getOwnPropertySymbols } = Object;
 var { hasOwnProperty } = Object.prototype;
 function combineComparators(comparatorA, comparatorB) {
-  return function isEqual6(a2, b, state) {
-    return comparatorA(a2, b, state) && comparatorB(a2, b, state);
+  return function isEqual6(a2, b, state2) {
+    return comparatorA(a2, b, state2) && comparatorB(a2, b, state2);
   };
 }
 function createIsCircular(areItemsEqual) {
-  return function isCircular(a2, b, state) {
+  return function isCircular(a2, b, state2) {
     if (!a2 || !b || typeof a2 !== "object" || typeof b !== "object") {
-      return areItemsEqual(a2, b, state);
+      return areItemsEqual(a2, b, state2);
     }
-    const { cache } = state;
+    const { cache } = state2;
     const cachedA = cache.get(a2);
     const cachedB = cache.get(b);
     if (cachedA && cachedB) {
@@ -70844,7 +71382,7 @@ function createIsCircular(areItemsEqual) {
     }
     cache.set(a2, b);
     cache.set(b, a2);
-    const result = areItemsEqual(a2, b, state);
+    const result = areItemsEqual(a2, b, state2);
     cache.delete(a2);
     cache.delete(b);
     return result;
@@ -70870,13 +71408,13 @@ var { getOwnPropertyDescriptor, keys: keys2 } = Object;
 function areArrayBuffersEqual(a2, b) {
   return a2.byteLength === b.byteLength && areTypedArraysEqual(new Uint8Array(a2), new Uint8Array(b));
 }
-function areArraysEqual(a2, b, state) {
+function areArraysEqual(a2, b, state2) {
   let index2 = a2.length;
   if (b.length !== index2) {
     return false;
   }
   while (index2-- > 0) {
-    if (!state.equals(a2[index2], b[index2], index2, index2, a2, b, state)) {
+    if (!state2.equals(a2[index2], b[index2], index2, index2, a2, b, state2)) {
       return false;
     }
   }
@@ -70894,7 +71432,7 @@ function areErrorsEqual(a2, b) {
 function areFunctionsEqual(a2, b) {
   return a2 === b;
 }
-function areMapsEqual(a2, b, state) {
+function areMapsEqual(a2, b, state2) {
   const size = a2.size;
   if (size !== b.size) {
     return false;
@@ -70924,7 +71462,7 @@ function areMapsEqual(a2, b, state) {
       }
       const aEntry = aResult.value;
       const bEntry = bResult.value;
-      if (state.equals(aEntry[0], bEntry[0], index2, matchIndex, a2, b, state) && state.equals(aEntry[1], bEntry[1], aEntry[0], bEntry[0], a2, b, state)) {
+      if (state2.equals(aEntry[0], bEntry[0], index2, matchIndex, a2, b, state2) && state2.equals(aEntry[1], bEntry[1], aEntry[0], bEntry[0], a2, b, state2)) {
         hasMatch = matchedIndices[matchIndex] = true;
         break;
       }
@@ -70938,20 +71476,20 @@ function areMapsEqual(a2, b, state) {
   return true;
 }
 var areNumbersEqual = sameValueZeroEqual;
-function areObjectsEqual(a2, b, state) {
+function areObjectsEqual(a2, b, state2) {
   const properties = keys2(a2);
   let index2 = properties.length;
   if (keys2(b).length !== index2) {
     return false;
   }
   while (index2-- > 0) {
-    if (!isPropertyEqual(a2, b, state, properties[index2])) {
+    if (!isPropertyEqual(a2, b, state2, properties[index2])) {
       return false;
     }
   }
   return true;
 }
-function areObjectsEqualStrict(a2, b, state) {
+function areObjectsEqualStrict(a2, b, state2) {
   const properties = getStrictProperties(a2);
   let index2 = properties.length;
   if (getStrictProperties(b).length !== index2) {
@@ -70962,7 +71500,7 @@ function areObjectsEqualStrict(a2, b, state) {
   let descriptorB;
   while (index2-- > 0) {
     property = properties[index2];
-    if (!isPropertyEqual(a2, b, state, property)) {
+    if (!isPropertyEqual(a2, b, state2, property)) {
       return false;
     }
     descriptorA = getOwnPropertyDescriptor(a2, property);
@@ -70979,7 +71517,7 @@ function arePrimitiveWrappersEqual(a2, b) {
 function areRegExpsEqual(a2, b) {
   return a2.source === b.source && a2.flags === b.flags;
 }
-function areSetsEqual(a2, b, state) {
+function areSetsEqual(a2, b, state2) {
   const size = a2.size;
   if (size !== b.size) {
     return false;
@@ -71002,7 +71540,7 @@ function areSetsEqual(a2, b, state) {
       if (bResult.done) {
         break;
       }
-      if (!matchedIndices[matchIndex] && state.equals(aResult.value, bResult.value, aResult.value, bResult.value, a2, b, state)) {
+      if (!matchedIndices[matchIndex] && state2.equals(aResult.value, bResult.value, aResult.value, bResult.value, a2, b, state2)) {
         hasMatch = matchedIndices[matchIndex] = true;
         break;
       }
@@ -71029,11 +71567,11 @@ function areTypedArraysEqual(a2, b) {
 function areUrlsEqual(a2, b) {
   return a2.hostname === b.hostname && a2.pathname === b.pathname && a2.protocol === b.protocol && a2.port === b.port && a2.hash === b.hash && a2.username === b.username && a2.password === b.password;
 }
-function isPropertyEqual(a2, b, state, property) {
+function isPropertyEqual(a2, b, state2, property) {
   if ((property === REACT_OWNER || property === PREACT_OWNER || property === PREACT_VNODE) && (a2.$$typeof || b.$$typeof)) {
     return true;
   }
-  return hasOwn(b, property) && state.equals(a2[property], b[property], property, property, a2, b, state);
+  return hasOwn(b, property) && state2.equals(a2[property], b[property], property, property, a2, b, state2);
 }
 var ARRAY_BUFFER_TAG = "[object ArrayBuffer]";
 var ARGUMENTS_TAG = "[object Arguments]";
@@ -71064,7 +71602,7 @@ var TYPED_ARRAY_TAGS = {
 var URL_TAG = "[object URL]";
 var toString = Object.prototype.toString;
 function createEqualityComparator({ areArrayBuffersEqual: areArrayBuffersEqual2, areArraysEqual: areArraysEqual2, areDataViewsEqual: areDataViewsEqual2, areDatesEqual: areDatesEqual2, areErrorsEqual: areErrorsEqual2, areFunctionsEqual: areFunctionsEqual2, areMapsEqual: areMapsEqual2, areNumbersEqual: areNumbersEqual2, areObjectsEqual: areObjectsEqual2, arePrimitiveWrappersEqual: arePrimitiveWrappersEqual2, areRegExpsEqual: areRegExpsEqual2, areSetsEqual: areSetsEqual2, areTypedArraysEqual: areTypedArraysEqual2, areUrlsEqual: areUrlsEqual2, unknownTagComparators }) {
-  return function comparator(a2, b, state) {
+  return function comparator(a2, b, state2) {
     if (a2 === b) {
       return true;
     }
@@ -71077,10 +71615,10 @@ function createEqualityComparator({ areArrayBuffersEqual: areArrayBuffersEqual2,
     }
     if (type5 !== "object") {
       if (type5 === "number") {
-        return areNumbersEqual2(a2, b, state);
+        return areNumbersEqual2(a2, b, state2);
       }
       if (type5 === "function") {
-        return areFunctionsEqual2(a2, b, state);
+        return areFunctionsEqual2(a2, b, state2);
       }
       return false;
     }
@@ -71089,59 +71627,59 @@ function createEqualityComparator({ areArrayBuffersEqual: areArrayBuffersEqual2,
       return false;
     }
     if (constructor === Object) {
-      return areObjectsEqual2(a2, b, state);
+      return areObjectsEqual2(a2, b, state2);
     }
     if (Array.isArray(a2)) {
-      return areArraysEqual2(a2, b, state);
+      return areArraysEqual2(a2, b, state2);
     }
     if (constructor === Date) {
-      return areDatesEqual2(a2, b, state);
+      return areDatesEqual2(a2, b, state2);
     }
     if (constructor === RegExp) {
-      return areRegExpsEqual2(a2, b, state);
+      return areRegExpsEqual2(a2, b, state2);
     }
     if (constructor === Map) {
-      return areMapsEqual2(a2, b, state);
+      return areMapsEqual2(a2, b, state2);
     }
     if (constructor === Set) {
-      return areSetsEqual2(a2, b, state);
+      return areSetsEqual2(a2, b, state2);
     }
     const tag = toString.call(a2);
     if (tag === DATE_TAG) {
-      return areDatesEqual2(a2, b, state);
+      return areDatesEqual2(a2, b, state2);
     }
     if (tag === REG_EXP_TAG) {
-      return areRegExpsEqual2(a2, b, state);
+      return areRegExpsEqual2(a2, b, state2);
     }
     if (tag === MAP_TAG) {
-      return areMapsEqual2(a2, b, state);
+      return areMapsEqual2(a2, b, state2);
     }
     if (tag === SET_TAG) {
-      return areSetsEqual2(a2, b, state);
+      return areSetsEqual2(a2, b, state2);
     }
     if (tag === OBJECT_TAG) {
-      return typeof a2.then !== "function" && typeof b.then !== "function" && areObjectsEqual2(a2, b, state);
+      return typeof a2.then !== "function" && typeof b.then !== "function" && areObjectsEqual2(a2, b, state2);
     }
     if (tag === URL_TAG) {
-      return areUrlsEqual2(a2, b, state);
+      return areUrlsEqual2(a2, b, state2);
     }
     if (tag === ERROR_TAG) {
-      return areErrorsEqual2(a2, b, state);
+      return areErrorsEqual2(a2, b, state2);
     }
     if (tag === ARGUMENTS_TAG) {
-      return areObjectsEqual2(a2, b, state);
+      return areObjectsEqual2(a2, b, state2);
     }
     if (TYPED_ARRAY_TAGS[tag]) {
-      return areTypedArraysEqual2(a2, b, state);
+      return areTypedArraysEqual2(a2, b, state2);
     }
     if (tag === ARRAY_BUFFER_TAG) {
-      return areArrayBuffersEqual2(a2, b, state);
+      return areArrayBuffersEqual2(a2, b, state2);
     }
     if (tag === DATA_VIEW_TAG) {
-      return areDataViewsEqual2(a2, b, state);
+      return areDataViewsEqual2(a2, b, state2);
     }
     if (tag === BOOLEAN_TAG || tag === NUMBER_TAG || tag === STRING_TAG) {
-      return arePrimitiveWrappersEqual2(a2, b, state);
+      return arePrimitiveWrappersEqual2(a2, b, state2);
     }
     if (unknownTagComparators) {
       let unknownTagComparator = unknownTagComparators[tag];
@@ -71152,7 +71690,7 @@ function createEqualityComparator({ areArrayBuffersEqual: areArrayBuffersEqual2,
         }
       }
       if (unknownTagComparator) {
-        return unknownTagComparator(a2, b, state);
+        return unknownTagComparator(a2, b, state2);
       }
     }
     return false;
@@ -71194,8 +71732,8 @@ function createEqualityComparatorConfig({ circular, createCustomConfig, strict }
   return config;
 }
 function createInternalEqualityComparator(compare) {
-  return function(a2, b, _indexOrKeyA, _indexOrKeyB, _parentA, _parentB, state) {
-    return compare(a2, b, state);
+  return function(a2, b, _indexOrKeyA, _indexOrKeyB, _parentA, _parentB, state2) {
+    return compare(a2, b, state2);
   };
 }
 function createIsEqual({ circular, comparator, createState, equals, strict }) {
@@ -71220,14 +71758,14 @@ function createIsEqual({ circular, comparator, createState, equals, strict }) {
       });
     };
   }
-  const state = {
+  const state2 = {
     cache: void 0,
     equals,
     meta: void 0,
     strict
   };
   return function isEqual6(a2, b) {
-    return comparator(a2, b, state);
+    return comparator(a2, b, state2);
   };
 }
 var deepEqual = createCustomEqual();
@@ -72264,7 +72802,7 @@ var Animate = /* @__PURE__ */ (function(_PureComponent) {
     key: "render",
     value: function render2() {
       var _this$props4 = this.props, children = _this$props4.children, begin = _this$props4.begin, duration = _this$props4.duration, attributeName = _this$props4.attributeName, easing = _this$props4.easing, isActive2 = _this$props4.isActive, steps = _this$props4.steps, from2 = _this$props4.from, to = _this$props4.to, canBegin = _this$props4.canBegin, onAnimationEnd2 = _this$props4.onAnimationEnd, shouldReAnimate = _this$props4.shouldReAnimate, onAnimationReStart = _this$props4.onAnimationReStart, others = _objectWithoutProperties11(_this$props4, _excluded68);
-      var count = import_react151.Children.count(children);
+      var count = import_react152.Children.count(children);
       var stateStyle = this.state.style;
       if (typeof children === "function") {
         return children(stateStyle);
@@ -72274,22 +72812,22 @@ var Animate = /* @__PURE__ */ (function(_PureComponent) {
       }
       var cloneContainer = function cloneContainer2(container) {
         var _container$props = container.props, _container$props$styl = _container$props.style, style2 = _container$props$styl === void 0 ? {} : _container$props$styl, className = _container$props.className;
-        var res = /* @__PURE__ */ (0, import_react151.cloneElement)(container, _objectSpread19(_objectSpread19({}, others), {}, {
+        var res = /* @__PURE__ */ (0, import_react152.cloneElement)(container, _objectSpread19(_objectSpread19({}, others), {}, {
           style: _objectSpread19(_objectSpread19({}, style2), stateStyle),
           className
         }));
         return res;
       };
       if (count === 1) {
-        return cloneContainer(import_react151.Children.only(children));
+        return cloneContainer(import_react152.Children.only(children));
       }
-      return /* @__PURE__ */ import_react151.default.createElement("div", null, import_react151.Children.map(children, function(child) {
+      return /* @__PURE__ */ import_react152.default.createElement("div", null, import_react152.Children.map(children, function(child) {
         return cloneContainer(child);
       }));
     }
   }]);
   return Animate2;
-})(import_react151.PureComponent);
+})(import_react152.PureComponent);
 Animate.displayName = "Animate";
 Animate.defaultProps = {
   begin: 0,
@@ -72514,9 +73052,9 @@ var defaultProps2 = {
 };
 var Rectangle = function Rectangle2(rectangleProps) {
   var props = _objectSpread20(_objectSpread20({}, defaultProps2), rectangleProps);
-  var pathRef = (0, import_react152.useRef)();
-  var _useState = (0, import_react152.useState)(-1), _useState2 = _slicedToArray10(_useState, 2), totalLength = _useState2[0], setTotalLength = _useState2[1];
-  (0, import_react152.useEffect)(function() {
+  var pathRef = (0, import_react153.useRef)();
+  var _useState = (0, import_react153.useState)(-1), _useState2 = _slicedToArray10(_useState, 2), totalLength = _useState2[0], setTotalLength = _useState2[1];
+  (0, import_react153.useEffect)(function() {
     if (pathRef.current && pathRef.current.getTotalLength) {
       try {
         var pathTotalLength = pathRef.current.getTotalLength();
@@ -72534,12 +73072,12 @@ var Rectangle = function Rectangle2(rectangleProps) {
   }
   var layerClass = clsx_default("recharts-rectangle", className);
   if (!isUpdateAnimationActive) {
-    return /* @__PURE__ */ import_react152.default.createElement("path", _extends13({}, filterProps(props, true), {
+    return /* @__PURE__ */ import_react153.default.createElement("path", _extends13({}, filterProps(props, true), {
       className: layerClass,
       d: getRectanglePath(x2, y2, width, height, radius2)
     }));
   }
-  return /* @__PURE__ */ import_react152.default.createElement(es6_default, {
+  return /* @__PURE__ */ import_react153.default.createElement(es6_default, {
     canBegin: totalLength > 0,
     from: {
       width,
@@ -72558,7 +73096,7 @@ var Rectangle = function Rectangle2(rectangleProps) {
     isActive: isUpdateAnimationActive
   }, function(_ref) {
     var currWidth = _ref.width, currHeight = _ref.height, currX = _ref.x, currY = _ref.y;
-    return /* @__PURE__ */ import_react152.default.createElement(es6_default, {
+    return /* @__PURE__ */ import_react153.default.createElement(es6_default, {
       canBegin: totalLength > 0,
       from: "0px ".concat(totalLength === -1 ? 1 : totalLength, "px"),
       to: "".concat(totalLength, "px 0px"),
@@ -72567,7 +73105,7 @@ var Rectangle = function Rectangle2(rectangleProps) {
       duration: animationDuration,
       isActive: isAnimationActive,
       easing: animationEasing
-    }, /* @__PURE__ */ import_react152.default.createElement("path", _extends13({}, filterProps(props, true), {
+    }, /* @__PURE__ */ import_react153.default.createElement("path", _extends13({}, filterProps(props, true), {
       className: layerClass,
       d: getRectanglePath(currX, currY, currWidth, currHeight, radius2),
       ref: pathRef
@@ -72606,7 +73144,7 @@ var Dot3 = function Dot4(props) {
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/shape/Cross.js
-var import_react153 = __toESM(require("react"));
+var import_react154 = __toESM(require("react"));
 function _typeof27(o) {
   "@babel/helpers - typeof";
   return _typeof27 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
@@ -72716,21 +73254,21 @@ var Cross = function Cross2(_ref) {
   if (!isNumber(x2) || !isNumber(y2) || !isNumber(width) || !isNumber(height) || !isNumber(top) || !isNumber(left)) {
     return null;
   }
-  return /* @__PURE__ */ import_react153.default.createElement("path", _extends15({}, filterProps(props, true), {
+  return /* @__PURE__ */ import_react154.default.createElement("path", _extends15({}, filterProps(props, true), {
     className: clsx_default("recharts-cross", className),
     d: getPath3(x2, y2, width, height, top, left)
   }));
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/ActiveShapeUtils.js
-var import_react155 = __toESM(require("react"));
+var import_react156 = __toESM(require("react"));
 var import_isFunction9 = __toESM(require_isFunction());
 var import_isPlainObject = __toESM(require_isPlainObject());
 var import_isBoolean = __toESM(require_isBoolean());
 var import_isEqual12 = __toESM(require_isEqual());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/shape/Trapezoid.js
-var import_react154 = __toESM(require("react"));
+var import_react155 = __toESM(require("react"));
 function _typeof28(o) {
   "@babel/helpers - typeof";
   return _typeof28 = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
@@ -72863,9 +73401,9 @@ var defaultProps3 = {
 };
 var Trapezoid = function Trapezoid2(props) {
   var trapezoidProps = _objectSpread22(_objectSpread22({}, defaultProps3), props);
-  var pathRef = (0, import_react154.useRef)();
-  var _useState = (0, import_react154.useState)(-1), _useState2 = _slicedToArray11(_useState, 2), totalLength = _useState2[0], setTotalLength = _useState2[1];
-  (0, import_react154.useEffect)(function() {
+  var pathRef = (0, import_react155.useRef)();
+  var _useState = (0, import_react155.useState)(-1), _useState2 = _slicedToArray11(_useState, 2), totalLength = _useState2[0], setTotalLength = _useState2[1];
+  (0, import_react155.useEffect)(function() {
     if (pathRef.current && pathRef.current.getTotalLength) {
       try {
         var pathTotalLength = pathRef.current.getTotalLength();
@@ -72883,12 +73421,12 @@ var Trapezoid = function Trapezoid2(props) {
   }
   var layerClass = clsx_default("recharts-trapezoid", className);
   if (!isUpdateAnimationActive) {
-    return /* @__PURE__ */ import_react154.default.createElement("g", null, /* @__PURE__ */ import_react154.default.createElement("path", _extends16({}, filterProps(trapezoidProps, true), {
+    return /* @__PURE__ */ import_react155.default.createElement("g", null, /* @__PURE__ */ import_react155.default.createElement("path", _extends16({}, filterProps(trapezoidProps, true), {
       className: layerClass,
       d: getTrapezoidPath(x2, y2, upperWidth, lowerWidth, height)
     })));
   }
-  return /* @__PURE__ */ import_react154.default.createElement(es6_default, {
+  return /* @__PURE__ */ import_react155.default.createElement(es6_default, {
     canBegin: totalLength > 0,
     from: {
       upperWidth: 0,
@@ -72909,7 +73447,7 @@ var Trapezoid = function Trapezoid2(props) {
     isActive: isUpdateAnimationActive
   }, function(_ref) {
     var currUpperWidth = _ref.upperWidth, currLowerWidth = _ref.lowerWidth, currHeight = _ref.height, currX = _ref.x, currY = _ref.y;
-    return /* @__PURE__ */ import_react154.default.createElement(es6_default, {
+    return /* @__PURE__ */ import_react155.default.createElement(es6_default, {
       canBegin: totalLength > 0,
       from: "0px ".concat(totalLength === -1 ? 1 : totalLength, "px"),
       to: "".concat(totalLength, "px 0px"),
@@ -72917,7 +73455,7 @@ var Trapezoid = function Trapezoid2(props) {
       begin: animationBegin,
       duration: animationDuration,
       easing: animationEasing
-    }, /* @__PURE__ */ import_react154.default.createElement("path", _extends16({}, filterProps(trapezoidProps, true), {
+    }, /* @__PURE__ */ import_react155.default.createElement("path", _extends16({}, filterProps(trapezoidProps, true), {
       className: layerClass,
       d: getTrapezoidPath(currX, currY, currUpperWidth, currLowerWidth, currHeight),
       ref: pathRef
@@ -73015,14 +73553,14 @@ function ShapeSelector(_ref) {
   var shapeType = _ref.shapeType, elementProps = _ref.elementProps;
   switch (shapeType) {
     case "rectangle":
-      return /* @__PURE__ */ import_react155.default.createElement(Rectangle, elementProps);
+      return /* @__PURE__ */ import_react156.default.createElement(Rectangle, elementProps);
     case "trapezoid":
-      return /* @__PURE__ */ import_react155.default.createElement(Trapezoid, elementProps);
+      return /* @__PURE__ */ import_react156.default.createElement(Trapezoid, elementProps);
     case "sector":
-      return /* @__PURE__ */ import_react155.default.createElement(Sector, elementProps);
+      return /* @__PURE__ */ import_react156.default.createElement(Sector, elementProps);
     case "symbols":
       if (isSymbolsProps(shapeType, elementProps)) {
-        return /* @__PURE__ */ import_react155.default.createElement(Symbols, elementProps);
+        return /* @__PURE__ */ import_react156.default.createElement(Symbols, elementProps);
       }
       break;
     default:
@@ -73030,7 +73568,7 @@ function ShapeSelector(_ref) {
   }
 }
 function getPropsFromShapeOption(option) {
-  if (/* @__PURE__ */ (0, import_react155.isValidElement)(option)) {
+  if (/* @__PURE__ */ (0, import_react156.isValidElement)(option)) {
     return option.props;
   }
   return option;
@@ -73038,25 +73576,25 @@ function getPropsFromShapeOption(option) {
 function Shape(_ref2) {
   var option = _ref2.option, shapeType = _ref2.shapeType, _ref2$propTransformer = _ref2.propTransformer, propTransformer = _ref2$propTransformer === void 0 ? defaultPropTransformer : _ref2$propTransformer, _ref2$activeClassName = _ref2.activeClassName, activeClassName = _ref2$activeClassName === void 0 ? "recharts-active-shape" : _ref2$activeClassName, isActive2 = _ref2.isActive, props = _objectWithoutProperties13(_ref2, _excluded70);
   var shape;
-  if (/* @__PURE__ */ (0, import_react155.isValidElement)(option)) {
-    shape = /* @__PURE__ */ (0, import_react155.cloneElement)(option, _objectSpread23(_objectSpread23({}, props), getPropsFromShapeOption(option)));
+  if (/* @__PURE__ */ (0, import_react156.isValidElement)(option)) {
+    shape = /* @__PURE__ */ (0, import_react156.cloneElement)(option, _objectSpread23(_objectSpread23({}, props), getPropsFromShapeOption(option)));
   } else if ((0, import_isFunction9.default)(option)) {
     shape = option(props);
   } else if ((0, import_isPlainObject.default)(option) && !(0, import_isBoolean.default)(option)) {
     var nextProps = propTransformer(option, props);
-    shape = /* @__PURE__ */ import_react155.default.createElement(ShapeSelector, {
+    shape = /* @__PURE__ */ import_react156.default.createElement(ShapeSelector, {
       shapeType,
       elementProps: nextProps
     });
   } else {
     var elementProps = props;
-    shape = /* @__PURE__ */ import_react155.default.createElement(ShapeSelector, {
+    shape = /* @__PURE__ */ import_react156.default.createElement(ShapeSelector, {
       shapeType,
       elementProps
     });
   }
   if (isActive2) {
-    return /* @__PURE__ */ import_react155.default.createElement(Layer, {
+    return /* @__PURE__ */ import_react156.default.createElement(Layer, {
       className: activeClassName
     }, shape);
   }
@@ -73143,7 +73681,7 @@ function getActiveShapeIndexForTooltip(_ref3) {
 }
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/Brush.js
-var import_react156 = __toESM(require("react"));
+var import_react157 = __toESM(require("react"));
 var import_isFunction10 = __toESM(require_isFunction());
 var import_range3 = __toESM(require_range());
 
@@ -73585,7 +74123,7 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
     key: "renderBackground",
     value: function renderBackground() {
       var _this$props6 = this.props, x2 = _this$props6.x, y2 = _this$props6.y, width = _this$props6.width, height = _this$props6.height, fill = _this$props6.fill, stroke = _this$props6.stroke;
-      return /* @__PURE__ */ import_react156.default.createElement("rect", {
+      return /* @__PURE__ */ import_react157.default.createElement("rect", {
         stroke,
         fill,
         x: x2,
@@ -73598,11 +74136,11 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
     key: "renderPanorama",
     value: function renderPanorama() {
       var _this$props7 = this.props, x2 = _this$props7.x, y2 = _this$props7.y, width = _this$props7.width, height = _this$props7.height, data = _this$props7.data, children = _this$props7.children, padding = _this$props7.padding;
-      var chartElement = import_react156.Children.only(children);
+      var chartElement = import_react157.Children.only(children);
       if (!chartElement) {
         return null;
       }
-      return /* @__PURE__ */ import_react156.default.cloneElement(chartElement, {
+      return /* @__PURE__ */ import_react157.default.cloneElement(chartElement, {
         x: x2,
         y: y2,
         width,
@@ -73625,7 +74163,7 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
         height
       });
       var ariaLabelBrush = ariaLabel || "Min value: ".concat((_data$startIndex = data[startIndex]) === null || _data$startIndex === void 0 ? void 0 : _data$startIndex.name, ", Max value: ").concat((_data$endIndex = data[endIndex]) === null || _data$endIndex === void 0 ? void 0 : _data$endIndex.name);
-      return /* @__PURE__ */ import_react156.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react157.default.createElement(Layer, {
         tabIndex: 0,
         role: "slider",
         "aria-label": ariaLabelBrush,
@@ -73664,7 +74202,7 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
       var _this$props9 = this.props, y2 = _this$props9.y, height = _this$props9.height, stroke = _this$props9.stroke, travellerWidth = _this$props9.travellerWidth;
       var x2 = Math.min(startX, endX) + travellerWidth;
       var width = Math.max(Math.abs(endX - startX) - travellerWidth, 0);
-      return /* @__PURE__ */ import_react156.default.createElement("rect", {
+      return /* @__PURE__ */ import_react157.default.createElement("rect", {
         className: "recharts-brush-slide",
         onMouseEnter: this.handleEnterSlideOrTraveller,
         onMouseLeave: this.handleLeaveSlideOrTraveller,
@@ -73692,14 +74230,14 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
         pointerEvents: "none",
         fill: stroke
       };
-      return /* @__PURE__ */ import_react156.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react157.default.createElement(Layer, {
         className: "recharts-brush-texts"
-      }, /* @__PURE__ */ import_react156.default.createElement(Text2, _extends17({
+      }, /* @__PURE__ */ import_react157.default.createElement(Text2, _extends17({
         textAnchor: "end",
         verticalAnchor: "middle",
         x: Math.min(startX, endX) - offset3,
         y: y2 + height / 2
-      }, attrs), this.getTextOfTick(startIndex)), /* @__PURE__ */ import_react156.default.createElement(Text2, _extends17({
+      }, attrs), this.getTextOfTick(startIndex)), /* @__PURE__ */ import_react157.default.createElement(Text2, _extends17({
         textAnchor: "start",
         verticalAnchor: "middle",
         x: Math.max(startX, endX) + travellerWidth + offset3,
@@ -73715,9 +74253,9 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
         return null;
       }
       var layerClass = clsx_default("recharts-brush", className);
-      var isPanoramic = import_react156.default.Children.count(children) === 1;
+      var isPanoramic = import_react157.default.Children.count(children) === 1;
       var style2 = generatePrefixStyle("userSelect", "none");
-      return /* @__PURE__ */ import_react156.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react157.default.createElement(Layer, {
         className: layerClass,
         onMouseLeave: this.handleLeaveWrapper,
         onTouchMove: this.handleTouchMove,
@@ -73729,21 +74267,21 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
     value: function renderDefaultTraveller(props) {
       var x2 = props.x, y2 = props.y, width = props.width, height = props.height, stroke = props.stroke;
       var lineY = Math.floor(y2 + height / 2) - 1;
-      return /* @__PURE__ */ import_react156.default.createElement(import_react156.default.Fragment, null, /* @__PURE__ */ import_react156.default.createElement("rect", {
+      return /* @__PURE__ */ import_react157.default.createElement(import_react157.default.Fragment, null, /* @__PURE__ */ import_react157.default.createElement("rect", {
         x: x2,
         y: y2,
         width,
         height,
         fill: stroke,
         stroke: "none"
-      }), /* @__PURE__ */ import_react156.default.createElement("line", {
+      }), /* @__PURE__ */ import_react157.default.createElement("line", {
         x1: x2 + 1,
         y1: lineY,
         x2: x2 + width - 1,
         y2: lineY,
         fill: "none",
         stroke: "#fff"
-      }), /* @__PURE__ */ import_react156.default.createElement("line", {
+      }), /* @__PURE__ */ import_react157.default.createElement("line", {
         x1: x2 + 1,
         y1: lineY + 2,
         x2: x2 + width - 1,
@@ -73756,8 +74294,8 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
     key: "renderTraveller",
     value: function renderTraveller(option, props) {
       var rectangle;
-      if (/* @__PURE__ */ import_react156.default.isValidElement(option)) {
-        rectangle = /* @__PURE__ */ import_react156.default.cloneElement(option, props);
+      if (/* @__PURE__ */ import_react157.default.isValidElement(option)) {
+        rectangle = /* @__PURE__ */ import_react157.default.cloneElement(option, props);
       } else if ((0, import_isFunction10.default)(option)) {
         rectangle = option(props);
       } else {
@@ -73823,7 +74361,7 @@ var Brush = /* @__PURE__ */ (function(_PureComponent) {
       return x2 >= valueRange[end] ? end : start;
     }
   }]);
-})(import_react156.PureComponent);
+})(import_react157.PureComponent);
 _defineProperty27(Brush, "displayName", "Brush");
 _defineProperty27(Brush, "defaultProps", {
   height: 40,
@@ -73842,7 +74380,7 @@ _defineProperty27(Brush, "defaultProps", {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/ReferenceLine.js
-var import_react160 = __toESM(require("react"));
+var import_react161 = __toESM(require("react"));
 var import_isFunction11 = __toESM(require_isFunction());
 var import_some = __toESM(require_some());
 
@@ -73861,12 +74399,12 @@ var import_mapValues = __toESM(require_mapValues());
 var import_every = __toESM(require_every());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/Bar.js
-var import_react158 = __toESM(require("react"));
+var import_react159 = __toESM(require("react"));
 var import_isEqual13 = __toESM(require_isEqual());
 var import_isNil9 = __toESM(require_isNil());
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/BarUtils.js
-var import_react157 = __toESM(require("react"));
+var import_react158 = __toESM(require("react"));
 var _excluded71 = ["x", "y"];
 function _typeof32(o) {
   "@babel/helpers - typeof";
@@ -73982,7 +74520,7 @@ function typeguardBarRectangleProps(_ref, props) {
   });
 }
 function BarRectangle(props) {
-  return /* @__PURE__ */ import_react157.default.createElement(Shape, _extends18({
+  return /* @__PURE__ */ import_react158.default.createElement(Shape, _extends18({
     shapeType: "rectangle",
     propTransformer: typeguardBarRectangleProps,
     activeClassName: "recharts-active-bar"
@@ -74214,13 +74752,13 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
           onAnimationStart: _this2.handleAnimationStart,
           onAnimationEnd: _this2.handleAnimationEnd
         });
-        return /* @__PURE__ */ import_react158.default.createElement(Layer, _extends19({
+        return /* @__PURE__ */ import_react159.default.createElement(Layer, _extends19({
           className: "recharts-bar-rectangle"
         }, adaptEventsOfChild(_this2.props, entry, i), {
           // https://github.com/recharts/recharts/issues/5415
           // eslint-disable-next-line react/no-array-index-key
           key: "rectangle-".concat(entry === null || entry === void 0 ? void 0 : entry.x, "-").concat(entry === null || entry === void 0 ? void 0 : entry.y, "-").concat(entry === null || entry === void 0 ? void 0 : entry.value, "-").concat(i)
-        }), /* @__PURE__ */ import_react158.default.createElement(BarRectangle, props));
+        }), /* @__PURE__ */ import_react159.default.createElement(BarRectangle, props));
       });
     }
   }, {
@@ -74229,7 +74767,7 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
       var _this3 = this;
       var _this$props2 = this.props, data = _this$props2.data, layout = _this$props2.layout, isAnimationActive = _this$props2.isAnimationActive, animationBegin = _this$props2.animationBegin, animationDuration = _this$props2.animationDuration, animationEasing = _this$props2.animationEasing, animationId = _this$props2.animationId;
       var prevData = this.state.prevData;
-      return /* @__PURE__ */ import_react158.default.createElement(es6_default, {
+      return /* @__PURE__ */ import_react159.default.createElement(es6_default, {
         begin: animationBegin,
         duration: animationDuration,
         isActive: isAnimationActive,
@@ -74273,7 +74811,7 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
             width: w
           });
         });
-        return /* @__PURE__ */ import_react158.default.createElement(Layer, null, _this3.renderRectanglesStatically(stepData));
+        return /* @__PURE__ */ import_react159.default.createElement(Layer, null, _this3.renderRectanglesStatically(stepData));
       });
     }
   }, {
@@ -74306,7 +74844,7 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
           index: i,
           className: "recharts-bar-background-rectangle"
         });
-        return /* @__PURE__ */ import_react158.default.createElement(BarRectangle, _extends19({
+        return /* @__PURE__ */ import_react159.default.createElement(BarRectangle, _extends19({
           key: "background-bar-".concat(i),
           option: _this4.props.background,
           isActive: i === activeIndex
@@ -74337,8 +74875,8 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
       var errorBarProps = {
         clipPath: needClip ? "url(#clipPath-".concat(clipPathId, ")") : null
       };
-      return /* @__PURE__ */ import_react158.default.createElement(Layer, errorBarProps, errorBarItems.map(function(item) {
-        return /* @__PURE__ */ import_react158.default.cloneElement(item, {
+      return /* @__PURE__ */ import_react159.default.createElement(Layer, errorBarProps, errorBarItems.map(function(item) {
+        return /* @__PURE__ */ import_react159.default.cloneElement(item, {
           key: "error-bar-".concat(clipPathId, "-").concat(item.props.dataKey),
           data,
           xAxis,
@@ -74362,16 +74900,16 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
       var needClipY = yAxis && yAxis.allowDataOverflow;
       var needClip = needClipX || needClipY;
       var clipPathId = (0, import_isNil9.default)(id) ? this.id : id;
-      return /* @__PURE__ */ import_react158.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react159.default.createElement(Layer, {
         className: layerClass
-      }, needClipX || needClipY ? /* @__PURE__ */ import_react158.default.createElement("defs", null, /* @__PURE__ */ import_react158.default.createElement("clipPath", {
+      }, needClipX || needClipY ? /* @__PURE__ */ import_react159.default.createElement("defs", null, /* @__PURE__ */ import_react159.default.createElement("clipPath", {
         id: "clipPath-".concat(clipPathId)
-      }, /* @__PURE__ */ import_react158.default.createElement("rect", {
+      }, /* @__PURE__ */ import_react159.default.createElement("rect", {
         x: needClipX ? left : left - width / 2,
         y: needClipY ? top : top - height / 2,
         width: needClipX ? width : width * 2,
         height: needClipY ? height : height * 2
-      }))) : null, /* @__PURE__ */ import_react158.default.createElement(Layer, {
+      }))) : null, /* @__PURE__ */ import_react159.default.createElement(Layer, {
         className: "recharts-bar-rectangles",
         clipPath: needClip ? "url(#clipPath-".concat(clipPathId, ")") : null
       }, background ? this.renderBackground() : null, this.renderRectangles()), this.renderErrorBar(needClip, clipPathId), (!isAnimationActive || isAnimationFinished) && LabelList.renderCallByParent(this.props, data));
@@ -74394,7 +74932,7 @@ var Bar = /* @__PURE__ */ (function(_PureComponent) {
       return null;
     }
   }]);
-})(import_react158.PureComponent);
+})(import_react159.PureComponent);
 _Bar = Bar;
 _defineProperty29(Bar, "displayName", "Bar");
 _defineProperty29(Bar, "defaultProps", {
@@ -74798,7 +75336,7 @@ var getAngledRectangleWidth = function getAngledRectangleWidth2(_ref6) {
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/context/chartLayoutContext.js
-var import_react159 = __toESM(require("react"));
+var import_react160 = __toESM(require("react"));
 var import_find = __toESM(require_find());
 var import_every2 = __toESM(require_every());
 
@@ -74816,72 +75354,72 @@ var calculateViewBox = (0, import_memoize.default)(function(offset3) {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/context/chartLayoutContext.js
-var XAxisContext = /* @__PURE__ */ (0, import_react159.createContext)(void 0);
-var YAxisContext = /* @__PURE__ */ (0, import_react159.createContext)(void 0);
-var ViewBoxContext = /* @__PURE__ */ (0, import_react159.createContext)(void 0);
-var OffsetContext = /* @__PURE__ */ (0, import_react159.createContext)({});
-var ClipPathIdContext = /* @__PURE__ */ (0, import_react159.createContext)(void 0);
-var ChartHeightContext = /* @__PURE__ */ (0, import_react159.createContext)(0);
-var ChartWidthContext = /* @__PURE__ */ (0, import_react159.createContext)(0);
+var XAxisContext = /* @__PURE__ */ (0, import_react160.createContext)(void 0);
+var YAxisContext = /* @__PURE__ */ (0, import_react160.createContext)(void 0);
+var ViewBoxContext = /* @__PURE__ */ (0, import_react160.createContext)(void 0);
+var OffsetContext = /* @__PURE__ */ (0, import_react160.createContext)({});
+var ClipPathIdContext = /* @__PURE__ */ (0, import_react160.createContext)(void 0);
+var ChartHeightContext = /* @__PURE__ */ (0, import_react160.createContext)(0);
+var ChartWidthContext = /* @__PURE__ */ (0, import_react160.createContext)(0);
 var ChartLayoutContextProvider = function ChartLayoutContextProvider2(props) {
   var _props$state = props.state, xAxisMap = _props$state.xAxisMap, yAxisMap = _props$state.yAxisMap, offset3 = _props$state.offset, clipPathId = props.clipPathId, children = props.children, width = props.width, height = props.height;
   var viewBox = calculateViewBox(offset3);
-  return /* @__PURE__ */ import_react159.default.createElement(XAxisContext.Provider, {
+  return /* @__PURE__ */ import_react160.default.createElement(XAxisContext.Provider, {
     value: xAxisMap
-  }, /* @__PURE__ */ import_react159.default.createElement(YAxisContext.Provider, {
+  }, /* @__PURE__ */ import_react160.default.createElement(YAxisContext.Provider, {
     value: yAxisMap
-  }, /* @__PURE__ */ import_react159.default.createElement(OffsetContext.Provider, {
+  }, /* @__PURE__ */ import_react160.default.createElement(OffsetContext.Provider, {
     value: offset3
-  }, /* @__PURE__ */ import_react159.default.createElement(ViewBoxContext.Provider, {
+  }, /* @__PURE__ */ import_react160.default.createElement(ViewBoxContext.Provider, {
     value: viewBox
-  }, /* @__PURE__ */ import_react159.default.createElement(ClipPathIdContext.Provider, {
+  }, /* @__PURE__ */ import_react160.default.createElement(ClipPathIdContext.Provider, {
     value: clipPathId
-  }, /* @__PURE__ */ import_react159.default.createElement(ChartHeightContext.Provider, {
+  }, /* @__PURE__ */ import_react160.default.createElement(ChartHeightContext.Provider, {
     value: height
-  }, /* @__PURE__ */ import_react159.default.createElement(ChartWidthContext.Provider, {
+  }, /* @__PURE__ */ import_react160.default.createElement(ChartWidthContext.Provider, {
     value: width
   }, children)))))));
 };
 var useClipPathId = function useClipPathId2() {
-  return (0, import_react159.useContext)(ClipPathIdContext);
+  return (0, import_react160.useContext)(ClipPathIdContext);
 };
 var useXAxisOrThrow = function useXAxisOrThrow2(xAxisId) {
-  var xAxisMap = (0, import_react159.useContext)(XAxisContext);
+  var xAxisMap = (0, import_react160.useContext)(XAxisContext);
   !(xAxisMap != null) ? false ? invariant(false, "Could not find Recharts context; are you sure this is rendered inside a Recharts wrapper component?") : invariant(false) : void 0;
   var xAxis = xAxisMap[xAxisId];
   !(xAxis != null) ? false ? invariant(false, 'Could not find xAxis by id "'.concat(xAxisId, '" [').concat(_typeof(xAxisId), "]. ").concat(getKeysForDebug(xAxisMap))) : invariant(false) : void 0;
   return xAxis;
 };
 var useArbitraryXAxis = function useArbitraryXAxis2() {
-  var xAxisMap = (0, import_react159.useContext)(XAxisContext);
+  var xAxisMap = (0, import_react160.useContext)(XAxisContext);
   return getAnyElementOfObject(xAxisMap);
 };
 var useYAxisWithFiniteDomainOrRandom = function useYAxisWithFiniteDomainOrRandom2() {
-  var yAxisMap = (0, import_react159.useContext)(YAxisContext);
+  var yAxisMap = (0, import_react160.useContext)(YAxisContext);
   var yAxisWithFiniteDomain = (0, import_find.default)(yAxisMap, function(axis) {
     return (0, import_every2.default)(axis.domain, Number.isFinite);
   });
   return yAxisWithFiniteDomain || getAnyElementOfObject(yAxisMap);
 };
 var useYAxisOrThrow = function useYAxisOrThrow2(yAxisId) {
-  var yAxisMap = (0, import_react159.useContext)(YAxisContext);
+  var yAxisMap = (0, import_react160.useContext)(YAxisContext);
   !(yAxisMap != null) ? false ? invariant(false, "Could not find Recharts context; are you sure this is rendered inside a Recharts wrapper component?") : invariant(false) : void 0;
   var yAxis = yAxisMap[yAxisId];
   !(yAxis != null) ? false ? invariant(false, 'Could not find yAxis by id "'.concat(yAxisId, '" [').concat(_typeof(yAxisId), "]. ").concat(getKeysForDebug(yAxisMap))) : invariant(false) : void 0;
   return yAxis;
 };
 var useViewBox = function useViewBox2() {
-  var viewBox = (0, import_react159.useContext)(ViewBoxContext);
+  var viewBox = (0, import_react160.useContext)(ViewBoxContext);
   return viewBox;
 };
 var useOffset2 = function useOffset3() {
-  return (0, import_react159.useContext)(OffsetContext);
+  return (0, import_react160.useContext)(OffsetContext);
 };
 var useChartWidth = function useChartWidth2() {
-  return (0, import_react159.useContext)(ChartWidthContext);
+  return (0, import_react160.useContext)(ChartWidthContext);
 };
 var useChartHeight = function useChartHeight2() {
-  return (0, import_react159.useContext)(ChartHeightContext);
+  return (0, import_react160.useContext)(ChartHeightContext);
 };
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/ReferenceLine.js
@@ -75064,12 +75602,12 @@ function _extends20() {
 }
 var renderLine = function renderLine2(option, props) {
   var line2;
-  if (/* @__PURE__ */ import_react160.default.isValidElement(option)) {
-    line2 = /* @__PURE__ */ import_react160.default.cloneElement(option, props);
+  if (/* @__PURE__ */ import_react161.default.isValidElement(option)) {
+    line2 = /* @__PURE__ */ import_react161.default.cloneElement(option, props);
   } else if ((0, import_isFunction11.default)(option)) {
     line2 = option(props);
   } else {
-    line2 = /* @__PURE__ */ import_react160.default.createElement("line", _extends20({}, props, {
+    line2 = /* @__PURE__ */ import_react161.default.createElement("line", _extends20({}, props, {
       className: "recharts-reference-line-line"
     }));
   }
@@ -75158,7 +75696,7 @@ function ReferenceLineImpl(props) {
     x2,
     y2
   });
-  return /* @__PURE__ */ import_react160.default.createElement(Layer, {
+  return /* @__PURE__ */ import_react161.default.createElement(Layer, {
     className: clsx_default("recharts-reference-line", className)
   }, renderLine(shape, lineProps), Label.renderCallByParent(props, rectWithCoords({
     x1,
@@ -75176,10 +75714,10 @@ var ReferenceLine = /* @__PURE__ */ (function(_React$Component) {
   return _createClass12(ReferenceLine2, [{
     key: "render",
     value: function render2() {
-      return /* @__PURE__ */ import_react160.default.createElement(ReferenceLineImpl, this.props);
+      return /* @__PURE__ */ import_react161.default.createElement(ReferenceLineImpl, this.props);
     }
   }]);
-})(import_react160.default.Component);
+})(import_react161.default.Component);
 _defineProperty31(ReferenceLine, "displayName", "ReferenceLine");
 _defineProperty31(ReferenceLine, "defaultProps", {
   isFront: false,
@@ -75194,7 +75732,7 @@ _defineProperty31(ReferenceLine, "defaultProps", {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/ReferenceDot.js
-var import_react161 = __toESM(require("react"));
+var import_react162 = __toESM(require("react"));
 var import_isFunction12 = __toESM(require_isFunction());
 function _extends21() {
   _extends21 = Object.assign ? Object.assign.bind() : function(target) {
@@ -75376,7 +75914,7 @@ var ReferenceDot = /* @__PURE__ */ (function(_React$Component) {
         cx,
         cy
       });
-      return /* @__PURE__ */ import_react161.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react162.default.createElement(Layer, {
         className: clsx_default("recharts-reference-dot", className)
       }, ReferenceDot2.renderDot(shape, dotProps), Label.renderCallByParent(this.props, {
         x: cx - r2,
@@ -75386,7 +75924,7 @@ var ReferenceDot = /* @__PURE__ */ (function(_React$Component) {
       }));
     }
   }]);
-})(import_react161.default.Component);
+})(import_react162.default.Component);
 _defineProperty32(ReferenceDot, "displayName", "ReferenceDot");
 _defineProperty32(ReferenceDot, "defaultProps", {
   isFront: false,
@@ -75401,12 +75939,12 @@ _defineProperty32(ReferenceDot, "defaultProps", {
 });
 _defineProperty32(ReferenceDot, "renderDot", function(option, props) {
   var dot;
-  if (/* @__PURE__ */ import_react161.default.isValidElement(option)) {
-    dot = /* @__PURE__ */ import_react161.default.cloneElement(option, props);
+  if (/* @__PURE__ */ import_react162.default.isValidElement(option)) {
+    dot = /* @__PURE__ */ import_react162.default.cloneElement(option, props);
   } else if ((0, import_isFunction12.default)(option)) {
     dot = option(props);
   } else {
-    dot = /* @__PURE__ */ import_react161.default.createElement(Dot3, _extends21({}, props, {
+    dot = /* @__PURE__ */ import_react162.default.createElement(Dot3, _extends21({}, props, {
       cx: props.cx,
       cy: props.cy,
       className: "recharts-reference-dot-dot"
@@ -75416,7 +75954,7 @@ _defineProperty32(ReferenceDot, "renderDot", function(option, props) {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/ReferenceArea.js
-var import_react162 = __toESM(require("react"));
+var import_react163 = __toESM(require("react"));
 var import_isFunction13 = __toESM(require_isFunction());
 function _extends22() {
   _extends22 = Object.assign ? Object.assign.bind() : function(target) {
@@ -75604,14 +76142,14 @@ var ReferenceArea = /* @__PURE__ */ (function(_React$Component) {
         return null;
       }
       var clipPath = ifOverflowMatches(this.props, "hidden") ? "url(#".concat(clipPathId, ")") : void 0;
-      return /* @__PURE__ */ import_react162.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react163.default.createElement(Layer, {
         className: clsx_default("recharts-reference-area", className)
       }, ReferenceArea2.renderRect(shape, _objectSpread31(_objectSpread31({
         clipPath
       }, filterProps(this.props, true)), rect)), Label.renderCallByParent(this.props, rect));
     }
   }]);
-})(import_react162.default.Component);
+})(import_react163.default.Component);
 _defineProperty33(ReferenceArea, "displayName", "ReferenceArea");
 _defineProperty33(ReferenceArea, "defaultProps", {
   isFront: false,
@@ -75626,12 +76164,12 @@ _defineProperty33(ReferenceArea, "defaultProps", {
 });
 _defineProperty33(ReferenceArea, "renderRect", function(option, props) {
   var rect;
-  if (/* @__PURE__ */ import_react162.default.isValidElement(option)) {
-    rect = /* @__PURE__ */ import_react162.default.cloneElement(option, props);
+  if (/* @__PURE__ */ import_react163.default.isValidElement(option)) {
+    rect = /* @__PURE__ */ import_react163.default.cloneElement(option, props);
   } else if ((0, import_isFunction13.default)(option)) {
     rect = option(props);
   } else {
-    rect = /* @__PURE__ */ import_react162.default.createElement(Rectangle, _extends22({}, props, {
+    rect = /* @__PURE__ */ import_react163.default.createElement(Rectangle, _extends22({}, props, {
       className: "recharts-reference-area-rect"
     }));
   }
@@ -75639,7 +76177,7 @@ _defineProperty33(ReferenceArea, "renderRect", function(option, props) {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/CartesianAxis.js
-var import_react163 = __toESM(require("react"));
+var import_react164 = __toESM(require("react"));
 var import_isFunction15 = __toESM(require_isFunction());
 var import_get10 = __toESM(require_get());
 
@@ -76239,7 +76777,7 @@ var CartesianAxis = /* @__PURE__ */ (function(_Component) {
           y2: y2 + height
         });
       }
-      return /* @__PURE__ */ import_react163.default.createElement("line", _extends23({}, props, {
+      return /* @__PURE__ */ import_react164.default.createElement("line", _extends23({}, props, {
         className: clsx_default("recharts-cartesian-axis-line", (0, import_get10.default)(axisLine, "className"))
       }));
     }
@@ -76280,14 +76818,14 @@ var CartesianAxis = /* @__PURE__ */ (function(_Component) {
             visibleTicksCount: finalTicks.length,
             tickFormatter
           });
-          return /* @__PURE__ */ import_react163.default.createElement(Layer, _extends23({
+          return /* @__PURE__ */ import_react164.default.createElement(Layer, _extends23({
             className: "recharts-cartesian-axis-tick",
             key: "tick-".concat(entry.value, "-").concat(entry.coordinate, "-").concat(entry.tickCoord)
-          }, adaptEventsOfChild(_this2.props, entry, i)), tickLine && /* @__PURE__ */ import_react163.default.createElement("line", _extends23({}, tickLineProps, lineCoord, {
+          }, adaptEventsOfChild(_this2.props, entry, i)), tickLine && /* @__PURE__ */ import_react164.default.createElement("line", _extends23({}, tickLineProps, lineCoord, {
             className: clsx_default("recharts-cartesian-axis-tick-line", (0, import_get10.default)(tickLine, "className"))
           })), tick && CartesianAxis2.renderTickItem(tick, tickProps, "".concat((0, import_isFunction15.default)(tickFormatter) ? tickFormatter(entry.value, i) : entry.value).concat(unit4 || "")));
         });
-        return /* @__PURE__ */ import_react163.default.createElement("g", {
+        return /* @__PURE__ */ import_react164.default.createElement("g", {
           className: "recharts-cartesian-axis-ticks"
         }, items);
       }
@@ -76308,7 +76846,7 @@ var CartesianAxis = /* @__PURE__ */ (function(_Component) {
       if (width <= 0 || height <= 0 || !finalTicks || !finalTicks.length) {
         return null;
       }
-      return /* @__PURE__ */ import_react163.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react164.default.createElement(Layer, {
         className: clsx_default("recharts-cartesian-axis", className),
         ref: function ref(_ref2) {
           _this3.layerReference = _ref2;
@@ -76320,8 +76858,8 @@ var CartesianAxis = /* @__PURE__ */ (function(_Component) {
     value: function renderTickItem(option, props, value) {
       var tickItem;
       var combinedClassName = clsx_default(props.className, "recharts-cartesian-axis-tick-value");
-      if (/* @__PURE__ */ import_react163.default.isValidElement(option)) {
-        tickItem = /* @__PURE__ */ import_react163.default.cloneElement(option, _objectSpread33(_objectSpread33({}, props), {}, {
+      if (/* @__PURE__ */ import_react164.default.isValidElement(option)) {
+        tickItem = /* @__PURE__ */ import_react164.default.cloneElement(option, _objectSpread33(_objectSpread33({}, props), {}, {
           className: combinedClassName
         }));
       } else if ((0, import_isFunction15.default)(option)) {
@@ -76329,14 +76867,14 @@ var CartesianAxis = /* @__PURE__ */ (function(_Component) {
           className: combinedClassName
         }));
       } else {
-        tickItem = /* @__PURE__ */ import_react163.default.createElement(Text2, _extends23({}, props, {
+        tickItem = /* @__PURE__ */ import_react164.default.createElement(Text2, _extends23({}, props, {
           className: "recharts-cartesian-axis-tick-value"
         }), value);
       }
       return tickItem;
     }
   }]);
-})(import_react163.Component);
+})(import_react164.Component);
 _defineProperty35(CartesianAxis, "displayName", "CartesianAxis");
 _defineProperty35(CartesianAxis, "defaultProps", {
   x: 0,
@@ -76366,7 +76904,7 @@ _defineProperty35(CartesianAxis, "defaultProps", {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/CartesianGrid.js
-var import_react164 = __toESM(require("react"));
+var import_react165 = __toESM(require("react"));
 var import_isFunction16 = __toESM(require_isFunction());
 var _excluded74 = ["x1", "y1", "x2", "y2", "key"];
 var _excluded217 = ["offset"];
@@ -76468,7 +77006,7 @@ var Background = function Background2(props) {
     return null;
   }
   var fillOpacity = props.fillOpacity, x2 = props.x, y2 = props.y, width = props.width, height = props.height, ry = props.ry;
-  return /* @__PURE__ */ import_react164.default.createElement("rect", {
+  return /* @__PURE__ */ import_react165.default.createElement("rect", {
     x: x2,
     y: y2,
     ry,
@@ -76482,14 +77020,14 @@ var Background = function Background2(props) {
 };
 function renderLineItem(option, props) {
   var lineItem;
-  if (/* @__PURE__ */ import_react164.default.isValidElement(option)) {
-    lineItem = /* @__PURE__ */ import_react164.default.cloneElement(option, props);
+  if (/* @__PURE__ */ import_react165.default.isValidElement(option)) {
+    lineItem = /* @__PURE__ */ import_react165.default.cloneElement(option, props);
   } else if ((0, import_isFunction16.default)(option)) {
     lineItem = option(props);
   } else {
     var x1 = props.x1, y1 = props.y1, x2 = props.x2, y2 = props.y2, key = props.key, others = _objectWithoutProperties17(props, _excluded74);
     var _filterProps = filterProps(others, false), __ = _filterProps.offset, restOfFilteredProps = _objectWithoutProperties17(_filterProps, _excluded217);
-    lineItem = /* @__PURE__ */ import_react164.default.createElement("line", _extends24({}, restOfFilteredProps, {
+    lineItem = /* @__PURE__ */ import_react165.default.createElement("line", _extends24({}, restOfFilteredProps, {
       x1,
       y1,
       x2,
@@ -76516,7 +77054,7 @@ function HorizontalGridLines(props) {
     });
     return renderLineItem(horizontal, lineItemProps);
   });
-  return /* @__PURE__ */ import_react164.default.createElement("g", {
+  return /* @__PURE__ */ import_react165.default.createElement("g", {
     className: "recharts-cartesian-grid-horizontal"
   }, items);
 }
@@ -76536,7 +77074,7 @@ function VerticalGridLines(props) {
     });
     return renderLineItem(vertical, lineItemProps);
   });
-  return /* @__PURE__ */ import_react164.default.createElement("g", {
+  return /* @__PURE__ */ import_react165.default.createElement("g", {
     className: "recharts-cartesian-grid-vertical"
   }, items);
 }
@@ -76560,7 +77098,7 @@ function HorizontalStripes(props) {
       return null;
     }
     var colorIndex = i % horizontalFill.length;
-    return /* @__PURE__ */ import_react164.default.createElement("rect", {
+    return /* @__PURE__ */ import_react165.default.createElement("rect", {
       key: "react-".concat(i),
       y: entry,
       x: x2,
@@ -76572,7 +77110,7 @@ function HorizontalStripes(props) {
       className: "recharts-cartesian-grid-bg"
     });
   });
-  return /* @__PURE__ */ import_react164.default.createElement("g", {
+  return /* @__PURE__ */ import_react165.default.createElement("g", {
     className: "recharts-cartesian-gridstripes-horizontal"
   }, items);
 }
@@ -76596,7 +77134,7 @@ function VerticalStripes(props) {
       return null;
     }
     var colorIndex = i % verticalFill.length;
-    return /* @__PURE__ */ import_react164.default.createElement("rect", {
+    return /* @__PURE__ */ import_react165.default.createElement("rect", {
       key: "react-".concat(i),
       x: entry,
       y: y2,
@@ -76608,7 +77146,7 @@ function VerticalStripes(props) {
       className: "recharts-cartesian-grid-bg"
     });
   });
-  return /* @__PURE__ */ import_react164.default.createElement("g", {
+  return /* @__PURE__ */ import_react165.default.createElement("g", {
     className: "recharts-cartesian-gridstripes-vertical"
   }, items);
 }
@@ -76705,9 +77243,9 @@ function CartesianGrid(props) {
       verticalPoints = _generatorResult;
     }
   }
-  return /* @__PURE__ */ import_react164.default.createElement("g", {
+  return /* @__PURE__ */ import_react165.default.createElement("g", {
     className: "recharts-cartesian-grid"
-  }, /* @__PURE__ */ import_react164.default.createElement(Background, {
+  }, /* @__PURE__ */ import_react165.default.createElement(Background, {
     fill: propsIncludingDefaults.fill,
     fillOpacity: propsIncludingDefaults.fillOpacity,
     x: propsIncludingDefaults.x,
@@ -76715,26 +77253,26 @@ function CartesianGrid(props) {
     width: propsIncludingDefaults.width,
     height: propsIncludingDefaults.height,
     ry: propsIncludingDefaults.ry
-  }), /* @__PURE__ */ import_react164.default.createElement(HorizontalGridLines, _extends24({}, propsIncludingDefaults, {
+  }), /* @__PURE__ */ import_react165.default.createElement(HorizontalGridLines, _extends24({}, propsIncludingDefaults, {
     offset: offset3,
     horizontalPoints,
     xAxis,
     yAxis
-  })), /* @__PURE__ */ import_react164.default.createElement(VerticalGridLines, _extends24({}, propsIncludingDefaults, {
+  })), /* @__PURE__ */ import_react165.default.createElement(VerticalGridLines, _extends24({}, propsIncludingDefaults, {
     offset: offset3,
     verticalPoints,
     xAxis,
     yAxis
-  })), /* @__PURE__ */ import_react164.default.createElement(HorizontalStripes, _extends24({}, propsIncludingDefaults, {
+  })), /* @__PURE__ */ import_react165.default.createElement(HorizontalStripes, _extends24({}, propsIncludingDefaults, {
     horizontalPoints
-  })), /* @__PURE__ */ import_react164.default.createElement(VerticalStripes, _extends24({}, propsIncludingDefaults, {
+  })), /* @__PURE__ */ import_react165.default.createElement(VerticalStripes, _extends24({}, propsIncludingDefaults, {
     verticalPoints
   })));
 }
 CartesianGrid.displayName = "CartesianGrid";
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/cartesian/Line.js
-var import_react165 = __toESM(require("react"));
+var import_react166 = __toESM(require("react"));
 var import_isFunction17 = __toESM(require_isFunction());
 var import_isNil10 = __toESM(require_isNil());
 var import_isEqual14 = __toESM(require_isEqual());
@@ -77041,8 +77579,8 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
       var errorBarProps = {
         clipPath: needClip ? "url(#clipPath-".concat(clipPathId, ")") : null
       };
-      return /* @__PURE__ */ import_react165.default.createElement(Layer, errorBarProps, errorBarItems.map(function(item) {
-        return /* @__PURE__ */ import_react165.default.cloneElement(item, {
+      return /* @__PURE__ */ import_react166.default.createElement(Layer, errorBarProps, errorBarItems.map(function(item) {
+        return /* @__PURE__ */ import_react166.default.cloneElement(item, {
           key: "bar-".concat(item.props.dataKey),
           data: points,
           xAxis,
@@ -77080,7 +77618,7 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
       var dotsProps = {
         clipPath: needClip ? "url(#clipPath-".concat(clipDot ? "" : "dots-").concat(clipPathId, ")") : null
       };
-      return /* @__PURE__ */ import_react165.default.createElement(Layer, _extends25({
+      return /* @__PURE__ */ import_react166.default.createElement(Layer, _extends25({
         className: "recharts-line-dots",
         key: "dots"
       }, dotsProps), dots);
@@ -77099,7 +77637,7 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
         layout,
         connectNulls
       });
-      return /* @__PURE__ */ import_react165.default.createElement(Curve, _extends25({}, curveProps, {
+      return /* @__PURE__ */ import_react166.default.createElement(Curve, _extends25({}, curveProps, {
         pathRef: this.pathRef
       }));
     }
@@ -77109,7 +77647,7 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
       var _this2 = this;
       var _this$props4 = this.props, points = _this$props4.points, strokeDasharray = _this$props4.strokeDasharray, isAnimationActive = _this$props4.isAnimationActive, animationBegin = _this$props4.animationBegin, animationDuration = _this$props4.animationDuration, animationEasing = _this$props4.animationEasing, animationId = _this$props4.animationId, animateNewValues = _this$props4.animateNewValues, width = _this$props4.width, height = _this$props4.height;
       var _this$state = this.state, prevPoints = _this$state.prevPoints, totalLength = _this$state.totalLength;
-      return /* @__PURE__ */ import_react165.default.createElement(es6_default, {
+      return /* @__PURE__ */ import_react166.default.createElement(es6_default, {
         begin: animationBegin,
         duration: animationDuration,
         isActive: isAnimationActive,
@@ -77200,18 +77738,18 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
       }, _ref2$r = _ref2.r, r2 = _ref2$r === void 0 ? 3 : _ref2$r, _ref2$strokeWidth = _ref2.strokeWidth, strokeWidth = _ref2$strokeWidth === void 0 ? 2 : _ref2$strokeWidth;
       var _ref3 = hasClipDot(dot) ? dot : {}, _ref3$clipDot = _ref3.clipDot, clipDot = _ref3$clipDot === void 0 ? true : _ref3$clipDot;
       var dotSize = r2 * 2 + strokeWidth;
-      return /* @__PURE__ */ import_react165.default.createElement(Layer, {
+      return /* @__PURE__ */ import_react166.default.createElement(Layer, {
         className: layerClass
-      }, needClipX || needClipY ? /* @__PURE__ */ import_react165.default.createElement("defs", null, /* @__PURE__ */ import_react165.default.createElement("clipPath", {
+      }, needClipX || needClipY ? /* @__PURE__ */ import_react166.default.createElement("defs", null, /* @__PURE__ */ import_react166.default.createElement("clipPath", {
         id: "clipPath-".concat(clipPathId)
-      }, /* @__PURE__ */ import_react165.default.createElement("rect", {
+      }, /* @__PURE__ */ import_react166.default.createElement("rect", {
         x: needClipX ? left : left - width / 2,
         y: needClipY ? top : top - height / 2,
         width: needClipX ? width : width * 2,
         height: needClipY ? height : height * 2
-      })), !clipDot && /* @__PURE__ */ import_react165.default.createElement("clipPath", {
+      })), !clipDot && /* @__PURE__ */ import_react166.default.createElement("clipPath", {
         id: "clipPath-dots-".concat(clipPathId)
-      }, /* @__PURE__ */ import_react165.default.createElement("rect", {
+      }, /* @__PURE__ */ import_react166.default.createElement("rect", {
         x: left - dotSize / 2,
         y: top - dotSize / 2,
         width: width + dotSize,
@@ -77249,14 +77787,14 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
     key: "renderDotItem",
     value: function renderDotItem(option, props) {
       var dotItem;
-      if (/* @__PURE__ */ import_react165.default.isValidElement(option)) {
-        dotItem = /* @__PURE__ */ import_react165.default.cloneElement(option, props);
+      if (/* @__PURE__ */ import_react166.default.isValidElement(option)) {
+        dotItem = /* @__PURE__ */ import_react166.default.cloneElement(option, props);
       } else if ((0, import_isFunction17.default)(option)) {
         dotItem = option(props);
       } else {
         var key = props.key, dotProps = _objectWithoutProperties18(props, _excluded218);
         var className = clsx_default("recharts-line-dot", typeof option !== "boolean" ? option.className : "");
-        dotItem = /* @__PURE__ */ import_react165.default.createElement(Dot3, _extends25({
+        dotItem = /* @__PURE__ */ import_react166.default.createElement(Dot3, _extends25({
           key
         }, dotProps, {
           className
@@ -77265,7 +77803,7 @@ var Line = /* @__PURE__ */ (function(_PureComponent) {
       return dotItem;
     }
   }]);
-})(import_react165.PureComponent);
+})(import_react166.PureComponent);
 _defineProperty37(Line, "displayName", "Line");
 _defineProperty37(Line, "defaultProps", {
   xAxisId: 0,
@@ -77671,7 +78209,7 @@ _defineProperty39(YAxis, "defaultProps", {
 });
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/chart/generateCategoricalChart.js
-var import_react167 = __toESM(require("react"));
+var import_react168 = __toESM(require("react"));
 var import_isNil11 = __toESM(require_isNil());
 var import_isFunction18 = __toESM(require_isFunction());
 var import_range4 = __toESM(require_range());
@@ -77896,7 +78434,7 @@ function isDomainSpecifiedByUser(domain, allowDataOverflow, axisType) {
 }
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/component/Cursor.js
-var import_react166 = require("react");
+var import_react167 = require("react");
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/util/cursor/getCursorRectangle.js
 function getCursorRectangle(layout, activeCoordinate, offset3, tooltipAxisBandSize) {
@@ -78054,7 +78592,7 @@ function Cursor(props) {
     payloadIndex: activeTooltipIndex,
     className: clsx_default("recharts-tooltip-cursor", elementPropsCursor.className)
   });
-  return /* @__PURE__ */ (0, import_react166.isValidElement)(elementPropsCursor) ? /* @__PURE__ */ (0, import_react166.cloneElement)(elementPropsCursor, cursorProps) : /* @__PURE__ */ (0, import_react166.createElement)(cursorComp, cursorProps);
+  return /* @__PURE__ */ (0, import_react167.isValidElement)(elementPropsCursor) ? /* @__PURE__ */ (0, import_react167.cloneElement)(elementPropsCursor, cursorProps) : /* @__PURE__ */ (0, import_react167.createElement)(cursorComp, cursorProps);
 }
 
 // node_modules/.pnpm/recharts@2.15.4_react-dom@18.3.1_react@18.3.1__react@18.3.1/node_modules/recharts/es6/chart/generateCategoricalChart.js
@@ -78356,19 +78894,19 @@ var getDisplayedData = function getDisplayedData2(data, _ref) {
 function getDefaultDomainByAxisType(axisType) {
   return axisType === "number" ? [0, "auto"] : void 0;
 }
-var getTooltipContent = function getTooltipContent2(state, chartData, activeIndex, activeLabel) {
-  var graphicalItems = state.graphicalItems, tooltipAxis = state.tooltipAxis;
-  var displayedData = getDisplayedData(chartData, state);
+var getTooltipContent = function getTooltipContent2(state2, chartData, activeIndex, activeLabel) {
+  var graphicalItems = state2.graphicalItems, tooltipAxis = state2.tooltipAxis;
+  var displayedData = getDisplayedData(chartData, state2);
   if (activeIndex < 0 || !graphicalItems || !graphicalItems.length || activeIndex >= displayedData.length) {
     return null;
   }
   return graphicalItems.reduce(function(result, child) {
     var _child$props$data;
     var data = (_child$props$data = child.props.data) !== null && _child$props$data !== void 0 ? _child$props$data : chartData;
-    if (data && state.dataStartIndex + state.dataEndIndex !== 0 && // https://github.com/recharts/recharts/issues/4717
+    if (data && state2.dataStartIndex + state2.dataEndIndex !== 0 && // https://github.com/recharts/recharts/issues/4717
     // The data is sliced only when the active index is within the start/end index range.
-    state.dataEndIndex - state.dataStartIndex >= activeIndex) {
-      data = data.slice(state.dataStartIndex, state.dataEndIndex + 1);
+    state2.dataEndIndex - state2.dataStartIndex >= activeIndex) {
+      data = data.slice(state2.dataStartIndex, state2.dataEndIndex + 1);
     }
     var payload;
     if (tooltipAxis.dataKey && !tooltipAxis.allowDuplicatedCategory) {
@@ -78383,17 +78921,17 @@ var getTooltipContent = function getTooltipContent2(state, chartData, activeInde
     return [].concat(_toConsumableArray12(result), [getTooltipItem(child, payload)]);
   }, []);
 };
-var getTooltipData = function getTooltipData2(state, chartData, layout, rangeObj) {
+var getTooltipData = function getTooltipData2(state2, chartData, layout, rangeObj) {
   var rangeData = rangeObj || {
-    x: state.chartX,
-    y: state.chartY
+    x: state2.chartX,
+    y: state2.chartY
   };
   var pos = calculateTooltipPos(rangeData, layout);
-  var ticks2 = state.orderedTooltipTicks, axis = state.tooltipAxis, tooltipTicks = state.tooltipTicks;
+  var ticks2 = state2.orderedTooltipTicks, axis = state2.tooltipAxis, tooltipTicks = state2.tooltipTicks;
   var activeIndex = calculateActiveTickIndex(pos, ticks2, tooltipTicks, axis);
   if (activeIndex >= 0 && tooltipTicks) {
     var activeLabel = tooltipTicks[activeIndex] && tooltipTicks[activeIndex].value;
-    var activePayload = getTooltipContent(state, chartData, activeIndex, activeLabel);
+    var activePayload = getTooltipContent(state2, chartData, activeIndex, activeLabel);
     var activeCoordinate = getActiveCoordinate(layout, ticks2, activeIndex, rangeData);
     return {
       activeTooltipIndex: activeIndex,
@@ -79096,7 +79634,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var isActive2 = (_element$props$active = element.props.active) !== null && _element$props$active !== void 0 ? _element$props$active : isTooltipActive;
         var layout = _this.props.layout;
         var key = element.key || "_recharts-cursor";
-        return /* @__PURE__ */ import_react167.default.createElement(Cursor, {
+        return /* @__PURE__ */ import_react168.default.createElement(Cursor, {
           key,
           activeCoordinate,
           activePayload,
@@ -79116,7 +79654,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var elementDefaultProps = element.type.defaultProps;
         var elementProps = elementDefaultProps !== void 0 ? _objectSpread37(_objectSpread37({}, elementDefaultProps), element.props) : element.props;
         var axisOption = axisMap && axisMap[elementProps["".concat(axisType, "Id")]];
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(element, _objectSpread37(_objectSpread37({}, axisOption), {}, {
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(element, _objectSpread37(_objectSpread37({}, axisOption), {}, {
           className: clsx_default(axisType, axisOption.className),
           key: element.key || "".concat(displayName, "-").concat(index2),
           ticks: getTicksOfAxis(axisOption, true)
@@ -79128,7 +79666,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var radiusAxis = getAnyElementOfObject(radiusAxisMap);
         var angleAxis = getAnyElementOfObject(angleAxisMap);
         var cx = angleAxis.cx, cy = angleAxis.cy, innerRadius = angleAxis.innerRadius, outerRadius = angleAxis.outerRadius;
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(element, {
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(element, {
           polarAngles: Array.isArray(polarAngles) ? polarAngles : getTicksOfAxis(angleAxis, true).map(function(entry) {
             return entry.coordinate;
           }),
@@ -79158,7 +79696,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           return null;
         }
         var item = props.item, otherProps = _objectWithoutProperties19(props, _excluded76);
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(item, _objectSpread37(_objectSpread37({}, otherProps), {}, {
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(item, _objectSpread37(_objectSpread37({}, otherProps), {}, {
           chartWidth: width,
           chartHeight: height,
           margin,
@@ -79174,7 +79712,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         }
         var _this$state5 = _this.state, isTooltipActive = _this$state5.isTooltipActive, activeCoordinate = _this$state5.activeCoordinate, activePayload = _this$state5.activePayload, activeLabel = _this$state5.activeLabel, offset3 = _this$state5.offset;
         var isActive2 = (_tooltipItem$props$ac = tooltipItem.props.active) !== null && _tooltipItem$props$ac !== void 0 ? _tooltipItem$props$ac : isTooltipActive;
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(tooltipItem, {
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(tooltipItem, {
           viewBox: _objectSpread37(_objectSpread37({}, offset3), {}, {
             x: offset3.left,
             y: offset3.top
@@ -79189,7 +79727,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
       _defineProperty42(_this, "renderBrush", function(element) {
         var _this$props4 = _this.props, margin = _this$props4.margin, data = _this$props4.data;
         var _this$state6 = _this.state, offset3 = _this$state6.offset, dataStartIndex = _this$state6.dataStartIndex, dataEndIndex = _this$state6.dataEndIndex, updateId = _this$state6.updateId;
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(element, {
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(element, {
           key: element.key || "_recharts-brush",
           onChange: combineEventHandlers(_this.handleBrushChange, element.props.onChange),
           data,
@@ -79209,7 +79747,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var _this$state7 = _this.state, xAxisMap = _this$state7.xAxisMap, yAxisMap = _this$state7.yAxisMap, offset3 = _this$state7.offset;
         var elementDefaultProps = element.type.defaultProps || {};
         var _element$props2 = element.props, _element$props2$xAxis = _element$props2.xAxisId, xAxisId = _element$props2$xAxis === void 0 ? elementDefaultProps.xAxisId : _element$props2$xAxis, _element$props2$yAxis = _element$props2.yAxisId, yAxisId = _element$props2$yAxis === void 0 ? elementDefaultProps.yAxisId : _element$props2$yAxis;
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(element, {
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(element, {
           key: element.key || "".concat(displayName, "-").concat(index2),
           xAxis: xAxisMap[xAxisId],
           yAxis: yAxisMap[yAxisId],
@@ -79275,7 +79813,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
             onMouseEnter: combineEventHandlers(_this.handleItemMouseEnter, element.props.onMouseEnter)
           };
         }
-        var graphicalItem = /* @__PURE__ */ (0, import_react167.cloneElement)(element, _objectSpread37(_objectSpread37({}, item.props), itemEvents));
+        var graphicalItem = /* @__PURE__ */ (0, import_react168.cloneElement)(element, _objectSpread37(_objectSpread37({}, item.props), itemEvents));
         function findWithPayload(entry) {
           return typeof tooltipAxis.dataKey === "function" ? tooltipAxis.dataKey(entry.payload) : null;
         }
@@ -79292,7 +79830,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
             }
             if (activeShape || activeBar) {
               var activeIndex = element.props.activeIndex !== void 0 ? element.props.activeIndex : activeTooltipIndex;
-              return [/* @__PURE__ */ (0, import_react167.cloneElement)(element, _objectSpread37(_objectSpread37(_objectSpread37({}, item.props), itemEvents), {}, {
+              return [/* @__PURE__ */ (0, import_react168.cloneElement)(element, _objectSpread37(_objectSpread37(_objectSpread37({}, item.props), itemEvents), {}, {
                 activeIndex
               })), null, null];
             }
@@ -79313,7 +79851,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
             var elementProps = _objectSpread37(_objectSpread37(_objectSpread37({}, item.props), itemEvents), {}, {
               activeIndex: childIndex
             });
-            return [/* @__PURE__ */ (0, import_react167.cloneElement)(xyItem, elementProps), null, null];
+            return [/* @__PURE__ */ (0, import_react168.cloneElement)(xyItem, elementProps), null, null];
           }
         }
         if (isRange) {
@@ -79322,7 +79860,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         return [graphicalItem, null];
       });
       _defineProperty42(_this, "renderCustomized", function(element, displayName, index2) {
-        return /* @__PURE__ */ (0, import_react167.cloneElement)(element, _objectSpread37(_objectSpread37({
+        return /* @__PURE__ */ (0, import_react168.cloneElement)(element, _objectSpread37(_objectSpread37({
           key: "recharts-customized-".concat(index2)
         }, _this.props), _this.state));
       });
@@ -79628,9 +80166,9 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
       value: function renderClipPath() {
         var clipPathId = this.clipPathId;
         var _this$state$offset = this.state.offset, left = _this$state$offset.left, top = _this$state$offset.top, height = _this$state$offset.height, width = _this$state$offset.width;
-        return /* @__PURE__ */ import_react167.default.createElement("defs", null, /* @__PURE__ */ import_react167.default.createElement("clipPath", {
+        return /* @__PURE__ */ import_react168.default.createElement("defs", null, /* @__PURE__ */ import_react168.default.createElement("clipPath", {
           id: clipPathId
-        }, /* @__PURE__ */ import_react167.default.createElement("rect", {
+        }, /* @__PURE__ */ import_react168.default.createElement("rect", {
           x: left,
           y: top,
           height,
@@ -79725,12 +80263,12 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         var _this$props6 = this.props, children = _this$props6.children, className = _this$props6.className, width = _this$props6.width, height = _this$props6.height, style2 = _this$props6.style, compact = _this$props6.compact, title = _this$props6.title, desc = _this$props6.desc, others = _objectWithoutProperties19(_this$props6, _excluded219);
         var attrs = filterProps(others, false);
         if (compact) {
-          return /* @__PURE__ */ import_react167.default.createElement(ChartLayoutContextProvider, {
+          return /* @__PURE__ */ import_react168.default.createElement(ChartLayoutContextProvider, {
             state: this.state,
             width: this.props.width,
             height: this.props.height,
             clipPathId: this.clipPathId
-          }, /* @__PURE__ */ import_react167.default.createElement(Surface, _extends28({}, attrs, {
+          }, /* @__PURE__ */ import_react168.default.createElement(Surface, _extends28({}, attrs, {
             width,
             height,
             title,
@@ -79749,12 +80287,12 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           };
         }
         var events = this.parseEventsOfWrapper();
-        return /* @__PURE__ */ import_react167.default.createElement(ChartLayoutContextProvider, {
+        return /* @__PURE__ */ import_react168.default.createElement(ChartLayoutContextProvider, {
           state: this.state,
           width: this.props.width,
           height: this.props.height,
           clipPathId: this.clipPathId
-        }, /* @__PURE__ */ import_react167.default.createElement("div", _extends28({
+        }, /* @__PURE__ */ import_react168.default.createElement("div", _extends28({
           className: clsx_default("recharts-wrapper", className),
           style: _objectSpread37({
             position: "relative",
@@ -79766,7 +80304,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
           ref: function ref(node2) {
             _this3.container = node2;
           }
-        }), /* @__PURE__ */ import_react167.default.createElement(Surface, _extends28({}, attrs, {
+        }), /* @__PURE__ */ import_react168.default.createElement(Surface, _extends28({}, attrs, {
           width,
           height,
           title,
@@ -79775,7 +80313,7 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
         }), this.renderClipPath(), renderByOrder(children, this.renderMap)), this.renderLegend(), this.renderTooltip()));
       }
     }]);
-  })(import_react167.Component);
+  })(import_react168.Component);
   _defineProperty42(CategoricalChartWrapper, "displayName", chartName);
   _defineProperty42(CategoricalChartWrapper, "defaultProps", _objectSpread37({
     layout: "horizontal",
@@ -79867,20 +80405,20 @@ var generateCategoricalChart = function generateCategoricalChart2(_ref6) {
   });
   _defineProperty42(CategoricalChartWrapper, "renderActiveDot", function(option, props, key) {
     var dot;
-    if (/* @__PURE__ */ (0, import_react167.isValidElement)(option)) {
-      dot = /* @__PURE__ */ (0, import_react167.cloneElement)(option, props);
+    if (/* @__PURE__ */ (0, import_react168.isValidElement)(option)) {
+      dot = /* @__PURE__ */ (0, import_react168.cloneElement)(option, props);
     } else if ((0, import_isFunction18.default)(option)) {
       dot = option(props);
     } else {
-      dot = /* @__PURE__ */ import_react167.default.createElement(Dot3, props);
+      dot = /* @__PURE__ */ import_react168.default.createElement(Dot3, props);
     }
-    return /* @__PURE__ */ import_react167.default.createElement(Layer, {
+    return /* @__PURE__ */ import_react168.default.createElement(Layer, {
       className: "recharts-active-dot",
       key
     }, dot);
   });
-  var CategoricalChart = /* @__PURE__ */ (0, import_react167.forwardRef)(function CategoricalChart2(props, ref) {
-    return /* @__PURE__ */ import_react167.default.createElement(CategoricalChartWrapper, _extends28({}, props, {
+  var CategoricalChart = /* @__PURE__ */ (0, import_react168.forwardRef)(function CategoricalChart2(props, ref) {
+    return /* @__PURE__ */ import_react168.default.createElement(CategoricalChartWrapper, _extends28({}, props, {
       ref
     }));
   });
@@ -79917,12 +80455,12 @@ function chartRows(response) {
   });
 }
 var ConvergenceChart = ({ taskId, series }) => {
-  const [data, setData] = (0, import_react168.useState)(null);
-  const [loading, setLoading] = (0, import_react168.useState)(true);
-  const [errorMsg, setErrorMsg] = (0, import_react168.useState)(null);
-  const [source, setSource] = (0, import_react168.useState)("");
-  const [logEnergy, setLogEnergy] = (0, import_react168.useState)(false);
-  (0, import_react168.useEffect)(() => {
+  const [data, setData] = (0, import_react169.useState)(null);
+  const [loading, setLoading] = (0, import_react169.useState)(true);
+  const [errorMsg, setErrorMsg] = (0, import_react169.useState)(null);
+  const [source, setSource] = (0, import_react169.useState)("");
+  const [logEnergy, setLogEnergy] = (0, import_react169.useState)(false);
+  (0, import_react169.useEffect)(() => {
     if (series) {
       setData(series.ion_steps?.length ? chartRows(series) : []);
       setErrorMsg(series.error || null);
@@ -79943,7 +80481,7 @@ var ConvergenceChart = ({ taskId, series }) => {
       setData(chartRows(response));
     }).catch(() => setData([])).finally(() => setLoading(false));
   }, [taskId, series]);
-  const relData = (0, import_react168.useMemo)(() => {
+  const relData = (0, import_react169.useMemo)(() => {
     if (!data || data.length === 0) return data;
     const refEnergy = data[data.length - 1].energy;
     if (refEnergy == null) return data;
@@ -80039,7 +80577,7 @@ var ConvergenceChart = ({ taskId, series }) => {
 var ConvergenceChart_default = ConvergenceChart;
 
 // src/client/StructureViewer.tsx
-var import_react169 = require("react");
+var import_react170 = require("react");
 
 // node_modules/.pnpm/three@0.160.1/node_modules/three/build/three.module.js
 var REVISION = "160";
@@ -80206,23 +80744,23 @@ var WebGPUCoordinateSystem = 2001;
 var EventDispatcher = class {
   addEventListener(type5, listener) {
     if (this._listeners === void 0) this._listeners = {};
-    const listeners = this._listeners;
-    if (listeners[type5] === void 0) {
-      listeners[type5] = [];
+    const listeners2 = this._listeners;
+    if (listeners2[type5] === void 0) {
+      listeners2[type5] = [];
     }
-    if (listeners[type5].indexOf(listener) === -1) {
-      listeners[type5].push(listener);
+    if (listeners2[type5].indexOf(listener) === -1) {
+      listeners2[type5].push(listener);
     }
   }
   hasEventListener(type5, listener) {
     if (this._listeners === void 0) return false;
-    const listeners = this._listeners;
-    return listeners[type5] !== void 0 && listeners[type5].indexOf(listener) !== -1;
+    const listeners2 = this._listeners;
+    return listeners2[type5] !== void 0 && listeners2[type5].indexOf(listener) !== -1;
   }
   removeEventListener(type5, listener) {
     if (this._listeners === void 0) return;
-    const listeners = this._listeners;
-    const listenerArray = listeners[type5];
+    const listeners2 = this._listeners;
+    const listenerArray = listeners2[type5];
     if (listenerArray !== void 0) {
       const index2 = listenerArray.indexOf(listener);
       if (index2 !== -1) {
@@ -80232,8 +80770,8 @@ var EventDispatcher = class {
   }
   dispatchEvent(event) {
     if (this._listeners === void 0) return;
-    const listeners = this._listeners;
-    const listenerArray = listeners[event.type];
+    const listeners2 = this._listeners;
+    const listenerArray = listeners2[event.type];
     if (listenerArray !== void 0) {
       event.target = this;
       const array4 = listenerArray.slice(0);
@@ -88724,7 +89262,7 @@ ShaderLib.physical = {
   fragmentShader: ShaderChunk.meshphysical_frag
 };
 var _rgb = { r: 0, b: 0, g: 0 };
-function WebGLBackground(renderer, cubemaps, cubeuvmaps, state, objects, alpha3, premultipliedAlpha) {
+function WebGLBackground(renderer, cubemaps, cubeuvmaps, state2, objects, alpha3, premultipliedAlpha) {
   const clearColor = new Color3(0);
   let clearAlpha = alpha3 === true ? 0 : 1;
   let planeMesh;
@@ -88747,9 +89285,9 @@ function WebGLBackground(renderer, cubemaps, cubeuvmaps, state, objects, alpha3,
     }
     const environmentBlendMode = renderer.xr.getEnvironmentBlendMode();
     if (environmentBlendMode === "additive") {
-      state.buffers.color.setClear(0, 0, 0, 1, premultipliedAlpha);
+      state2.buffers.color.setClear(0, 0, 0, 1, premultipliedAlpha);
     } else if (environmentBlendMode === "alpha-blend") {
-      state.buffers.color.setClear(0, 0, 0, 0, premultipliedAlpha);
+      state2.buffers.color.setClear(0, 0, 0, 0, premultipliedAlpha);
     }
     if (renderer.autoClear || forceClear) {
       renderer.clear(renderer.autoClearColor, renderer.autoClearDepth, renderer.autoClearStencil);
@@ -88836,7 +89374,7 @@ function WebGLBackground(renderer, cubemaps, cubeuvmaps, state, objects, alpha3,
   }
   function setClear(color2, alpha4) {
     color2.getRGB(_rgb, getUnlitUniformColorSpace(renderer));
-    state.buffers.color.setClear(_rgb.r, _rgb.g, _rgb.b, alpha4, premultipliedAlpha);
+    state2.buffers.color.setClear(_rgb.r, _rgb.g, _rgb.b, alpha4, premultipliedAlpha);
   }
   return {
     getClearColor: function() {
@@ -88868,9 +89406,9 @@ function WebGLBindingStates(gl, extensions, attributes2, capabilities) {
   function setup(object4, material, program, geometry, index2) {
     let updateBuffers = false;
     if (vaoAvailable) {
-      const state = getBindingState(geometry, program, material);
-      if (currentState !== state) {
-        currentState = state;
+      const state2 = getBindingState(geometry, program, material);
+      if (currentState !== state2) {
+        currentState = state2;
         bindVertexArrayObject(currentState.object);
       }
       updateBuffers = needsUpdate(object4, geometry, program, index2);
@@ -88919,12 +89457,12 @@ function WebGLBindingStates(gl, extensions, attributes2, capabilities) {
       stateMap = {};
       programMap[program.id] = stateMap;
     }
-    let state = stateMap[wireframe];
-    if (state === void 0) {
-      state = createBindingState(createVertexArrayObject());
-      stateMap[wireframe] = state;
+    let state2 = stateMap[wireframe];
+    if (state2 === void 0) {
+      state2 = createBindingState(createVertexArrayObject());
+      stateMap[wireframe] = state2;
     }
-    return state;
+    return state2;
   }
   function createBindingState(vao) {
     const newAttributes = [];
@@ -92058,12 +92596,12 @@ var WebGLShaderCache = class {
   }
   _getShaderCacheForMaterial(material) {
     const cache = this.materialCache;
-    let set3 = cache.get(material);
-    if (set3 === void 0) {
-      set3 = /* @__PURE__ */ new Set();
-      cache.set(material, set3);
+    let set4 = cache.get(material);
+    if (set4 === void 0) {
+      set4 = /* @__PURE__ */ new Set();
+      cache.set(material, set4);
     }
-    return set3;
+    return set4;
   }
   _getShaderStage(code) {
     const cache = this.shaderCache;
@@ -92804,7 +93342,7 @@ function shadowCastingAndTexturingLightsFirst(lightA, lightB) {
 function WebGLLights(extensions, capabilities) {
   const cache = new UniformsCache();
   const shadowCache = ShadowUniformsCache();
-  const state = {
+  const state2 = {
     version: 0,
     hash: {
       directionalLength: -1,
@@ -92840,13 +93378,13 @@ function WebGLLights(extensions, capabilities) {
     numSpotLightShadowsWithMaps: 0,
     numLightProbes: 0
   };
-  for (let i = 0; i < 9; i++) state.probe.push(new Vector3());
+  for (let i = 0; i < 9; i++) state2.probe.push(new Vector3());
   const vector3 = new Vector3();
   const matrix4 = new Matrix4();
   const matrix42 = new Matrix4();
   function setup(lights, useLegacyLights) {
     let r2 = 0, g = 0, b = 0;
-    for (let i = 0; i < 9; i++) state.probe[i].set(0, 0, 0);
+    for (let i = 0; i < 9; i++) state2.probe[i].set(0, 0, 0);
     let directionalLength = 0;
     let pointLength = 0;
     let spotLength = 0;
@@ -92872,7 +93410,7 @@ function WebGLLights(extensions, capabilities) {
         b += color2.b * intensity * scaleFactor;
       } else if (light.isLightProbe) {
         for (let j = 0; j < 9; j++) {
-          state.probe[j].addScaledVector(light.sh.coefficients[j], intensity);
+          state2.probe[j].addScaledVector(light.sh.coefficients[j], intensity);
         }
         numLightProbes++;
       } else if (light.isDirectionalLight) {
@@ -92885,12 +93423,12 @@ function WebGLLights(extensions, capabilities) {
           shadowUniforms.shadowNormalBias = shadow.normalBias;
           shadowUniforms.shadowRadius = shadow.radius;
           shadowUniforms.shadowMapSize = shadow.mapSize;
-          state.directionalShadow[directionalLength] = shadowUniforms;
-          state.directionalShadowMap[directionalLength] = shadowMap;
-          state.directionalShadowMatrix[directionalLength] = light.shadow.matrix;
+          state2.directionalShadow[directionalLength] = shadowUniforms;
+          state2.directionalShadowMap[directionalLength] = shadowMap;
+          state2.directionalShadowMatrix[directionalLength] = light.shadow.matrix;
           numDirectionalShadows++;
         }
-        state.directional[directionalLength] = uniforms;
+        state2.directional[directionalLength] = uniforms;
         directionalLength++;
       } else if (light.isSpotLight) {
         const uniforms = cache.get(light);
@@ -92900,23 +93438,23 @@ function WebGLLights(extensions, capabilities) {
         uniforms.coneCos = Math.cos(light.angle);
         uniforms.penumbraCos = Math.cos(light.angle * (1 - light.penumbra));
         uniforms.decay = light.decay;
-        state.spot[spotLength] = uniforms;
+        state2.spot[spotLength] = uniforms;
         const shadow = light.shadow;
         if (light.map) {
-          state.spotLightMap[numSpotMaps] = light.map;
+          state2.spotLightMap[numSpotMaps] = light.map;
           numSpotMaps++;
           shadow.updateMatrices(light);
           if (light.castShadow) numSpotShadowsWithMaps++;
         }
-        state.spotLightMatrix[spotLength] = shadow.matrix;
+        state2.spotLightMatrix[spotLength] = shadow.matrix;
         if (light.castShadow) {
           const shadowUniforms = shadowCache.get(light);
           shadowUniforms.shadowBias = shadow.bias;
           shadowUniforms.shadowNormalBias = shadow.normalBias;
           shadowUniforms.shadowRadius = shadow.radius;
           shadowUniforms.shadowMapSize = shadow.mapSize;
-          state.spotShadow[spotLength] = shadowUniforms;
-          state.spotShadowMap[spotLength] = shadowMap;
+          state2.spotShadow[spotLength] = shadowUniforms;
+          state2.spotShadowMap[spotLength] = shadowMap;
           numSpotShadows++;
         }
         spotLength++;
@@ -92925,7 +93463,7 @@ function WebGLLights(extensions, capabilities) {
         uniforms.color.copy(color2).multiplyScalar(intensity);
         uniforms.halfWidth.set(light.width * 0.5, 0, 0);
         uniforms.halfHeight.set(0, light.height * 0.5, 0);
-        state.rectArea[rectAreaLength] = uniforms;
+        state2.rectArea[rectAreaLength] = uniforms;
         rectAreaLength++;
       } else if (light.isPointLight) {
         const uniforms = cache.get(light);
@@ -92941,64 +93479,64 @@ function WebGLLights(extensions, capabilities) {
           shadowUniforms.shadowMapSize = shadow.mapSize;
           shadowUniforms.shadowCameraNear = shadow.camera.near;
           shadowUniforms.shadowCameraFar = shadow.camera.far;
-          state.pointShadow[pointLength] = shadowUniforms;
-          state.pointShadowMap[pointLength] = shadowMap;
-          state.pointShadowMatrix[pointLength] = light.shadow.matrix;
+          state2.pointShadow[pointLength] = shadowUniforms;
+          state2.pointShadowMap[pointLength] = shadowMap;
+          state2.pointShadowMatrix[pointLength] = light.shadow.matrix;
           numPointShadows++;
         }
-        state.point[pointLength] = uniforms;
+        state2.point[pointLength] = uniforms;
         pointLength++;
       } else if (light.isHemisphereLight) {
         const uniforms = cache.get(light);
         uniforms.skyColor.copy(light.color).multiplyScalar(intensity * scaleFactor);
         uniforms.groundColor.copy(light.groundColor).multiplyScalar(intensity * scaleFactor);
-        state.hemi[hemiLength] = uniforms;
+        state2.hemi[hemiLength] = uniforms;
         hemiLength++;
       }
     }
     if (rectAreaLength > 0) {
       if (capabilities.isWebGL2) {
         if (extensions.has("OES_texture_float_linear") === true) {
-          state.rectAreaLTC1 = UniformsLib.LTC_FLOAT_1;
-          state.rectAreaLTC2 = UniformsLib.LTC_FLOAT_2;
+          state2.rectAreaLTC1 = UniformsLib.LTC_FLOAT_1;
+          state2.rectAreaLTC2 = UniformsLib.LTC_FLOAT_2;
         } else {
-          state.rectAreaLTC1 = UniformsLib.LTC_HALF_1;
-          state.rectAreaLTC2 = UniformsLib.LTC_HALF_2;
+          state2.rectAreaLTC1 = UniformsLib.LTC_HALF_1;
+          state2.rectAreaLTC2 = UniformsLib.LTC_HALF_2;
         }
       } else {
         if (extensions.has("OES_texture_float_linear") === true) {
-          state.rectAreaLTC1 = UniformsLib.LTC_FLOAT_1;
-          state.rectAreaLTC2 = UniformsLib.LTC_FLOAT_2;
+          state2.rectAreaLTC1 = UniformsLib.LTC_FLOAT_1;
+          state2.rectAreaLTC2 = UniformsLib.LTC_FLOAT_2;
         } else if (extensions.has("OES_texture_half_float_linear") === true) {
-          state.rectAreaLTC1 = UniformsLib.LTC_HALF_1;
-          state.rectAreaLTC2 = UniformsLib.LTC_HALF_2;
+          state2.rectAreaLTC1 = UniformsLib.LTC_HALF_1;
+          state2.rectAreaLTC2 = UniformsLib.LTC_HALF_2;
         } else {
           console.error("THREE.WebGLRenderer: Unable to use RectAreaLight. Missing WebGL extensions.");
         }
       }
     }
-    state.ambient[0] = r2;
-    state.ambient[1] = g;
-    state.ambient[2] = b;
-    const hash = state.hash;
+    state2.ambient[0] = r2;
+    state2.ambient[1] = g;
+    state2.ambient[2] = b;
+    const hash = state2.hash;
     if (hash.directionalLength !== directionalLength || hash.pointLength !== pointLength || hash.spotLength !== spotLength || hash.rectAreaLength !== rectAreaLength || hash.hemiLength !== hemiLength || hash.numDirectionalShadows !== numDirectionalShadows || hash.numPointShadows !== numPointShadows || hash.numSpotShadows !== numSpotShadows || hash.numSpotMaps !== numSpotMaps || hash.numLightProbes !== numLightProbes) {
-      state.directional.length = directionalLength;
-      state.spot.length = spotLength;
-      state.rectArea.length = rectAreaLength;
-      state.point.length = pointLength;
-      state.hemi.length = hemiLength;
-      state.directionalShadow.length = numDirectionalShadows;
-      state.directionalShadowMap.length = numDirectionalShadows;
-      state.pointShadow.length = numPointShadows;
-      state.pointShadowMap.length = numPointShadows;
-      state.spotShadow.length = numSpotShadows;
-      state.spotShadowMap.length = numSpotShadows;
-      state.directionalShadowMatrix.length = numDirectionalShadows;
-      state.pointShadowMatrix.length = numPointShadows;
-      state.spotLightMatrix.length = numSpotShadows + numSpotMaps - numSpotShadowsWithMaps;
-      state.spotLightMap.length = numSpotMaps;
-      state.numSpotLightShadowsWithMaps = numSpotShadowsWithMaps;
-      state.numLightProbes = numLightProbes;
+      state2.directional.length = directionalLength;
+      state2.spot.length = spotLength;
+      state2.rectArea.length = rectAreaLength;
+      state2.point.length = pointLength;
+      state2.hemi.length = hemiLength;
+      state2.directionalShadow.length = numDirectionalShadows;
+      state2.directionalShadowMap.length = numDirectionalShadows;
+      state2.pointShadow.length = numPointShadows;
+      state2.pointShadowMap.length = numPointShadows;
+      state2.spotShadow.length = numSpotShadows;
+      state2.spotShadowMap.length = numSpotShadows;
+      state2.directionalShadowMatrix.length = numDirectionalShadows;
+      state2.pointShadowMatrix.length = numPointShadows;
+      state2.spotLightMatrix.length = numSpotShadows + numSpotMaps - numSpotShadowsWithMaps;
+      state2.spotLightMap.length = numSpotMaps;
+      state2.numSpotLightShadowsWithMaps = numSpotShadowsWithMaps;
+      state2.numLightProbes = numLightProbes;
       hash.directionalLength = directionalLength;
       hash.pointLength = pointLength;
       hash.spotLength = spotLength;
@@ -93009,7 +93547,7 @@ function WebGLLights(extensions, capabilities) {
       hash.numSpotShadows = numSpotShadows;
       hash.numSpotMaps = numSpotMaps;
       hash.numLightProbes = numLightProbes;
-      state.version = nextVersion++;
+      state2.version = nextVersion++;
     }
   }
   function setupView(lights, camera) {
@@ -93022,14 +93560,14 @@ function WebGLLights(extensions, capabilities) {
     for (let i = 0, l = lights.length; i < l; i++) {
       const light = lights[i];
       if (light.isDirectionalLight) {
-        const uniforms = state.directional[directionalLength];
+        const uniforms = state2.directional[directionalLength];
         uniforms.direction.setFromMatrixPosition(light.matrixWorld);
         vector3.setFromMatrixPosition(light.target.matrixWorld);
         uniforms.direction.sub(vector3);
         uniforms.direction.transformDirection(viewMatrix);
         directionalLength++;
       } else if (light.isSpotLight) {
-        const uniforms = state.spot[spotLength];
+        const uniforms = state2.spot[spotLength];
         uniforms.position.setFromMatrixPosition(light.matrixWorld);
         uniforms.position.applyMatrix4(viewMatrix);
         uniforms.direction.setFromMatrixPosition(light.matrixWorld);
@@ -93038,7 +93576,7 @@ function WebGLLights(extensions, capabilities) {
         uniforms.direction.transformDirection(viewMatrix);
         spotLength++;
       } else if (light.isRectAreaLight) {
-        const uniforms = state.rectArea[rectAreaLength];
+        const uniforms = state2.rectArea[rectAreaLength];
         uniforms.position.setFromMatrixPosition(light.matrixWorld);
         uniforms.position.applyMatrix4(viewMatrix);
         matrix42.identity();
@@ -93051,12 +93589,12 @@ function WebGLLights(extensions, capabilities) {
         uniforms.halfHeight.applyMatrix4(matrix42);
         rectAreaLength++;
       } else if (light.isPointLight) {
-        const uniforms = state.point[pointLength];
+        const uniforms = state2.point[pointLength];
         uniforms.position.setFromMatrixPosition(light.matrixWorld);
         uniforms.position.applyMatrix4(viewMatrix);
         pointLength++;
       } else if (light.isHemisphereLight) {
-        const uniforms = state.hemi[hemiLength];
+        const uniforms = state2.hemi[hemiLength];
         uniforms.direction.setFromMatrixPosition(light.matrixWorld);
         uniforms.direction.transformDirection(viewMatrix);
         hemiLength++;
@@ -93066,7 +93604,7 @@ function WebGLLights(extensions, capabilities) {
   return {
     setup,
     setupView,
-    state
+    state: state2
   };
 }
 function WebGLRenderState(extensions, capabilities) {
@@ -93089,14 +93627,14 @@ function WebGLRenderState(extensions, capabilities) {
   function setupLightsView(camera) {
     lights.setupView(lightsArray, camera);
   }
-  const state = {
+  const state2 = {
     lightsArray,
     shadowsArray,
     lights
   };
   return {
     init,
-    state,
+    state: state2,
     setupLights,
     setupLightsView,
     pushLight,
@@ -94156,7 +94694,7 @@ function WebGLState(gl, extensions, capabilities) {
     reset
   };
 }
-function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, info) {
+function WebGLTextures(_gl, extensions, state2, properties, capabilities, utils, info) {
   const isWebGL2 = capabilities.isWebGL2;
   const multisampledRTTExt = extensions.has("WEBGL_multisampled_render_to_texture") ? extensions.get("WEBGL_multisampled_render_to_texture") : null;
   const supportsInvalidateFramebuffer = typeof navigator === "undefined" ? false : /OculusBrowser/g.test(navigator.userAgent);
@@ -94399,7 +94937,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
         return;
       }
     }
-    state.bindTexture(_gl.TEXTURE_2D, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
+    state2.bindTexture(_gl.TEXTURE_2D, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
   }
   function setTexture2DArray(texture, slot) {
     const textureProperties = properties.get(texture);
@@ -94407,7 +94945,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       uploadTexture(textureProperties, texture, slot);
       return;
     }
-    state.bindTexture(_gl.TEXTURE_2D_ARRAY, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
+    state2.bindTexture(_gl.TEXTURE_2D_ARRAY, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
   }
   function setTexture3D(texture, slot) {
     const textureProperties = properties.get(texture);
@@ -94415,7 +94953,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       uploadTexture(textureProperties, texture, slot);
       return;
     }
-    state.bindTexture(_gl.TEXTURE_3D, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
+    state2.bindTexture(_gl.TEXTURE_3D, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
   }
   function setTextureCube(texture, slot) {
     const textureProperties = properties.get(texture);
@@ -94423,7 +94961,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       uploadCubeTexture(textureProperties, texture, slot);
       return;
     }
-    state.bindTexture(_gl.TEXTURE_CUBE_MAP, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
+    state2.bindTexture(_gl.TEXTURE_CUBE_MAP, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
   }
   const wrappingToGL = {
     [RepeatWrapping]: _gl.REPEAT,
@@ -94529,10 +95067,10 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
     if (texture.isData3DTexture) textureType = _gl.TEXTURE_3D;
     const forceUpload = initTexture(textureProperties, texture);
     const source = texture.source;
-    state.bindTexture(textureType, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
+    state2.bindTexture(textureType, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
     const sourceProperties = properties.get(source);
     if (source.version !== sourceProperties.__version || forceUpload === true) {
-      state.activeTexture(_gl.TEXTURE0 + slot);
+      state2.activeTexture(_gl.TEXTURE0 + slot);
       const workingPrimaries = ColorManagement.getPrimaries(ColorManagement.workingColorSpace);
       const texturePrimaries = texture.colorSpace === NoColorSpace ? null : ColorManagement.getPrimaries(texture.colorSpace);
       const unpackConversion = texture.colorSpace === NoColorSpace || workingPrimaries === texturePrimaries ? _gl.NONE : _gl.BROWSER_DEFAULT_WEBGL;
@@ -94585,81 +95123,81 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
         }
         if (allocateMemory) {
           if (useTexStorage) {
-            state.texStorage2D(_gl.TEXTURE_2D, 1, glInternalFormat, image.width, image.height);
+            state2.texStorage2D(_gl.TEXTURE_2D, 1, glInternalFormat, image.width, image.height);
           } else {
-            state.texImage2D(_gl.TEXTURE_2D, 0, glInternalFormat, image.width, image.height, 0, glFormat, glType, null);
+            state2.texImage2D(_gl.TEXTURE_2D, 0, glInternalFormat, image.width, image.height, 0, glFormat, glType, null);
           }
         }
       } else if (texture.isDataTexture) {
         if (mipmaps.length > 0 && supportsMips) {
           if (useTexStorage && allocateMemory) {
-            state.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height);
+            state2.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height);
           }
           for (let i = 0, il = mipmaps.length; i < il; i++) {
             mipmap = mipmaps[i];
             if (useTexStorage) {
-              state.texSubImage2D(_gl.TEXTURE_2D, i, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
+              state2.texSubImage2D(_gl.TEXTURE_2D, i, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
             } else {
-              state.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
+              state2.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
             }
           }
           texture.generateMipmaps = false;
         } else {
           if (useTexStorage) {
             if (allocateMemory) {
-              state.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, image.width, image.height);
+              state2.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, image.width, image.height);
             }
-            state.texSubImage2D(_gl.TEXTURE_2D, 0, 0, 0, image.width, image.height, glFormat, glType, image.data);
+            state2.texSubImage2D(_gl.TEXTURE_2D, 0, 0, 0, image.width, image.height, glFormat, glType, image.data);
           } else {
-            state.texImage2D(_gl.TEXTURE_2D, 0, glInternalFormat, image.width, image.height, 0, glFormat, glType, image.data);
+            state2.texImage2D(_gl.TEXTURE_2D, 0, glInternalFormat, image.width, image.height, 0, glFormat, glType, image.data);
           }
         }
       } else if (texture.isCompressedTexture) {
         if (texture.isCompressedArrayTexture) {
           if (useTexStorage && allocateMemory) {
-            state.texStorage3D(_gl.TEXTURE_2D_ARRAY, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height, image.depth);
+            state2.texStorage3D(_gl.TEXTURE_2D_ARRAY, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height, image.depth);
           }
           for (let i = 0, il = mipmaps.length; i < il; i++) {
             mipmap = mipmaps[i];
             if (texture.format !== RGBAFormat) {
               if (glFormat !== null) {
                 if (useTexStorage) {
-                  state.compressedTexSubImage3D(_gl.TEXTURE_2D_ARRAY, i, 0, 0, 0, mipmap.width, mipmap.height, image.depth, glFormat, mipmap.data, 0, 0);
+                  state2.compressedTexSubImage3D(_gl.TEXTURE_2D_ARRAY, i, 0, 0, 0, mipmap.width, mipmap.height, image.depth, glFormat, mipmap.data, 0, 0);
                 } else {
-                  state.compressedTexImage3D(_gl.TEXTURE_2D_ARRAY, i, glInternalFormat, mipmap.width, mipmap.height, image.depth, 0, mipmap.data, 0, 0);
+                  state2.compressedTexImage3D(_gl.TEXTURE_2D_ARRAY, i, glInternalFormat, mipmap.width, mipmap.height, image.depth, 0, mipmap.data, 0, 0);
                 }
               } else {
                 console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .uploadTexture()");
               }
             } else {
               if (useTexStorage) {
-                state.texSubImage3D(_gl.TEXTURE_2D_ARRAY, i, 0, 0, 0, mipmap.width, mipmap.height, image.depth, glFormat, glType, mipmap.data);
+                state2.texSubImage3D(_gl.TEXTURE_2D_ARRAY, i, 0, 0, 0, mipmap.width, mipmap.height, image.depth, glFormat, glType, mipmap.data);
               } else {
-                state.texImage3D(_gl.TEXTURE_2D_ARRAY, i, glInternalFormat, mipmap.width, mipmap.height, image.depth, 0, glFormat, glType, mipmap.data);
+                state2.texImage3D(_gl.TEXTURE_2D_ARRAY, i, glInternalFormat, mipmap.width, mipmap.height, image.depth, 0, glFormat, glType, mipmap.data);
               }
             }
           }
         } else {
           if (useTexStorage && allocateMemory) {
-            state.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height);
+            state2.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height);
           }
           for (let i = 0, il = mipmaps.length; i < il; i++) {
             mipmap = mipmaps[i];
             if (texture.format !== RGBAFormat) {
               if (glFormat !== null) {
                 if (useTexStorage) {
-                  state.compressedTexSubImage2D(_gl.TEXTURE_2D, i, 0, 0, mipmap.width, mipmap.height, glFormat, mipmap.data);
+                  state2.compressedTexSubImage2D(_gl.TEXTURE_2D, i, 0, 0, mipmap.width, mipmap.height, glFormat, mipmap.data);
                 } else {
-                  state.compressedTexImage2D(_gl.TEXTURE_2D, i, glInternalFormat, mipmap.width, mipmap.height, 0, mipmap.data);
+                  state2.compressedTexImage2D(_gl.TEXTURE_2D, i, glInternalFormat, mipmap.width, mipmap.height, 0, mipmap.data);
                 }
               } else {
                 console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .uploadTexture()");
               }
             } else {
               if (useTexStorage) {
-                state.texSubImage2D(_gl.TEXTURE_2D, i, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
+                state2.texSubImage2D(_gl.TEXTURE_2D, i, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
               } else {
-                state.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
+                state2.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
               }
             }
           }
@@ -94667,29 +95205,29 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       } else if (texture.isDataArrayTexture) {
         if (useTexStorage) {
           if (allocateMemory) {
-            state.texStorage3D(_gl.TEXTURE_2D_ARRAY, levels, glInternalFormat, image.width, image.height, image.depth);
+            state2.texStorage3D(_gl.TEXTURE_2D_ARRAY, levels, glInternalFormat, image.width, image.height, image.depth);
           }
-          state.texSubImage3D(_gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, image.width, image.height, image.depth, glFormat, glType, image.data);
+          state2.texSubImage3D(_gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, image.width, image.height, image.depth, glFormat, glType, image.data);
         } else {
-          state.texImage3D(_gl.TEXTURE_2D_ARRAY, 0, glInternalFormat, image.width, image.height, image.depth, 0, glFormat, glType, image.data);
+          state2.texImage3D(_gl.TEXTURE_2D_ARRAY, 0, glInternalFormat, image.width, image.height, image.depth, 0, glFormat, glType, image.data);
         }
       } else if (texture.isData3DTexture) {
         if (useTexStorage) {
           if (allocateMemory) {
-            state.texStorage3D(_gl.TEXTURE_3D, levels, glInternalFormat, image.width, image.height, image.depth);
+            state2.texStorage3D(_gl.TEXTURE_3D, levels, glInternalFormat, image.width, image.height, image.depth);
           }
-          state.texSubImage3D(_gl.TEXTURE_3D, 0, 0, 0, 0, image.width, image.height, image.depth, glFormat, glType, image.data);
+          state2.texSubImage3D(_gl.TEXTURE_3D, 0, 0, 0, 0, image.width, image.height, image.depth, glFormat, glType, image.data);
         } else {
-          state.texImage3D(_gl.TEXTURE_3D, 0, glInternalFormat, image.width, image.height, image.depth, 0, glFormat, glType, image.data);
+          state2.texImage3D(_gl.TEXTURE_3D, 0, glInternalFormat, image.width, image.height, image.depth, 0, glFormat, glType, image.data);
         }
       } else if (texture.isFramebufferTexture) {
         if (allocateMemory) {
           if (useTexStorage) {
-            state.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, image.width, image.height);
+            state2.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, image.width, image.height);
           } else {
             let width = image.width, height = image.height;
             for (let i = 0; i < levels; i++) {
-              state.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, width, height, 0, glFormat, glType, null);
+              state2.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, width, height, 0, glFormat, glType, null);
               width >>= 1;
               height >>= 1;
             }
@@ -94698,25 +95236,25 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       } else {
         if (mipmaps.length > 0 && supportsMips) {
           if (useTexStorage && allocateMemory) {
-            state.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height);
+            state2.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, mipmaps[0].width, mipmaps[0].height);
           }
           for (let i = 0, il = mipmaps.length; i < il; i++) {
             mipmap = mipmaps[i];
             if (useTexStorage) {
-              state.texSubImage2D(_gl.TEXTURE_2D, i, 0, 0, glFormat, glType, mipmap);
+              state2.texSubImage2D(_gl.TEXTURE_2D, i, 0, 0, glFormat, glType, mipmap);
             } else {
-              state.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, glFormat, glType, mipmap);
+              state2.texImage2D(_gl.TEXTURE_2D, i, glInternalFormat, glFormat, glType, mipmap);
             }
           }
           texture.generateMipmaps = false;
         } else {
           if (useTexStorage) {
             if (allocateMemory) {
-              state.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, image.width, image.height);
+              state2.texStorage2D(_gl.TEXTURE_2D, levels, glInternalFormat, image.width, image.height);
             }
-            state.texSubImage2D(_gl.TEXTURE_2D, 0, 0, 0, glFormat, glType, image);
+            state2.texSubImage2D(_gl.TEXTURE_2D, 0, 0, 0, glFormat, glType, image);
           } else {
-            state.texImage2D(_gl.TEXTURE_2D, 0, glInternalFormat, glFormat, glType, image);
+            state2.texImage2D(_gl.TEXTURE_2D, 0, glInternalFormat, glFormat, glType, image);
           }
         }
       }
@@ -94732,10 +95270,10 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
     if (texture.image.length !== 6) return;
     const forceUpload = initTexture(textureProperties, texture);
     const source = texture.source;
-    state.bindTexture(_gl.TEXTURE_CUBE_MAP, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
+    state2.bindTexture(_gl.TEXTURE_CUBE_MAP, textureProperties.__webglTexture, _gl.TEXTURE0 + slot);
     const sourceProperties = properties.get(source);
     if (source.version !== sourceProperties.__version || forceUpload === true) {
-      state.activeTexture(_gl.TEXTURE0 + slot);
+      state2.activeTexture(_gl.TEXTURE0 + slot);
       const workingPrimaries = ColorManagement.getPrimaries(ColorManagement.workingColorSpace);
       const texturePrimaries = texture.colorSpace === NoColorSpace ? null : ColorManagement.getPrimaries(texture.colorSpace);
       const unpackConversion = texture.colorSpace === NoColorSpace || workingPrimaries === texturePrimaries ? _gl.NONE : _gl.BROWSER_DEFAULT_WEBGL;
@@ -94762,7 +95300,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       let mipmaps;
       if (isCompressed) {
         if (useTexStorage && allocateMemory) {
-          state.texStorage2D(_gl.TEXTURE_CUBE_MAP, levels, glInternalFormat, image.width, image.height);
+          state2.texStorage2D(_gl.TEXTURE_CUBE_MAP, levels, glInternalFormat, image.width, image.height);
         }
         for (let i = 0; i < 6; i++) {
           mipmaps = cubeImage[i].mipmaps;
@@ -94771,18 +95309,18 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
             if (texture.format !== RGBAFormat) {
               if (glFormat !== null) {
                 if (useTexStorage) {
-                  state.compressedTexSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, 0, 0, mipmap.width, mipmap.height, glFormat, mipmap.data);
+                  state2.compressedTexSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, 0, 0, mipmap.width, mipmap.height, glFormat, mipmap.data);
                 } else {
-                  state.compressedTexImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, glInternalFormat, mipmap.width, mipmap.height, 0, mipmap.data);
+                  state2.compressedTexImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, glInternalFormat, mipmap.width, mipmap.height, 0, mipmap.data);
                 }
               } else {
                 console.warn("THREE.WebGLRenderer: Attempt to load unsupported compressed texture format in .setTextureCube()");
               }
             } else {
               if (useTexStorage) {
-                state.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
+                state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, 0, 0, mipmap.width, mipmap.height, glFormat, glType, mipmap.data);
               } else {
-                state.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
+                state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j, glInternalFormat, mipmap.width, mipmap.height, 0, glFormat, glType, mipmap.data);
               }
             }
           }
@@ -94791,36 +95329,36 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
         mipmaps = texture.mipmaps;
         if (useTexStorage && allocateMemory) {
           if (mipmaps.length > 0) levels++;
-          state.texStorage2D(_gl.TEXTURE_CUBE_MAP, levels, glInternalFormat, cubeImage[0].width, cubeImage[0].height);
+          state2.texStorage2D(_gl.TEXTURE_CUBE_MAP, levels, glInternalFormat, cubeImage[0].width, cubeImage[0].height);
         }
         for (let i = 0; i < 6; i++) {
           if (isDataTexture) {
             if (useTexStorage) {
-              state.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, 0, 0, cubeImage[i].width, cubeImage[i].height, glFormat, glType, cubeImage[i].data);
+              state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, 0, 0, cubeImage[i].width, cubeImage[i].height, glFormat, glType, cubeImage[i].data);
             } else {
-              state.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, glInternalFormat, cubeImage[i].width, cubeImage[i].height, 0, glFormat, glType, cubeImage[i].data);
+              state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, glInternalFormat, cubeImage[i].width, cubeImage[i].height, 0, glFormat, glType, cubeImage[i].data);
             }
             for (let j = 0; j < mipmaps.length; j++) {
               const mipmap = mipmaps[j];
               const mipmapImage = mipmap.image[i].image;
               if (useTexStorage) {
-                state.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, 0, 0, mipmapImage.width, mipmapImage.height, glFormat, glType, mipmapImage.data);
+                state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, 0, 0, mipmapImage.width, mipmapImage.height, glFormat, glType, mipmapImage.data);
               } else {
-                state.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, glInternalFormat, mipmapImage.width, mipmapImage.height, 0, glFormat, glType, mipmapImage.data);
+                state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, glInternalFormat, mipmapImage.width, mipmapImage.height, 0, glFormat, glType, mipmapImage.data);
               }
             }
           } else {
             if (useTexStorage) {
-              state.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, 0, 0, glFormat, glType, cubeImage[i]);
+              state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, 0, 0, glFormat, glType, cubeImage[i]);
             } else {
-              state.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, glInternalFormat, glFormat, glType, cubeImage[i]);
+              state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, glInternalFormat, glFormat, glType, cubeImage[i]);
             }
             for (let j = 0; j < mipmaps.length; j++) {
               const mipmap = mipmaps[j];
               if (useTexStorage) {
-                state.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, 0, 0, glFormat, glType, mipmap.image[i]);
+                state2.texSubImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, 0, 0, glFormat, glType, mipmap.image[i]);
               } else {
-                state.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, glInternalFormat, glFormat, glType, mipmap.image[i]);
+                state2.texImage2D(_gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, j + 1, glInternalFormat, glFormat, glType, mipmap.image[i]);
               }
             }
           }
@@ -94843,18 +95381,18 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       const width = Math.max(1, renderTarget.width >> level);
       const height = Math.max(1, renderTarget.height >> level);
       if (textureTarget === _gl.TEXTURE_3D || textureTarget === _gl.TEXTURE_2D_ARRAY) {
-        state.texImage3D(textureTarget, level, glInternalFormat, width, height, renderTarget.depth, 0, glFormat, glType, null);
+        state2.texImage3D(textureTarget, level, glInternalFormat, width, height, renderTarget.depth, 0, glFormat, glType, null);
       } else {
-        state.texImage2D(textureTarget, level, glInternalFormat, width, height, 0, glFormat, glType, null);
+        state2.texImage2D(textureTarget, level, glInternalFormat, width, height, 0, glFormat, glType, null);
       }
     }
-    state.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
+    state2.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
     if (useMultisampledRTT(renderTarget)) {
       multisampledRTTExt.framebufferTexture2DMultisampleEXT(_gl.FRAMEBUFFER, attachment, textureTarget, properties.get(texture).__webglTexture, 0, getRenderTargetSamples(renderTarget));
     } else if (textureTarget === _gl.TEXTURE_2D || textureTarget >= _gl.TEXTURE_CUBE_MAP_POSITIVE_X && textureTarget <= _gl.TEXTURE_CUBE_MAP_NEGATIVE_Z) {
       _gl.framebufferTexture2D(_gl.FRAMEBUFFER, attachment, textureTarget, properties.get(texture).__webglTexture, level);
     }
-    state.bindFramebuffer(_gl.FRAMEBUFFER, null);
+    state2.bindFramebuffer(_gl.FRAMEBUFFER, null);
   }
   function setupRenderBufferStorage(renderbuffer, renderTarget, isMultisample) {
     _gl.bindRenderbuffer(_gl.RENDERBUFFER, renderbuffer);
@@ -94911,7 +95449,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
   function setupDepthTexture(framebuffer, renderTarget) {
     const isCube = renderTarget && renderTarget.isWebGLCubeRenderTarget;
     if (isCube) throw new Error("Depth Texture with cube render targets is not supported");
-    state.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
+    state2.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
     if (!(renderTarget.depthTexture && renderTarget.depthTexture.isDepthTexture)) {
       throw new Error("renderTarget.depthTexture must be an instance of THREE.DepthTexture");
     }
@@ -94949,17 +95487,17 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       if (isCube) {
         renderTargetProperties.__webglDepthbuffer = [];
         for (let i = 0; i < 6; i++) {
-          state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer[i]);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer[i]);
           renderTargetProperties.__webglDepthbuffer[i] = _gl.createRenderbuffer();
           setupRenderBufferStorage(renderTargetProperties.__webglDepthbuffer[i], renderTarget, false);
         }
       } else {
-        state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
+        state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
         renderTargetProperties.__webglDepthbuffer = _gl.createRenderbuffer();
         setupRenderBufferStorage(renderTargetProperties.__webglDepthbuffer, renderTarget, false);
       }
     }
-    state.bindFramebuffer(_gl.FRAMEBUFFER, null);
+    state2.bindFramebuffer(_gl.FRAMEBUFFER, null);
   }
   function rebindTextures(renderTarget, colorTexture, depthTexture) {
     const renderTargetProperties = properties.get(renderTarget);
@@ -95024,7 +95562,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
         const textures = isMultipleRenderTargets ? texture : [texture];
         renderTargetProperties.__webglMultisampledFramebuffer = _gl.createFramebuffer();
         renderTargetProperties.__webglColorRenderbuffer = [];
-        state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
+        state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
         for (let i = 0; i < textures.length; i++) {
           const texture2 = textures[i];
           renderTargetProperties.__webglColorRenderbuffer[i] = _gl.createRenderbuffer();
@@ -95041,11 +95579,11 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
           renderTargetProperties.__webglDepthRenderbuffer = _gl.createRenderbuffer();
           setupRenderBufferStorage(renderTargetProperties.__webglDepthRenderbuffer, renderTarget, true);
         }
-        state.bindFramebuffer(_gl.FRAMEBUFFER, null);
+        state2.bindFramebuffer(_gl.FRAMEBUFFER, null);
       }
     }
     if (isCube) {
-      state.bindTexture(_gl.TEXTURE_CUBE_MAP, textureProperties.__webglTexture);
+      state2.bindTexture(_gl.TEXTURE_CUBE_MAP, textureProperties.__webglTexture);
       setTextureParameters(_gl.TEXTURE_CUBE_MAP, texture, supportsMips);
       for (let i = 0; i < 6; i++) {
         if (isWebGL2 && texture.mipmaps && texture.mipmaps.length > 0) {
@@ -95059,20 +95597,20 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       if (textureNeedsGenerateMipmaps(texture, supportsMips)) {
         generateMipmap(_gl.TEXTURE_CUBE_MAP);
       }
-      state.unbindTexture();
+      state2.unbindTexture();
     } else if (isMultipleRenderTargets) {
       const textures = renderTarget.texture;
       for (let i = 0, il = textures.length; i < il; i++) {
         const attachment = textures[i];
         const attachmentProperties = properties.get(attachment);
-        state.bindTexture(_gl.TEXTURE_2D, attachmentProperties.__webglTexture);
+        state2.bindTexture(_gl.TEXTURE_2D, attachmentProperties.__webglTexture);
         setTextureParameters(_gl.TEXTURE_2D, attachment, supportsMips);
         setupFrameBufferTexture(renderTargetProperties.__webglFramebuffer, renderTarget, attachment, _gl.COLOR_ATTACHMENT0 + i, _gl.TEXTURE_2D, 0);
         if (textureNeedsGenerateMipmaps(attachment, supportsMips)) {
           generateMipmap(_gl.TEXTURE_2D);
         }
       }
-      state.unbindTexture();
+      state2.unbindTexture();
     } else {
       let glTextureType = _gl.TEXTURE_2D;
       if (renderTarget.isWebGL3DRenderTarget || renderTarget.isWebGLArrayRenderTarget) {
@@ -95082,7 +95620,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
           console.error("THREE.WebGLTextures: THREE.Data3DTexture and THREE.DataArrayTexture only supported with WebGL2.");
         }
       }
-      state.bindTexture(glTextureType, textureProperties.__webglTexture);
+      state2.bindTexture(glTextureType, textureProperties.__webglTexture);
       setTextureParameters(glTextureType, texture, supportsMips);
       if (isWebGL2 && texture.mipmaps && texture.mipmaps.length > 0) {
         for (let level = 0; level < texture.mipmaps.length; level++) {
@@ -95094,7 +95632,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       if (textureNeedsGenerateMipmaps(texture, supportsMips)) {
         generateMipmap(glTextureType);
       }
-      state.unbindTexture();
+      state2.unbindTexture();
     }
     if (renderTarget.depthBuffer) {
       setupDepthRenderbuffer(renderTarget);
@@ -95108,9 +95646,9 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       if (textureNeedsGenerateMipmaps(texture, supportsMips)) {
         const target = renderTarget.isWebGLCubeRenderTarget ? _gl.TEXTURE_CUBE_MAP : _gl.TEXTURE_2D;
         const webglTexture = properties.get(texture).__webglTexture;
-        state.bindTexture(target, webglTexture);
+        state2.bindTexture(target, webglTexture);
         generateMipmap(target);
-        state.unbindTexture();
+        state2.unbindTexture();
       }
     }
   }
@@ -95126,14 +95664,14 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
       const isMultipleRenderTargets = renderTarget.isWebGLMultipleRenderTargets === true;
       if (isMultipleRenderTargets) {
         for (let i = 0; i < textures.length; i++) {
-          state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
           _gl.framebufferRenderbuffer(_gl.FRAMEBUFFER, _gl.COLOR_ATTACHMENT0 + i, _gl.RENDERBUFFER, null);
-          state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
           _gl.framebufferTexture2D(_gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0 + i, _gl.TEXTURE_2D, null, 0);
         }
       }
-      state.bindFramebuffer(_gl.READ_FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
-      state.bindFramebuffer(_gl.DRAW_FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
+      state2.bindFramebuffer(_gl.READ_FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
+      state2.bindFramebuffer(_gl.DRAW_FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
       for (let i = 0; i < textures.length; i++) {
         invalidationArray.push(_gl.COLOR_ATTACHMENT0 + i);
         if (renderTarget.depthBuffer) {
@@ -95160,18 +95698,18 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
           _gl.invalidateFramebuffer(_gl.READ_FRAMEBUFFER, invalidationArray);
         }
       }
-      state.bindFramebuffer(_gl.READ_FRAMEBUFFER, null);
-      state.bindFramebuffer(_gl.DRAW_FRAMEBUFFER, null);
+      state2.bindFramebuffer(_gl.READ_FRAMEBUFFER, null);
+      state2.bindFramebuffer(_gl.DRAW_FRAMEBUFFER, null);
       if (isMultipleRenderTargets) {
         for (let i = 0; i < textures.length; i++) {
-          state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
           _gl.framebufferRenderbuffer(_gl.FRAMEBUFFER, _gl.COLOR_ATTACHMENT0 + i, _gl.RENDERBUFFER, renderTargetProperties.__webglColorRenderbuffer[i]);
           const webglTexture = properties.get(textures[i]).__webglTexture;
-          state.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, renderTargetProperties.__webglFramebuffer);
           _gl.framebufferTexture2D(_gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0 + i, _gl.TEXTURE_2D, webglTexture, 0);
         }
       }
-      state.bindFramebuffer(_gl.DRAW_FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
+      state2.bindFramebuffer(_gl.DRAW_FRAMEBUFFER, renderTargetProperties.__webglMultisampledFramebuffer);
     }
   }
   function getRenderTargetSamples(renderTarget) {
@@ -96302,14 +96840,14 @@ function WebGLMaterials(renderer, properties) {
     refreshMaterialUniforms
   };
 }
-function WebGLUniformsGroups(gl, info, capabilities, state) {
+function WebGLUniformsGroups(gl, info, capabilities, state2) {
   let buffers = {};
   let updateList = {};
   let allocatedBindingPoints = [];
   const maxBindingPoints = capabilities.isWebGL2 ? gl.getParameter(gl.MAX_UNIFORM_BUFFER_BINDINGS) : 0;
   function bind(uniformsGroup, program) {
     const webglProgram = program.program;
-    state.uniformBlockBinding(uniformsGroup, webglProgram);
+    state2.uniformBlockBinding(uniformsGroup, webglProgram);
   }
   function update(uniformsGroup, program) {
     let buffer = buffers[uniformsGroup.id];
@@ -96320,7 +96858,7 @@ function WebGLUniformsGroups(gl, info, capabilities, state) {
       uniformsGroup.addEventListener("dispose", onUniformsGroupsDispose);
     }
     const webglProgram = program.program;
-    state.updateUBOMapping(uniformsGroup, webglProgram);
+    state2.updateUBOMapping(uniformsGroup, webglProgram);
     const frame = info.render.frame;
     if (updateList[uniformsGroup.id] !== frame) {
       updateBufferData(uniformsGroup);
@@ -96633,7 +97171,7 @@ var WebGLRenderer = class {
       console.error("THREE.WebGLRenderer: " + error.message);
       throw error;
     }
-    let extensions, capabilities, state, info;
+    let extensions, capabilities, state2, info;
     let properties, textures, cubemaps, cubeuvmaps, attributes2, geometries, objects;
     let programCache, materials, renderLists, renderStates, clipping, shadowMap;
     let background, morphtargets, bufferRenderer, indexedBufferRenderer;
@@ -96643,10 +97181,10 @@ var WebGLRenderer = class {
       capabilities = new WebGLCapabilities(_gl, extensions, parameters);
       extensions.init(capabilities);
       utils = new WebGLUtils(_gl, extensions, capabilities);
-      state = new WebGLState(_gl, extensions, capabilities);
+      state2 = new WebGLState(_gl, extensions, capabilities);
       info = new WebGLInfo(_gl);
       properties = new WebGLProperties();
-      textures = new WebGLTextures(_gl, extensions, state, properties, capabilities, utils, info);
+      textures = new WebGLTextures(_gl, extensions, state2, properties, capabilities, utils, info);
       cubemaps = new WebGLCubeMaps(_this);
       cubeuvmaps = new WebGLCubeUVMaps(_this);
       attributes2 = new WebGLAttributes(_gl, capabilities);
@@ -96659,9 +97197,9 @@ var WebGLRenderer = class {
       materials = new WebGLMaterials(_this, properties);
       renderLists = new WebGLRenderLists();
       renderStates = new WebGLRenderStates(extensions, capabilities);
-      background = new WebGLBackground(_this, cubemaps, cubeuvmaps, state, objects, _alpha, premultipliedAlpha);
+      background = new WebGLBackground(_this, cubemaps, cubeuvmaps, state2, objects, _alpha, premultipliedAlpha);
       shadowMap = new WebGLShadowMap(_this, objects, capabilities);
-      uniformsGroups = new WebGLUniformsGroups(_gl, info, capabilities, state);
+      uniformsGroups = new WebGLUniformsGroups(_gl, info, capabilities, state2);
       bufferRenderer = new WebGLBufferRenderer(_gl, extensions, info, capabilities);
       indexedBufferRenderer = new WebGLIndexedBufferRenderer(_gl, extensions, info, capabilities);
       info.programs = programCache.programs;
@@ -96670,7 +97208,7 @@ var WebGLRenderer = class {
       _this.properties = properties;
       _this.renderLists = renderLists;
       _this.shadowMap = shadowMap;
-      _this.state = state;
+      _this.state = state2;
       _this.info = info;
     }
     initGLContext();
@@ -96739,7 +97277,7 @@ var WebGLRenderer = class {
       } else {
         _viewport.set(x2, y2, width, height);
       }
-      state.viewport(_currentViewport.copy(_viewport).multiplyScalar(_pixelRatio).floor());
+      state2.viewport(_currentViewport.copy(_viewport).multiplyScalar(_pixelRatio).floor());
     };
     this.getScissor = function(target) {
       return target.copy(_scissor);
@@ -96750,13 +97288,13 @@ var WebGLRenderer = class {
       } else {
         _scissor.set(x2, y2, width, height);
       }
-      state.scissor(_currentScissor.copy(_scissor).multiplyScalar(_pixelRatio).floor());
+      state2.scissor(_currentScissor.copy(_scissor).multiplyScalar(_pixelRatio).floor());
     };
     this.getScissorTest = function() {
       return _scissorTest;
     };
     this.setScissorTest = function(boolean3) {
-      state.setScissorTest(_scissorTest = boolean3);
+      state2.setScissorTest(_scissorTest = boolean3);
     };
     this.setOpaqueSort = function(method4) {
       _opaqueSort = method4;
@@ -96894,7 +97432,7 @@ var WebGLRenderer = class {
       if (scene === null) scene = _emptyScene;
       const frontFaceCW = object4.isMesh && object4.matrixWorld.determinant() < 0;
       const program = setProgram(camera, scene, geometry, material, object4);
-      state.setMaterial(material, frontFaceCW);
+      state2.setMaterial(material, frontFaceCW);
       let index2 = geometry.index;
       let rangeFactor = 1;
       if (material.wireframe === true) {
@@ -96929,7 +97467,7 @@ var WebGLRenderer = class {
       }
       if (object4.isMesh) {
         if (material.wireframe === true) {
-          state.setLineWidth(material.wireframeLinewidth * getTargetPixelRatio());
+          state2.setLineWidth(material.wireframeLinewidth * getTargetPixelRatio());
           renderer.setMode(_gl.LINES);
         } else {
           renderer.setMode(_gl.TRIANGLES);
@@ -96937,7 +97475,7 @@ var WebGLRenderer = class {
       } else if (object4.isLine) {
         let lineWidth = material.linewidth;
         if (lineWidth === void 0) lineWidth = 1;
-        state.setLineWidth(lineWidth * getTargetPixelRatio());
+        state2.setLineWidth(lineWidth * getTargetPixelRatio());
         if (object4.isLineSegments) {
           renderer.setMode(_gl.LINES);
         } else if (object4.isLineLoop) {
@@ -97194,14 +97732,14 @@ var WebGLRenderer = class {
       currentRenderState.setupLightsView(camera);
       if (_clippingEnabled === true) clipping.setGlobalState(_this.clippingPlanes, camera);
       if (transmissiveObjects.length > 0) renderTransmissionPass(opaqueObjects, transmissiveObjects, scene, camera);
-      if (viewport) state.viewport(_currentViewport.copy(viewport));
+      if (viewport) state2.viewport(_currentViewport.copy(viewport));
       if (opaqueObjects.length > 0) renderObjects(opaqueObjects, scene, camera);
       if (transmissiveObjects.length > 0) renderObjects(transmissiveObjects, scene, camera);
       if (transparentObjects.length > 0) renderObjects(transparentObjects, scene, camera);
-      state.buffers.depth.setTest(true);
-      state.buffers.depth.setMask(true);
-      state.buffers.color.setMask(true);
-      state.setPolygonOffset(false);
+      state2.buffers.depth.setTest(true);
+      state2.buffers.depth.setMask(true);
+      state2.buffers.color.setMask(true);
+      state2.setPolygonOffset(false);
     }
     function renderTransmissionPass(opaqueObjects, transmissiveObjects, scene, camera) {
       const overrideMaterial = scene.isScene === true ? scene.overrideMaterial : null;
@@ -97460,7 +97998,7 @@ var WebGLRenderer = class {
       let refreshMaterial = false;
       let refreshLights = false;
       const p_uniforms = program.getUniforms(), m_uniforms = materialProperties.uniforms;
-      if (state.useProgram(program.program)) {
+      if (state2.useProgram(program.program)) {
         refreshProgram = true;
         refreshMaterial = true;
         refreshLights = true;
@@ -97611,7 +98149,7 @@ var WebGLRenderer = class {
       if (renderTarget) {
         const renderTargetProperties = properties.get(renderTarget);
         if (renderTargetProperties.__useDefaultFramebuffer !== void 0) {
-          state.bindFramebuffer(_gl.FRAMEBUFFER, null);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, null);
           useDefaultFramebuffer = false;
         } else if (renderTargetProperties.__webglFramebuffer === void 0) {
           textures.setupRenderTarget(renderTarget);
@@ -97647,13 +98185,13 @@ var WebGLRenderer = class {
         _currentScissor.copy(_scissor).multiplyScalar(_pixelRatio).floor();
         _currentScissorTest = _scissorTest;
       }
-      const framebufferBound = state.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
+      const framebufferBound = state2.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
       if (framebufferBound && capabilities.drawBuffers && useDefaultFramebuffer) {
-        state.drawBuffers(renderTarget, framebuffer);
+        state2.drawBuffers(renderTarget, framebuffer);
       }
-      state.viewport(_currentViewport);
-      state.scissor(_currentScissor);
-      state.setScissorTest(_currentScissorTest);
+      state2.viewport(_currentViewport);
+      state2.scissor(_currentScissor);
+      state2.setScissorTest(_currentScissorTest);
       if (isCube) {
         const textureProperties = properties.get(renderTarget.texture);
         _gl.framebufferTexture2D(_gl.FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.TEXTURE_CUBE_MAP_POSITIVE_X + activeCubeFace, textureProperties.__webglTexture, activeMipmapLevel);
@@ -97674,7 +98212,7 @@ var WebGLRenderer = class {
         framebuffer = framebuffer[activeCubeFaceIndex];
       }
       if (framebuffer) {
-        state.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
+        state2.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer);
         try {
           const texture = renderTarget.texture;
           const textureFormat = texture.format;
@@ -97695,7 +98233,7 @@ var WebGLRenderer = class {
           }
         } finally {
           const framebuffer2 = _currentRenderTarget !== null ? properties.get(_currentRenderTarget).__webglFramebuffer : null;
-          state.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer2);
+          state2.bindFramebuffer(_gl.FRAMEBUFFER, framebuffer2);
         }
       }
     };
@@ -97705,7 +98243,7 @@ var WebGLRenderer = class {
       const height = Math.floor(texture.image.height * levelScale);
       textures.setTexture2D(texture, 0);
       _gl.copyTexSubImage2D(_gl.TEXTURE_2D, level, 0, 0, position3.x, position3.y, width, height);
-      state.unbindTexture();
+      state2.unbindTexture();
     };
     this.copyTextureToTexture = function(position3, srcTexture, dstTexture, level = 0) {
       const width = srcTexture.image.width;
@@ -97726,7 +98264,7 @@ var WebGLRenderer = class {
         }
       }
       if (level === 0 && dstTexture.generateMipmaps) _gl.generateMipmap(_gl.TEXTURE_2D);
-      state.unbindTexture();
+      state2.unbindTexture();
     };
     this.copyTextureToTexture3D = function(sourceBox, position3, srcTexture, dstTexture, level = 0) {
       if (_this.isWebGL1Renderer) {
@@ -97779,7 +98317,7 @@ var WebGLRenderer = class {
       _gl.pixelStorei(_gl.UNPACK_SKIP_ROWS, unpackSkipRows);
       _gl.pixelStorei(_gl.UNPACK_SKIP_IMAGES, unpackSkipImages);
       if (level === 0 && dstTexture.generateMipmaps) _gl.generateMipmap(glTarget);
-      state.unbindTexture();
+      state2.unbindTexture();
     };
     this.initTexture = function(texture) {
       if (texture.isCubeTexture) {
@@ -97791,13 +98329,13 @@ var WebGLRenderer = class {
       } else {
         textures.setTexture2D(texture, 0);
       }
-      state.unbindTexture();
+      state2.unbindTexture();
     };
     this.resetState = function() {
       _currentActiveCubeFace = 0;
       _currentActiveMipmapLevel = 0;
       _currentRenderTarget = null;
-      state.reset();
+      state2.reset();
       bindingStates.reset();
     };
     if (typeof __THREE_DEVTOOLS__ !== "undefined") {
@@ -99617,7 +100155,7 @@ var OrbitControls = class extends EventDispatcher {
       scope.object.updateProjectionMatrix();
       scope.dispatchEvent(_changeEvent);
       scope.update();
-      state = STATE.NONE;
+      state2 = STATE.NONE;
     };
     this.update = (function() {
       const offset3 = new Vector3();
@@ -99632,7 +100170,7 @@ var OrbitControls = class extends EventDispatcher {
         offset3.copy(position3).sub(scope.target);
         offset3.applyQuaternion(quat);
         spherical.setFromVector3(offset3);
-        if (scope.autoRotate && state === STATE.NONE) {
+        if (scope.autoRotate && state2 === STATE.NONE) {
           rotateLeft(getAutoRotationAngle(deltaTime));
         }
         if (scope.enableDamping) {
@@ -99760,7 +100298,7 @@ var OrbitControls = class extends EventDispatcher {
       TOUCH_DOLLY_PAN: 5,
       TOUCH_DOLLY_ROTATE: 6
     };
-    let state = STATE.NONE;
+    let state2 = STATE.NONE;
     const EPS3 = 1e-6;
     const spherical = new Spherical();
     const sphericalDelta = new Spherical();
@@ -100073,7 +100611,7 @@ var OrbitControls = class extends EventDispatcher {
         scope.domElement.removeEventListener("pointerup", onPointerUp);
       }
       scope.dispatchEvent(_endEvent);
-      state = STATE.NONE;
+      state2 = STATE.NONE;
     }
     function onMouseDown(event) {
       let mouseAction;
@@ -100094,39 +100632,39 @@ var OrbitControls = class extends EventDispatcher {
         case MOUSE.DOLLY:
           if (scope.enableZoom === false) return;
           handleMouseDownDolly(event);
-          state = STATE.DOLLY;
+          state2 = STATE.DOLLY;
           break;
         case MOUSE.ROTATE:
           if (event.ctrlKey || event.metaKey || event.shiftKey) {
             if (scope.enablePan === false) return;
             handleMouseDownPan(event);
-            state = STATE.PAN;
+            state2 = STATE.PAN;
           } else {
             if (scope.enableRotate === false) return;
             handleMouseDownRotate(event);
-            state = STATE.ROTATE;
+            state2 = STATE.ROTATE;
           }
           break;
         case MOUSE.PAN:
           if (event.ctrlKey || event.metaKey || event.shiftKey) {
             if (scope.enableRotate === false) return;
             handleMouseDownRotate(event);
-            state = STATE.ROTATE;
+            state2 = STATE.ROTATE;
           } else {
             if (scope.enablePan === false) return;
             handleMouseDownPan(event);
-            state = STATE.PAN;
+            state2 = STATE.PAN;
           }
           break;
         default:
-          state = STATE.NONE;
+          state2 = STATE.NONE;
       }
-      if (state !== STATE.NONE) {
+      if (state2 !== STATE.NONE) {
         scope.dispatchEvent(_startEvent);
       }
     }
     function onMouseMove(event) {
-      switch (state) {
+      switch (state2) {
         case STATE.ROTATE:
           if (scope.enableRotate === false) return;
           handleMouseMoveRotate(event);
@@ -100142,7 +100680,7 @@ var OrbitControls = class extends EventDispatcher {
       }
     }
     function onMouseWheel(event) {
-      if (scope.enabled === false || scope.enableZoom === false || state !== STATE.NONE) return;
+      if (scope.enabled === false || scope.enableZoom === false || state2 !== STATE.NONE) return;
       event.preventDefault();
       scope.dispatchEvent(_startEvent);
       handleMouseWheel(customWheelEvent(event));
@@ -100192,15 +100730,15 @@ var OrbitControls = class extends EventDispatcher {
             case TOUCH.ROTATE:
               if (scope.enableRotate === false) return;
               handleTouchStartRotate(event);
-              state = STATE.TOUCH_ROTATE;
+              state2 = STATE.TOUCH_ROTATE;
               break;
             case TOUCH.PAN:
               if (scope.enablePan === false) return;
               handleTouchStartPan(event);
-              state = STATE.TOUCH_PAN;
+              state2 = STATE.TOUCH_PAN;
               break;
             default:
-              state = STATE.NONE;
+              state2 = STATE.NONE;
           }
           break;
         case 2:
@@ -100208,27 +100746,27 @@ var OrbitControls = class extends EventDispatcher {
             case TOUCH.DOLLY_PAN:
               if (scope.enableZoom === false && scope.enablePan === false) return;
               handleTouchStartDollyPan(event);
-              state = STATE.TOUCH_DOLLY_PAN;
+              state2 = STATE.TOUCH_DOLLY_PAN;
               break;
             case TOUCH.DOLLY_ROTATE:
               if (scope.enableZoom === false && scope.enableRotate === false) return;
               handleTouchStartDollyRotate(event);
-              state = STATE.TOUCH_DOLLY_ROTATE;
+              state2 = STATE.TOUCH_DOLLY_ROTATE;
               break;
             default:
-              state = STATE.NONE;
+              state2 = STATE.NONE;
           }
           break;
         default:
-          state = STATE.NONE;
+          state2 = STATE.NONE;
       }
-      if (state !== STATE.NONE) {
+      if (state2 !== STATE.NONE) {
         scope.dispatchEvent(_startEvent);
       }
     }
     function onTouchMove(event) {
       trackPointer(event);
-      switch (state) {
+      switch (state2) {
         case STATE.TOUCH_ROTATE:
           if (scope.enableRotate === false) return;
           handleTouchMoveRotate(event);
@@ -100250,7 +100788,7 @@ var OrbitControls = class extends EventDispatcher {
           scope.update();
           break;
         default:
-          state = STATE.NONE;
+          state2 = STATE.NONE;
       }
     }
     function onContextMenu(event) {
@@ -100587,36 +101125,36 @@ function disposeObject3D(obj) {
   });
 }
 var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, sourcePath, active = true }) => {
-  const mountRef = (0, import_react169.useRef)(null);
-  const activeRef = (0, import_react169.useRef)(active);
+  const mountRef = (0, import_react170.useRef)(null);
+  const activeRef = (0, import_react170.useRef)(active);
   activeRef.current = active;
-  const [files, setFiles] = (0, import_react169.useState)(() => inlineScene ? [inlineLabel || "\u7ED3\u6784"] : []);
-  const [activeFile, setActiveFile] = (0, import_react169.useState)(() => inlineScene ? inlineLabel || "\u7ED3\u6784" : "");
-  const [structure, setStructure] = (0, import_react169.useState)(() => inlineScene ? structureSceneToViewerStructure(inlineScene) : null);
-  const [loading, setLoading] = (0, import_react169.useState)(!inlineScene);
-  const [error, setError] = (0, import_react169.useState)(null);
-  const [renderError, setRenderError] = (0, import_react169.useState)(null);
-  const [showBonds, setShowBonds] = (0, import_react169.useState)(true);
-  const [showCell, setShowCell] = (0, import_react169.useState)(true);
-  const [displayStyle, setDisplayStyle] = (0, import_react169.useState)("ball-stick");
-  const [showPeriodicImages, setShowPeriodicImages] = (0, import_react169.useState)(true);
-  const [repeat, setRepeat] = (0, import_react169.useState)([1, 1, 1]);
-  const [atomScale, setAtomScale] = (0, import_react169.useState)(100);
-  const [bondScale, setBondScale] = (0, import_react169.useState)(100);
-  const [backgroundMode, setBackgroundMode] = (0, import_react169.useState)("auto");
-  const [rotationStep, setRotationStep] = (0, import_react169.useState)(15);
-  const [wheelActive, setWheelActive] = (0, import_react169.useState)(false);
-  const [selectedAtoms, setSelectedAtoms] = (0, import_react169.useState)([]);
-  const selectedAtomsRef = (0, import_react169.useRef)([]);
-  const [sceneNonce, setSceneNonce] = (0, import_react169.useState)(0);
-  const lastStructureRef = (0, import_react169.useRef)(null);
-  const skipCameraSaveRef = (0, import_react169.useRef)(false);
-  const settingsRef = (0, import_react169.useRef)({ showBonds, showCell, showPeriodicImages, repeat, atomScale, bondScale, displayStyle, backgroundMode, rotationStep });
+  const [files, setFiles] = (0, import_react170.useState)(() => inlineScene ? [inlineLabel || "\u7ED3\u6784"] : []);
+  const [activeFile, setActiveFile] = (0, import_react170.useState)(() => inlineScene ? inlineLabel || "\u7ED3\u6784" : "");
+  const [structure, setStructure] = (0, import_react170.useState)(() => inlineScene ? structureSceneToViewerStructure(inlineScene) : null);
+  const [loading, setLoading] = (0, import_react170.useState)(!inlineScene);
+  const [error, setError] = (0, import_react170.useState)(null);
+  const [renderError, setRenderError] = (0, import_react170.useState)(null);
+  const [showBonds, setShowBonds] = (0, import_react170.useState)(true);
+  const [showCell, setShowCell] = (0, import_react170.useState)(true);
+  const [displayStyle, setDisplayStyle] = (0, import_react170.useState)("ball-stick");
+  const [showPeriodicImages, setShowPeriodicImages] = (0, import_react170.useState)(true);
+  const [repeat, setRepeat] = (0, import_react170.useState)([1, 1, 1]);
+  const [atomScale, setAtomScale] = (0, import_react170.useState)(100);
+  const [bondScale, setBondScale] = (0, import_react170.useState)(100);
+  const [backgroundMode, setBackgroundMode] = (0, import_react170.useState)("auto");
+  const [rotationStep, setRotationStep] = (0, import_react170.useState)(15);
+  const [wheelActive, setWheelActive] = (0, import_react170.useState)(false);
+  const [selectedAtoms, setSelectedAtoms] = (0, import_react170.useState)([]);
+  const selectedAtomsRef = (0, import_react170.useRef)([]);
+  const [sceneNonce, setSceneNonce] = (0, import_react170.useState)(0);
+  const lastStructureRef = (0, import_react170.useRef)(null);
+  const skipCameraSaveRef = (0, import_react170.useRef)(false);
+  const settingsRef = (0, import_react170.useRef)({ showBonds, showCell, showPeriodicImages, repeat, atomScale, bondScale, displayStyle, backgroundMode, rotationStep });
   settingsRef.current = { showBonds, showCell, showPeriodicImages, repeat, atomScale, bondScale, displayStyle, backgroundMode, rotationStep };
-  const applySettingsRef = (0, import_react169.useRef)(null);
-  const exportImageRef = (0, import_react169.useRef)(null);
-  const orientRef = (0, import_react169.useRef)(null);
-  (0, import_react169.useLayoutEffect)(() => {
+  const applySettingsRef = (0, import_react170.useRef)(null);
+  const exportImageRef = (0, import_react170.useRef)(null);
+  const orientRef = (0, import_react170.useRef)(null);
+  (0, import_react170.useLayoutEffect)(() => {
     const mount = mountRef.current;
     if (!mount || !active) return;
     setWheelActive(false);
@@ -100928,18 +101466,18 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
     const restoreCamera = () => {
       if (!storedRaw) return false;
       try {
-        const state = JSON.parse(storedRaw);
-        if (state.version !== CAMERA_STORE_VERSION) return false;
-        if (state.interacted !== true) return false;
-        if (!Array.isArray(state.position) || !Array.isArray(state.target)) return false;
-        camera.position.fromArray(state.position);
-        controls.target.fromArray(state.target);
-        if (typeof state.zoom === "number" && Number.isFinite(state.zoom) && state.zoom > 0) {
-          camera.zoom = Math.min(Math.max(state.zoom, 0.01), 1e5);
+        const state2 = JSON.parse(storedRaw);
+        if (state2.version !== CAMERA_STORE_VERSION) return false;
+        if (state2.interacted !== true) return false;
+        if (!Array.isArray(state2.position) || !Array.isArray(state2.target)) return false;
+        camera.position.fromArray(state2.position);
+        controls.target.fromArray(state2.target);
+        if (typeof state2.zoom === "number" && Number.isFinite(state2.zoom) && state2.zoom > 0) {
+          camera.zoom = Math.min(Math.max(state2.zoom, 0.01), 1e5);
           camera.updateProjectionMatrix();
         }
-        if (Array.isArray(state.rotation) && state.rotation.length === 4) {
-          structureGroup.quaternion.fromArray(state.rotation);
+        if (Array.isArray(state2.rotation) && state2.rotation.length === 4) {
+          structureGroup.quaternion.fromArray(state2.rotation);
         }
         controls.update();
         return true;
@@ -100981,31 +101519,31 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
       mount.removeChild(renderer.domElement);
     };
   }, [taskId, activeFile, structure, sceneNonce, active]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     applySettingsRef.current?.();
   }, [showBonds, showCell, showPeriodicImages, atomScale, bondScale, displayStyle, backgroundMode]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     applySettingsRef.current?.(true);
   }, [repeat]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     selectedAtomsRef.current = [];
     setSelectedAtoms([]);
   }, [taskId, activeFile, inlineScene]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     if (structure && effectiveRepeat(structure, repeat) !== repeat) {
       selectedAtomsRef.current = [];
       setSelectedAtoms([]);
       setRepeat([1, 1, 1]);
     }
   }, [structure, repeat]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     if (!showPeriodicImages && selectedAtomsRef.current.some((atom) => atom.offset.some((value, axis) => value < 0 || value >= repeat[axis]))) {
       selectedAtomsRef.current = [];
       setSelectedAtoms([]);
       applySettingsRef.current?.();
     }
   }, [showPeriodicImages, structure, repeat]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     if (inlineScene) {
       const label = inlineLabel || "\u7ED3\u6784";
       setFiles([label]);
@@ -101023,8 +101561,8 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
       if (cancelled) return;
       setFiles(fileList);
       const names = fileList.map((f) => f.toUpperCase());
-      const initial2 = names.includes("CONTCAR") ? fileList[names.indexOf("CONTCAR")] : names.includes("POSCAR") ? fileList[names.indexOf("POSCAR")] : fileList[0] || "";
-      setActiveFile(initial2);
+      const initial = names.includes("CONTCAR") ? fileList[names.indexOf("CONTCAR")] : names.includes("POSCAR") ? fileList[names.indexOf("POSCAR")] : fileList[0] || "";
+      setActiveFile(initial);
     }).catch((err) => {
       if (!cancelled) setError(String(err?.message || err));
     }).finally(() => {
@@ -101034,7 +101572,7 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
       cancelled = true;
     };
   }, [taskId, inlineScene, inlineLabel]);
-  (0, import_react169.useEffect)(() => {
+  (0, import_react170.useEffect)(() => {
     if (!activeFile || inlineScene || taskId === void 0) return;
     let cancelled = false;
     setLoading(true);
@@ -101053,7 +101591,7 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
       cancelled = true;
     };
   }, [taskId, activeFile, inlineScene]);
-  const handleResetView = (0, import_react169.useCallback)(() => {
+  const handleResetView = (0, import_react170.useCallback)(() => {
     skipCameraSaveRef.current = true;
     const key = `${taskId ?? inlineLabel}:${activeFile}:${repeat.join("x")}`;
     try {
@@ -101062,20 +101600,20 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
     }
     setSceneNonce((n) => n + 1);
   }, [taskId, inlineLabel, activeFile, repeat]);
-  const latticeText = (0, import_react169.useMemo)(() => {
+  const latticeText = (0, import_react170.useMemo)(() => {
     const lattice = structure ? supercellLattice(structure.lattice, effectiveRepeat(structure, repeat)) : void 0;
     if (!lattice || lattice.length < 3) return "cell: -";
     const lengths = lattice.map((v) => vectorLength(v));
     return `cell: a=${lengths[0]?.toFixed(3)} b=${lengths[1]?.toFixed(3)} c=${lengths[2]?.toFixed(3)}`;
   }, [structure, repeat]);
-  const summaryText = (0, import_react169.useMemo)(() => {
+  const summaryText = (0, import_react170.useMemo)(() => {
     const summary = structure?.scene?.summary;
     if (!summary) return "summary: -";
     const spaceGroup = summary.space_group ? `${summary.space_group}${summary.space_group_number ? ` #${summary.space_group_number}` : ""}` : "SG -";
     const bonding = summary.bond_algorithm ? `bonding ${summary.bond_algorithm}` : "bonding off";
     return `${summary.formula || "-"} | ${spaceGroup} | ${bonding}`;
   }, [structure]);
-  const measurement = (0, import_react169.useMemo)(() => {
+  const measurement = (0, import_react170.useMemo)(() => {
     if (!selectedAtoms.length) return "";
     const atomName = (atom) => `${atom.element}${atom.siteIndex + 1}${atom.offset.some(Boolean) ? ` [${atom.offset.join(",")}]` : ""}`;
     const first = selectedAtoms[0];
@@ -101083,7 +101621,7 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
     const second2 = selectedAtoms[1];
     return `${atomName(first)} \u2014 ${atomName(second2)} \xB7 ${Math.hypot(...first.position.map((value, index2) => value - second2.position[index2])).toFixed(3)} \xC5`;
   }, [selectedAtoms]);
-  const displayScene = (0, import_react169.useMemo)(() => structure ? expandStructure(structure, effectiveRepeat(structure, repeat), showPeriodicImages) : null, [structure, repeat, showPeriodicImages]);
+  const displayScene = (0, import_react170.useMemo)(() => structure ? expandStructure(structure, effectiveRepeat(structure, repeat), showPeriodicImages) : null, [structure, repeat, showPeriodicImages]);
   const hasPeriodicImages = structure?.scene?.atoms.some((atom) => atom.is_periodic_image) ?? false;
   const displayBudget = (structure?.num_atoms ?? 0) + (structure?.bonds?.length ?? 0);
   const settingsPanel = /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { width: 250, display: "grid", gap: 11, fontSize: 12 }, children: [
@@ -101239,7 +101777,7 @@ var StructureViewer = ({ taskId, rootPath, relPath, inlineScene, inlineLabel, so
 var StructureViewer_default = StructureViewer;
 
 // src/client/FileList.tsx
-var import_react170 = require("react");
+var import_react171 = require("react");
 init_api();
 var import_jsx_runtime7 = require("react/jsx-runtime");
 var { Text: Text4 } = typography_default;
@@ -101289,17 +101827,17 @@ function isTextFile(ext, name) {
   return textExts.includes(ext.toUpperCase()) || standardTextNames.has(upperName) || Boolean(ext && ext.length <= 5);
 }
 var FileList = ({ taskId, rootPath, relPath }) => {
-  const [files, setFiles] = (0, import_react170.useState)([]);
-  const [dirs, setDirs] = (0, import_react170.useState)([]);
-  const [loading, setLoading] = (0, import_react170.useState)(true);
-  const [previewOpen, setPreviewOpen] = (0, import_react170.useState)(false);
-  const [previewName, setPreviewName] = (0, import_react170.useState)("");
-  const [previewContent, setPreviewContent] = (0, import_react170.useState)("");
-  const [previewLoading, setPreviewLoading] = (0, import_react170.useState)(false);
-  const [previewTruncated, setPreviewTruncated] = (0, import_react170.useState)(false);
-  const [previewMeta, setPreviewMeta] = (0, import_react170.useState)(null);
-  const previewCache = (0, import_react170.useRef)(/* @__PURE__ */ new Map());
-  (0, import_react170.useEffect)(() => {
+  const [files, setFiles] = (0, import_react171.useState)([]);
+  const [dirs, setDirs] = (0, import_react171.useState)([]);
+  const [loading, setLoading] = (0, import_react171.useState)(true);
+  const [previewOpen, setPreviewOpen] = (0, import_react171.useState)(false);
+  const [previewName, setPreviewName] = (0, import_react171.useState)("");
+  const [previewContent, setPreviewContent] = (0, import_react171.useState)("");
+  const [previewLoading, setPreviewLoading] = (0, import_react171.useState)(false);
+  const [previewTruncated, setPreviewTruncated] = (0, import_react171.useState)(false);
+  const [previewMeta, setPreviewMeta] = (0, import_react171.useState)(null);
+  const previewCache = (0, import_react171.useRef)(/* @__PURE__ */ new Map());
+  (0, import_react171.useEffect)(() => {
     previewCache.current.clear();
     setLoading(true);
     fetchTaskFiles(taskId).then((data) => {
@@ -101310,7 +101848,7 @@ var FileList = ({ taskId, rootPath, relPath }) => {
       setDirs([]);
     }).finally(() => setLoading(false));
   }, [taskId]);
-  const loadPreview = (0, import_react170.useCallback)(async (name, offset3) => {
+  const loadPreview = (0, import_react171.useCallback)(async (name, offset3) => {
     const key = `${name}:${offset3 ?? "tail"}`;
     const cached2 = previewCache.current.get(key);
     if (cached2) {
@@ -101333,7 +101871,7 @@ var FileList = ({ taskId, rootPath, relPath }) => {
       setPreviewLoading(false);
     }
   }, [taskId]);
-  const handleFileClick = (0, import_react170.useCallback)(async (f) => {
+  const handleFileClick = (0, import_react171.useCallback)(async (f) => {
     if (!isTextFile(f.ext, f.name)) return;
     setPreviewName(f.name);
     setPreviewOpen(true);
@@ -101521,32 +102059,32 @@ function BuildPreviewDetail({ detail }) {
   const status = result?.errors?.length ? "\u9519\u8BEF" : detail.phase === "done" && result?.wrote ? "\u5DF2\u5199\u5165" : result?.warnings?.length ? "\u9700\u6CE8\u610F" : detail.phase === "building" ? "\u6784\u5EFA\u4E2D" : "\u53EF\u6784\u5EFA";
   const target = projectRoot ? absoluteTaskPath(projectRoot, task.dir || ".") : task.dir || "\u672A\u6307\u5B9A";
   const crumbs = toPosix(task.dir || ".").split("/").filter((part) => part && part !== ".");
-  const share = (0, import_react171.useMemo)(() => buildShareIndex(batch, projectRoot), [batch, projectRoot]);
-  const summary = (0, import_react171.useMemo)(() => summarizeBatch(batch, projectRoot), [batch, projectRoot]);
-  const slots = (0, import_react171.useMemo)(() => describeSlots(task, result, projectRoot, share), [task, result, projectRoot, share]);
+  const share = (0, import_react172.useMemo)(() => buildShareIndex(batch, projectRoot), [batch, projectRoot]);
+  const summary = (0, import_react172.useMemo)(() => summarizeBatch(batch, projectRoot), [batch, projectRoot]);
+  const slots = (0, import_react172.useMemo)(() => describeSlots(task, result, projectRoot, share), [task, result, projectRoot, share]);
   const templateFullRel = task.template ? projectRelative(projectRoot, absoluteTaskPath(projectRoot, task.template)) : "";
   const templateRel = templateFullRel ? shortenPath(templateFullRel) : "";
   const templateShared = templateFullRel ? summary?.templates.find((entry) => entry.rel === templateFullRel)?.count ?? 0 : 0;
-  const [hoverSlot, setHoverSlot] = (0, import_react171.useState)(null);
-  const [pinnedSlot, setPinnedSlot] = (0, import_react171.useState)(null);
-  const [alignOffset, setAlignOffset] = (0, import_react171.useState)(0);
-  const [cardWidth, setCardWidth] = (0, import_react171.useState)(0);
-  const hoverTimer = (0, import_react171.useRef)(null);
-  const cancelHoverClose = (0, import_react171.useCallback)(() => {
+  const [hoverSlot, setHoverSlot] = (0, import_react172.useState)(null);
+  const [pinnedSlot, setPinnedSlot] = (0, import_react172.useState)(null);
+  const [alignOffset, setAlignOffset] = (0, import_react172.useState)(0);
+  const [cardWidth, setCardWidth] = (0, import_react172.useState)(0);
+  const hoverTimer = (0, import_react172.useRef)(null);
+  const cancelHoverClose = (0, import_react172.useCallback)(() => {
     if (hoverTimer.current !== null) {
       window.clearTimeout(hoverTimer.current);
       hoverTimer.current = null;
     }
   }, []);
-  const scheduleHoverClose = (0, import_react171.useCallback)(() => {
+  const scheduleHoverClose = (0, import_react172.useCallback)(() => {
     cancelHoverClose();
     hoverTimer.current = window.setTimeout(() => {
       setHoverSlot(null);
       hoverTimer.current = null;
     }, 200);
   }, [cancelHoverClose]);
-  (0, import_react171.useEffect)(() => () => cancelHoverClose(), [cancelHoverClose]);
-  const openCard = (0, import_react171.useCallback)((slotKey, row, force = false) => {
+  (0, import_react172.useEffect)(() => () => cancelHoverClose(), [cancelHoverClose]);
+  const openCard = (0, import_react172.useCallback)((slotKey, row, force = false) => {
     if (!force && pinnedSlot && pinnedSlot !== slotKey) return;
     const rect = row?.getBoundingClientRect();
     if (rect) {
@@ -101559,11 +102097,11 @@ function BuildPreviewDetail({ detail }) {
     cancelHoverClose();
     setHoverSlot(slotKey);
   }, [cancelHoverClose, pinnedSlot]);
-  (0, import_react171.useEffect)(() => {
+  (0, import_react172.useEffect)(() => {
     setHoverSlot(null);
     setPinnedSlot(null);
   }, [task.dir]);
-  (0, import_react171.useEffect)(() => {
+  (0, import_react172.useEffect)(() => {
     if (!pinnedSlot) return;
     const onPointerDown = (event) => {
       const target2 = event.target;
@@ -101786,71 +102324,12 @@ async function copyText(value) {
   textarea.remove();
   if (!copied) throw new Error("\u6D4F\u89C8\u5668\u672A\u5141\u8BB8\u590D\u5236\u5230\u526A\u8D34\u677F");
 }
-var PanelResizeHandle = ({ onResize: onResize2, getWidth: getWidth2 }) => {
-  const [active, setActive] = import_react171.default.useState(false);
-  const rafRef = import_react171.default.useRef(0);
-  const dragRef = import_react171.default.useRef(null);
-  const stop = () => {
-    if (rafRef.current !== 0) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    dragRef.current = null;
-    setActive(false);
-    document.body.style.userSelect = "";
-    document.removeEventListener("pointermove", onPointerMove);
-    document.removeEventListener("pointerup", stop);
-  };
-  function onPointerMove(ev) {
-    const drag = dragRef.current;
-    if (!drag || !onResize2) return;
-    if (rafRef.current !== 0) return;
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = 0;
-      const delta = drag.startX - ev.clientX;
-      onResize2(drag.startWidth + delta);
-    });
-  }
-  const onPointerDown = (ev) => {
-    ev.preventDefault();
-    if (!onResize2) return;
-    const startWidth = getWidth2 ? getWidth2() : 420;
-    dragRef.current = { startX: ev.clientX, startWidth };
-    setActive(true);
-    document.body.style.userSelect = "none";
-    document.addEventListener("pointermove", onPointerMove);
-    document.addEventListener("pointerup", stop);
-  };
-  import_react171.default.useEffect(() => stop, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
-    "div",
-    {
-      onPointerDown,
-      onDoubleClick: () => onResize2?.(420),
-      style: {
-        position: "absolute",
-        top: 0,
-        bottom: 0,
-        left: 0,
-        width: 12,
-        zIndex: 45,
-        cursor: "col-resize"
-      },
-      children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: {
-        position: "absolute",
-        top: 0,
-        bottom: 0,
-        left: 3,
-        width: 2,
-        background: active ? "var(--dsw-alias-primary,#1677ff)" : "rgba(127,127,127,.45)",
-        transition: "background .15s"
-      } })
-    }
-  );
-};
 function Panel3(props) {
+  const actions = usePanelActions();
   const {
     projectPath,
+    sessionDir,
+    followSession,
     projectId,
     tasks,
     directories,
@@ -101859,65 +102338,79 @@ function Panel3(props) {
     scanError,
     selectedTask,
     selectedBuildTask,
-    buildDryRun,
-    buildModeError,
     viewTab,
     filterStatus,
     filterConverged,
-    searchText,
-    open,
-    workspaceItems
+    searchText
   } = usePanelStore();
-  const [viewMode, setViewMode] = (0, import_react171.useState)("tree");
-  const [workspaceOpen, setWorkspaceOpen] = (0, import_react171.useState)(false);
-  const [listOpen, setListOpen] = (0, import_react171.useState)(false);
-  const [copiedPath, setCopiedPath] = (0, import_react171.useState)("");
-  const [, setInputTargetRevision] = (0, import_react171.useState)(0);
-  const [checkingInput, setCheckingInput] = (0, import_react171.useState)(false);
-  const [inputCheckError, setInputCheckError] = (0, import_react171.useState)("");
-  const [modeActionError, setModeActionError] = (0, import_react171.useState)("");
-  const closeScanRef = (0, import_react171.useRef)(null);
-  const startIncrementalScan = () => {
-    if (!projectPath.trim()) return;
+  const { buildDryRun, buildModeError, workspaceItems, development } = useHostBridge();
+  const [viewMode, setViewMode] = (0, import_react172.useState)("tree");
+  const [workspaceOpen, setWorkspaceOpen] = (0, import_react172.useState)(false);
+  const [listOpen, setListOpen] = (0, import_react172.useState)(false);
+  const [copiedPath, setCopiedPath] = (0, import_react172.useState)("");
+  const [pathDraft, setPathDraft] = (0, import_react172.useState)(projectPath);
+  const [, setInputTargetRevision] = (0, import_react172.useState)(0);
+  const [checkingInput, setCheckingInput] = (0, import_react172.useState)(false);
+  const [inputCheckError, setInputCheckError] = (0, import_react172.useState)("");
+  const [modeActionError, setModeActionError] = (0, import_react172.useState)("");
+  const closeScanRef = (0, import_react172.useRef)(null);
+  (0, import_react172.useEffect)(() => {
+    setPathDraft(projectPath);
+  }, [projectPath]);
+  const startIncrementalScan = (rootPath = projectPath) => {
+    const root = rootPath.trim();
+    if (!root) return;
     closeScanRef.current?.();
     const pendingBatchId = `pending-${Date.now()}`;
-    panelStore.beginIncrementalScan(pendingBatchId);
+    let generation = actions.beginIncrementalScan(pendingBatchId, root);
+    const current = () => actions.getSnapshot().scanGeneration === generation;
     let closeStream = null;
     let started = false;
     let fallbackStarted = false;
     let fallbackTimer = 0;
     const fallbackToCompleteScan = async () => {
-      if (started || fallbackStarted) return;
+      if (started || fallbackStarted || !current()) return;
       fallbackStarted = true;
       closeStream?.();
       try {
-        const data = await scanProject(projectPath.trim());
-        if (data && !data.error) panelStore.applyScan(data);
-        else panelStore.failIncrementalScan(void 0, data?.error);
+        const data = await scanProject(root);
+        if (!current()) return;
+        if (data && !data.error) actions.applyScan(data);
+        else actions.failIncrementalScan(void 0, data?.error);
       } catch (error) {
-        panelStore.failIncrementalScan(void 0, error instanceof Error ? error.message : String(error));
+        if (!current()) return;
+        actions.failIncrementalScan(void 0, error instanceof Error ? error.message : String(error));
       } finally {
-        panelStore.setLoading(false);
+        if (current()) actions.setLoading(false);
         if (closeScanRef.current === closeStream) closeScanRef.current = null;
       }
     };
     try {
-      closeStream = scanProjectEvents(projectPath.trim(), {
+      closeStream = scanProjectEvents(root, {
         onStart: (event) => {
+          if (!current()) {
+            closeStream?.();
+            return;
+          }
           started = true;
           window.clearTimeout(fallbackTimer);
-          panelStore.beginIncrementalScan(event.batchId);
+          generation = actions.beginIncrementalScan(event.batchId, root);
         },
         onEvent: (type5, event) => {
-          panelStore.recordScanEvent(type5, event);
+          if (!current()) {
+            closeStream?.();
+            return;
+          }
+          actions.recordScanEvent(type5, event);
           if (type5 === "scan-complete" || type5 === "scan-failed") {
             closeStream?.();
             if (closeScanRef.current === closeStream) closeScanRef.current = null;
           }
         },
         onError: () => {
+          if (!current()) return;
           if (!started) void fallbackToCompleteScan();
-          else if (panelStore.getSnapshot().scanProgress) panelStore.failIncrementalScan();
+          else if (actions.getSnapshot().scanProgress) actions.failIncrementalScan();
         }
       });
       closeScanRef.current = closeStream;
@@ -101928,11 +102421,23 @@ function Panel3(props) {
       void fallbackToCompleteScan();
     }
   };
-  const handleOpen = startIncrementalScan;
-  const handleRefresh = startIncrementalScan;
-  (0, import_react171.useEffect)(() => () => closeScanRef.current?.(), []);
+  const handleOpen = () => {
+    const root = pathDraft.trim();
+    if (!root) return;
+    if (!sameDirectory(root, projectPath) || !followSession) actions.setManualPath(root);
+    startIncrementalScan(root);
+  };
+  const handleRefresh = () => startIncrementalScan();
+  (0, import_react172.useEffect)(() => () => closeScanRef.current?.(), []);
+  (0, import_react172.useEffect)(() => {
+    if (!props.visible) return;
+    const root = projectPath.trim();
+    if (!root) return;
+    if (sameDirectory(actions.getSnapshot().lastScanRoot, root)) return;
+    startIncrementalScan(root);
+  }, [props.visible, projectPath]);
   const vaspTasks = tasks.filter((t) => t.is_vasp_task !== false);
-  const stats = (0, import_react171.useMemo)(() => ({
+  const stats = (0, import_react172.useMemo)(() => ({
     total: vaspTasks.length,
     NO_OUTPUT_EVIDENCE: vaspTasks.filter((t) => taskStatusCode(t) === "NO_OUTPUT_EVIDENCE").length,
     TASK_COMPLETED: vaspTasks.filter((t) => taskStatusCode(t) === "TASK_COMPLETED").length,
@@ -101947,7 +102452,7 @@ function Panel3(props) {
   const inferredInputProfile = selectedTask ? inputFeatureProfile(selectedTask) : "basic-inputs";
   const activeInputProfile = selectedInputTarget?.profileId ?? inferredInputProfile;
   const inputProfileIsAutomatic = !selectedInputTarget;
-  (0, import_react171.useEffect)(() => {
+  (0, import_react172.useEffect)(() => {
     setCheckingInput(false);
     setInputCheckError("");
   }, [selectedTask?.id]);
@@ -101967,7 +102472,7 @@ function Panel3(props) {
     setInputCheckError("");
     try {
       const result = await checkTaskInputs(selectedTask.id, profileId);
-      panelStore.setTaskInputCheck(selectedTask.id, result.input_check);
+      actions.setTaskInputCheck(selectedTask.id, result.input_check);
     } catch (error) {
       setInputCheckError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -101995,8 +102500,8 @@ function Panel3(props) {
     setInputTargetRevision((revision) => revision + 1);
     void runInputCheck(profileId);
   };
-  const lastVersionRef = (0, import_react171.useRef)(null);
-  (0, import_react171.useEffect)(() => {
+  const lastVersionRef = (0, import_react172.useRef)(null);
+  (0, import_react172.useEffect)(() => {
     if (!projectId || !projectPath.trim()) return;
     let cancelled = false;
     const tick = async () => {
@@ -102008,7 +102513,7 @@ function Panel3(props) {
           if (!closeScanRef.current && lastVersionRef.current !== null && lastVersionRef.current !== body.version) {
             try {
               const data = await scanProject(projectPath.trim());
-              if (data && !data.error) panelStore.applyScan(data, true);
+              if (data && !data.error) actions.applyScan(data, true);
             } catch {
             }
           }
@@ -102025,9 +102530,9 @@ function Panel3(props) {
       window.clearInterval(timer);
     };
   }, [projectId, projectPath]);
-  (0, import_react171.useEffect)(() => {
+  (0, import_react172.useEffect)(() => {
     if (selectedTask && !selectedIsVaspTask && viewTab === "chart") {
-      panelStore.setViewTab("structure");
+      actions.setViewTab("structure");
     }
   }, [selectedTask, selectedIsVaspTask, viewTab]);
   const tabItems = [
@@ -102059,7 +102564,7 @@ function Panel3(props) {
       children: selectedTask ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileList_default, { taskId: selectedTask.id, rootPath: projectPath, relPath: selectedTask.rel_path }) : null
     }
   ];
-  const handleAiAction = (0, import_react171.useCallback)((task, instruction) => {
+  const handleAiAction = (0, import_react172.useCallback)((task, instruction) => {
     const draft = `${buildTaskContext(task, projectPath)}
 
 [\u534F\u4F5C\u8BF7\u6C42]
@@ -102145,7 +102650,7 @@ ${instructions[key]}`);
             "aria-label": "\u641C\u7D22\u4EFB\u52A1",
             prefix: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(SearchOutlined_default2, {}),
             value: searchText,
-            onChange: (e) => panelStore.setSearchText(e.target.value),
+            onChange: (e) => actions.setSearchText(e.target.value),
             allowClear: true,
             style: { flex: 1, minWidth: 0 }
           }
@@ -102160,7 +102665,7 @@ ${instructions[key]}`);
               style: { width: 94 },
               allowClear: true,
               value: filterStatus,
-              onChange: (v) => panelStore.setFilterStatus(v ?? null),
+              onChange: (v) => actions.setFilterStatus(v ?? null),
               options: [
                 { value: "NO_OUTPUT_EVIDENCE", label: "\u672A\u8F93\u51FA" },
                 { value: "TASK_COMPLETED", label: "\u5B8C\u6210" },
@@ -102179,7 +102684,7 @@ ${instructions[key]}`);
               style: { width: 94 },
               allowClear: true,
               value: filterConverged,
-              onChange: (v) => panelStore.setFilterConverged(v ?? null),
+              onChange: (v) => actions.setFilterConverged(v ?? null),
               options: [
                 { value: true, label: "\u6536\u655B" },
                 { value: false, label: "\u672A\u6536\u655B" }
@@ -102204,11 +102709,11 @@ ${instructions[key]}`);
       children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(button_default2, { size: "small", className: "vfp-task-list-trigger", icon: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuOutlined_default2, {}), "aria-expanded": listOpen, children: "\u4EFB\u52A1\u5217\u8868" })
     }
   ) : null;
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "vfp-panel", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PanelResizeHandle, { onResize: props.onResizeWidth, getWidth: props.getPanelWidth }),
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "vfp-panel", "data-dsh-vaspflow-panel": "", children: [
     /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("header", { className: "vfp-panel-header", children: [
       /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "vfp-panel-brand", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { children: "VASP" }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(tooltip_default, { title: followSession ? `\u8DDF\u968F\u4F1A\u8BDD\u76EE\u5F55\uFF1A${sessionDir || "\u672A\u77E5\uFF08\u4F1A\u8BDD\u5C1A\u672A\u62A5\u544A\u76EE\u5F55\uFF09"}` : `\u4E34\u65F6\u76EE\u5F55\uFF1A${pathDraft || "\u672A\u8BBE\u7F6E"}\uFF1B\u4F1A\u8BDD\u76EE\u5F55\uFF1A${sessionDir || "\u672A\u77E5"}`, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "vfp-dir-mode", "data-temporary": followSession ? void 0 : "", children: followSession ? "\u8DDF\u968F\u4F1A\u8BDD" : "\u4E34\u65F6\u76EE\u5F55" }) }),
+        development && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(tag_default, { className: "vfp-dev-tag", bordered: false, children: "\u5F00\u53D1\u6D4B\u8BD5" }),
         hasTree && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "vfp-header-statistics", children: [
           /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: "vfp-stat-total", children: [
             "\u4EFB\u52A1 ",
@@ -102241,7 +102746,7 @@ ${instructions[key]}`);
               "data-status": code,
               "data-count": stats[code],
               "aria-pressed": filterStatus === code,
-              onClick: () => panelStore.setFilterStatus(filterStatus === code ? null : code),
+              onClick: () => actions.setFilterStatus(filterStatus === code ? null : code),
               children: [
                 label,
                 " ",
@@ -102250,10 +102755,20 @@ ${instructions[key]}`);
             },
             code
           )) })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(tooltip_default, { title: open ? "\u6536\u8D77\u9762\u677F" : "\u5C55\u5F00\u9762\u677F", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(button_default2, { size: "small", type: "text", icon: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CloseOutlined_default2, {}), "aria-label": "\u6536\u8D77\u9762\u677F", onClick: () => panelStore.toggleOpen() }) })
+        ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "vfp-project-controls", children: [
+        !followSession && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(tooltip_default, { title: `\u6062\u590D\u81EA\u52A8\u8DDF\u968F\u4F1A\u8BDD\u76EE\u5F55${sessionDir ? `\uFF1A${sessionDir}` : ""}`, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+          button_default2,
+          {
+            size: "small",
+            type: "link",
+            className: "vfp-follow-button",
+            "aria-label": "\u8DDF\u968F\u4F1A\u8BDD\u76EE\u5F55",
+            onClick: () => actions.followSessionDirectory(),
+            children: "\u8DDF\u968F\u4F1A\u8BDD\u76EE\u5F55"
+          }
+        ) }),
         workspaceItems.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
           select_default,
           {
@@ -102265,7 +102780,11 @@ ${instructions[key]}`);
             onDropdownVisibleChange: setWorkspaceOpen,
             onChange: (id) => {
               setWorkspaceOpen(false);
-              props.onPickWorkspace?.(String(id));
+              const path3 = props.onPickWorkspace?.(String(id));
+              if (!path3) return;
+              setPathDraft(path3);
+              actions.setManualPath(path3);
+              startIncrementalScan(path3);
             },
             options: workspaceItems
           }
@@ -102276,8 +102795,8 @@ ${instructions[key]}`);
             size: "small",
             placeholder: "\u9879\u76EE\u6839\u76EE\u5F55\u8DEF\u5F84...",
             "aria-label": "\u9879\u76EE\u6839\u76EE\u5F55\u8DEF\u5F84",
-            value: projectPath,
-            onChange: (e) => panelStore.setProjectPath(e.target.value),
+            value: pathDraft,
+            onChange: (e) => setPathDraft(e.target.value),
             onPressEnter: handleOpen,
             prefix: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FolderOpenOutlined_default2, {}),
             style: { flex: 1, minWidth: 0 }
@@ -102299,7 +102818,7 @@ ${instructions[key]}`);
           });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "\u5207\u6362\u5931\u8D25");
-          panelStore.setBuildDryRun(true);
+          setBuildDryRun(true);
           setModeActionError("");
         } catch (error) {
           setModeActionError(error instanceof Error ? error.message : String(error));
@@ -102309,7 +102828,14 @@ ${instructions[key]}`);
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: `vfp-panel-body${selectedBuildTask ? " vfp-panel-body-build" : ""}`, children: [
       (selectedBuildTask || !selectedTask) && taskListControl && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "vfp-task-navigation-standby", children: taskListControl }),
-      selectedBuildTask ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(BuildPreviewDetail, { detail: selectedBuildTask }) : !selectedTask ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(empty_default2, { style: { marginTop: 30 }, description: scanError ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { color: "#ff4d4f" }, children: scanError }) : loading ? "\u6B63\u5728\u626B\u63CF\u76EE\u5F55\u2026" : projectId !== null && tasks.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+      selectedBuildTask ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(BuildPreviewDetail, { detail: selectedBuildTask }) : !selectedTask ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(empty_default2, { style: { marginTop: 30 }, description: scanError ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { color: "#ff4d4f" }, children: scanError }) : !projectPath.trim() ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
+        "\u4F1A\u8BDD\u6CA1\u6709\u53EF\u7528\u76EE\u5F55",
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("br", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Text5, { type: "secondary", style: { fontSize: 12 }, children: [
+          sessionDir ? `\u4F1A\u8BDD\u76EE\u5F55\uFF1A${sessionDir}` : "\u5C1A\u672A\u83B7\u5F97\u4F1A\u8BDD\u7684\u5DE5\u4F5C\u76EE\u5F55\u3002",
+          "\u8BF7\u5728\u4E0A\u9762\u9009\u62E9\u76EE\u5F55\uFF0C\u6216\u6253\u5F00\u4E00\u4E2A\u5DE5\u4F5C\u533A\u3002"
+        ] })
+      ] }) : loading ? "\u6B63\u5728\u626B\u63CF\u76EE\u5F55\u2026" : projectId !== null && tasks.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { children: [
         "\u672A\u53D1\u73B0 VASP \u4EFB\u52A1",
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("br", {}),
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text5, { type: "secondary", style: { fontSize: 12 }, children: "\u5DF2\u68C0\u67E5\u5F53\u524D\u76EE\u5F55\u53CA\u5176\u5B50\u76EE\u5F55\u3002\u8BF7\u9009\u62E9\u5305\u542B POSCAR\u3001INCAR\u3001KPOINTS\u3001POTCAR \u7684\u8BA1\u7B97\u76EE\u5F55\u3002" })
@@ -102405,7 +102931,7 @@ ${instructions[key]}`);
             className: "vfp-detail-tabs",
             size: "small",
             activeKey: viewTab,
-            onChange: (key) => panelStore.setViewTab(key),
+            onChange: (key) => actions.setViewTab(key),
             items: tabItems,
             style: { marginBottom: 0 }
           }
@@ -102564,560 +103090,115 @@ function buildTaskContext(task, projectPath) {
   ].join("\n");
 }
 
-// src/client/presentation.ts
-var PRESENTATION_CSS = `
-[data-dsh-vaspflow-panel], [data-dsh-vaspflow-tool], .vaspflow-task-popover {
-  --vfp-surface: var(--dsw-alias-bg-base, #fff);
-  --vfp-soft: var(--dsw-alias-bg-elevated, #f5f7fa);
-  --vfp-text: var(--dsw-alias-label-primary, #243247);
-  --vfp-muted: var(--dsw-alias-label-secondary, #66758a);
-  --vfp-line: var(--dsw-alias-border-l2, #e2e7ee);
-  --vfp-accent: #396bd7;
-  --vfp-selected: #edf3ff;
-  --vfp-success: #23836a;
-  --vfp-warning: #956817;
-  --vfp-error: #bc505b;
+// src/client/native-sidebar.tsx
+var import_jsx_runtime9 = require("react/jsx-runtime");
+var VASP_TAB_ID = "dsh-vaspflow";
+var VASP_TAB_KIND = "vaspflow";
+var VASP_TAB_TITLE = "VASP";
+function VaspGuideIcon() {
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("svg", { viewBox: "0 0 16 16", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "1.3", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "8", cy: "8", r: "3.2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("ellipse", { cx: "8", cy: "8", rx: "7", ry: "2.8", transform: "rotate(-30 8 8)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M8 4.8v6.4" })
+  ] });
 }
-body[data-ds-dark-theme] [data-dsh-vaspflow-panel],
-body[data-ds-dark-theme] [data-dsh-vaspflow-tool],
-body[data-ds-dark-theme] .vaspflow-task-popover {
-  --vfp-soft: var(--dsw-alias-bg-elevated, #263143);
-  --vfp-accent: #99baff;
-  --vfp-selected: #283957;
-  --vfp-success: #89d5b9;
-  --vfp-warning: #edc783;
-  --vfp-error: #ef9fa7;
+var controllerRef = { current: null };
+function vaspTabDefinition() {
+  return {
+    id: VASP_TAB_ID,
+    kind: VASP_TAB_KIND,
+    priority: "extension",
+    title: () => VASP_TAB_TITLE,
+    guide: [{
+      id: "vaspflow",
+      order: 20,
+      title: () => "VASP \u8BA1\u7B97\u9762\u677F",
+      description: () => "\u626B\u63CF\u8BA1\u7B97\u76EE\u5F55\uFF0C\u67E5\u770B\u72B6\u6001\u3001\u6536\u655B\u4E0E\u7ED3\u6784\uFF0C\u6784\u5EFA\u8F93\u5165\u6587\u4EF6",
+      icon: VaspGuideIcon
+    }]
+  };
 }
-.vfp-panel { display:flex; flex-direction:column; height:100%; min-height:0; position:relative; color:var(--vfp-text); container:vfp-panel / inline-size; }
-.vfp-panel-header { flex:none; padding:10px 16px 12px; border-bottom:1px solid var(--vfp-line); }
-.vfp-panel-brand { display:flex; align-items:center; gap:12px; margin-bottom:8px; font-size:13px; font-weight:500; color:var(--vfp-muted); }
-.vfp-panel-brand > span { flex:none; }
-.vfp-panel-brand > .ant-btn { margin-left:auto; flex:none; }
-.vfp-header-statistics { display:flex; flex:1; min-width:0; align-items:center; flex-wrap:wrap; gap:0 8px; font-size:11px; }
-.vfp-project-controls { display:flex; align-items:center; gap:6px; min-width:0; }
-.vfp-workspace-picker { width:90px; flex:none; }
-.vfp-stat-states { display:flex; align-items:center; gap:2px; flex-wrap:wrap; flex-basis:100%; order:1; }
-.vfp-stat-total { font-weight:500; white-space:nowrap; }
-.vfp-stat-directory { color:var(--vfp-muted); white-space:nowrap; }
-.vfp-scan-progress { flex-basis:100%; color:var(--vfp-accent); font-size:11px; }
-[data-dsh-vaspflow-panel] .vfp-stat-filter.ant-btn { height:24px; min-height:24px; padding:0 4px; font-size:11px!important; border-radius:4px; }
-[data-dsh-vaspflow-panel] .vfp-stat-filter[aria-pressed="false"] { color:var(--vfp-muted)!important; }
-[data-dsh-vaspflow-panel] .vfp-stat-filter[data-status="ERROR_DETECTED"]:not([data-count="0"]) { color:var(--vfp-error)!important; }
-.vfp-stat-filter[aria-pressed="true"] { background:var(--vfp-selected); box-shadow:inset 0 0 0 1px var(--vfp-line); }
-[data-dsh-vaspflow-panel] .vfp-task-list-trigger.ant-btn { margin-left:auto; font-size:11px!important; height:26px; min-height:26px; padding:0 7px; border-color:transparent; box-shadow:none; color:var(--vfp-muted); background:transparent; }
-.vfp-panel-body { flex:1; min-height:0; display:flex; flex-direction:column; padding:22px 20px 12px; overflow:auto; }
-.vfp-panel-body-build { display:block; }
-.vfp-task-summary { flex:none; margin-bottom:4px; }
-.vfp-task-overview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px) auto; align-items:center; gap:16px; margin-bottom:14px; }
-.vfp-task-identity { min-width:0; }
-.vfp-task-status { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
-.vfp-task-navigation-standby { display:flex; justify-content:flex-end; flex:none; margin-bottom:8px; }
-.vfp-task-title { display:flex; align-items:center; gap:8px; min-width:0; }
-.vfp-task-status .ant-tag:not(.ant-tag-red) { color:var(--vfp-muted); background:transparent; border-color:transparent; }
-[data-dsh-vaspflow-panel] .vfp-task-status .ant-tag { font-size:11px!important; }
-.vfp-task-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; cursor:grab; }
-.vfp-task-name .ant-typography { font-size:inherit; }
-.vfp-task-path { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vfp-muted); font:10px/1.6 Consolas,monospace; margin-bottom:6px; }
-.vfp-task-facts { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr); gap:8px 16px; }
-.vfp-task-facts > div { display:flex; align-items:baseline; gap:6px; min-width:0; max-width:100%; }
-.vfp-task-facts span { flex:none; color:var(--vfp-muted); font-size:11px; }
-.vfp-task-facts strong { font-size:12px; font-weight:400; overflow-wrap:anywhere; }
-.vfp-task-facts .vfp-number { font:12px/1.5 Consolas,monospace; font-variant-numeric:tabular-nums; }
-.vfp-task-facts small { color:var(--vfp-muted); font:11px sans-serif; }
-.vfp-task-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
-.vfp-task-actions > .ant-dropdown-button { width:auto; }
-[data-dsh-vaspflow-panel] .vfp-task-actions .ant-btn { border-color:var(--vfp-line); background:transparent; box-shadow:none; font-size:12px!important; color:var(--vfp-muted); }
-[data-dsh-vaspflow-panel] .vfp-task-actions .ant-btn:hover { color:var(--vfp-accent); }
-.vfp-detail-tabs { flex:1; min-height:240px; }
-.vfp-detail-tabs > .ant-tabs-nav { flex:none; margin-bottom:12px; }
-.vfp-detail-tabs > .ant-tabs-nav .ant-tabs-tab { padding:9px 0; }
-.vfp-detail-tabs > .ant-tabs-content-holder { display:flex; min-height:0; }
-.vfp-detail-tabs > .ant-tabs-content-holder > .ant-tabs-content { flex:1; min-height:0; height:100%; }
-.vfp-detail-tabs > .ant-tabs-content-holder > .ant-tabs-content > .ant-tabs-tabpane-active { display:flex; flex-direction:column; height:100%; min-height:0; overflow:auto; }
-.vfp-convergence { min-width:0; }
-.vfp-convergence-source { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; font-size:10px; line-height:1.6; color:var(--vfp-muted, var(--dsw-alias-label-secondary, #66758a)); }
-.vfp-convergence-controls { display:flex; align-items:center; gap:8px; margin:4px 0 12px; font-size:11px; color:var(--vfp-muted, var(--dsw-alias-label-secondary, #66758a)); }
-.vfp-convergence-plot { width:100%; height:340px; }
-.vfp-convergence-plot > .recharts-responsive-container { display:block; }
-.vfp-convergence-plot .recharts-wrapper > .recharts-surface { display:block; }
-[data-dsh-vaspflow-panel] .vfp-convergence { display:flex; flex-direction:column; flex:1; min-height:0; }
-[data-dsh-vaspflow-panel] .vfp-convergence-source { order:1; margin-top:12px; flex:none; }
-[data-dsh-vaspflow-panel] .vfp-convergence-controls { flex:none; }
-[data-dsh-vaspflow-panel] .vfp-convergence-plot { flex:1; min-height:170px; height:0; }
-[data-dsh-vaspflow-panel] .vfp-structure-viewer { flex:1; min-height:240px; }
-[data-dsh-vaspflow-panel] .vfp-structure-viewer > [data-vasp-structure-mount] { flex:1; min-height:130px; height:0!important; }
-[data-dsh-vaspflow-panel] .vfp-structure-viewer > :not([data-vasp-structure-mount]) { flex:none; }
-.vfp-structure-toolbar .ant-tabs-nav { margin-bottom:4px; }
-.vfp-task-popup { width:min(380px,calc(100vw - 32px)); display:flex; flex-direction:column; gap:8px; }
-.vfp-task-search { display:flex; min-width:0; }
-.vfp-task-filters { display:flex; align-items:center; gap:6px; }
-.vfp-task-filters .ant-segmented { margin-left:auto; }
-.vfp-task-popup-list { max-height:min(55vh,480px); overflow:auto; min-height:120px; }
-.vaspflow-task-popover .ant-popover-inner { padding:12px!important; border-color:var(--vfp-line); box-shadow:0 12px 36px rgba(24,40,66,.14); }
-[data-dsh-vaspflow-panel] .ant-tree-node-content-wrapper, .vaspflow-task-popover .ant-tree-node-content-wrapper { min-height:24px!important; line-height:24px!important; border-radius:4px; }
-[data-dsh-vaspflow-panel] .ant-tree-title, .vaspflow-task-popover .ant-tree-title { font-size:12px!important; }
-.vaspflow-task-popover .ant-input-affix-wrapper, .vaspflow-task-popover .ant-select-selector, .vaspflow-task-popover .ant-segmented { font-size:12px!important; }
-.vfp-status-evidence { font-size:13px; line-height:1.6; display:flex; flex-direction:column; gap:12px; padding-top:4px; }
-.vfp-status-card { padding:12px 14px; border:1px solid var(--vfp-line); border-left:3px solid; border-radius:7px; background:var(--vfp-soft); }
-.vfp-status-card-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px; }
-.vfp-status-card-head .ant-typography { font-size:13px; }
-.vfp-status-card-head .ant-typography-secondary { font-size:11px; white-space:nowrap; }
-.vfp-status-reason { margin-top:6px; font-size:13px; }
-.vfp-status-source { display:block; margin-top:6px; font-size:11px; }
-.vfp-status-excerpt { margin-top:7px; padding:8px 10px; color:var(--vfp-text); background:var(--vfp-surface); border:1px solid var(--vfp-line); border-radius:5px; font:12px/1.6 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
-.vfp-status-extra { margin-top:7px; color:var(--vfp-muted); font-size:12px; }
-/* Conversation cards keep the shell's own chrome: no border, background or
-   padding here, and the tree keeps its tinted rows. Only the dock uses the
-   --vfp-* presentation layer above. */
-/* Build inheritance ledger: batch distribution bars + one row per inherited input. */
-.vfp-inherit-batch { display:grid; gap:7px; margin:10px 0 2px; padding:10px 12px; border:1px solid var(--vfp-line); border-radius:8px; background:var(--vfp-soft); }
-.vfp-inherit-batch-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12px; color:var(--vfp-muted); }
-.vfp-inherit-templates { display:flex; flex-wrap:wrap; gap:5px; }
-.vfp-inherit-templates span { padding:1px 7px; border:1px solid var(--vfp-line); border-radius:9px; background:var(--vfp-surface); color:var(--vfp-text); font-size:11px; white-space:nowrap; }
-.vfp-inherit-bars { display:grid; gap:4px; }
-.vfp-inherit-bar { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:11px; color:var(--vfp-muted); }
-.vfp-inherit-bar-label { color:var(--vfp-text); }
-.vfp-inherit-bar-track { display:flex; height:6px; border-radius:3px; overflow:hidden; background:rgba(120,132,150,.18); }
-.vfp-inherit-bar-track i { display:block; height:100%; }
-.vfp-inherit-bar-track i[data-origin="inherit"] { background:var(--vfp-success); }
-.vfp-inherit-bar-track i[data-origin="override"] { background:var(--vfp-warning); }
-.vfp-inherit-bar-track i[data-origin="explicit"] { background:var(--vfp-accent); }
-.vfp-inherit-bar-track i[data-origin="missing"] { background:rgba(120,132,150,.55); }
-.vfp-inherit-bar-count { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.vfp-inherit-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--vfp-muted); }
-.vfp-inherit-legend span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:2px; vertical-align:baseline; background:rgba(120,132,150,.55); }
-.vfp-inherit-legend span[data-origin="inherit"]::before { background:var(--vfp-success); }
-.vfp-inherit-legend span[data-origin="override"]::before { background:var(--vfp-warning); }
-.vfp-inherit-legend span[data-origin="explicit"]::before { background:var(--vfp-accent); }
-.vfp-inherit-template { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:baseline; gap:8px; font-size:12px; }
-.vfp-inherit-rows { display:grid; gap:1px; margin:2px 0 0; padding:0; list-style:none; }
-.vfp-inherit-row { display:grid; grid-template-columns:64px 44px minmax(0,1fr) auto; align-items:baseline; gap:8px; padding:3px 0; border-bottom:1px dashed var(--vfp-line); }
-.vfp-inherit-row:last-child { border-bottom:0; }
-.vfp-inherit-name { color:var(--vfp-muted); font-size:11px; }
-.vfp-inherit-badge { justify-self:start; padding:0 5px; border:1px solid transparent; border-radius:3px; font-size:11px; line-height:16px; white-space:nowrap; }
-.vfp-inherit-badge[data-origin="inherit"] { color:var(--vfp-success); background:rgba(35,131,106,.11); border-color:rgba(35,131,106,.24); }
-.vfp-inherit-badge[data-origin="override"] { color:var(--vfp-warning); background:rgba(149,104,23,.12); border-color:rgba(149,104,23,.26); }
-.vfp-inherit-badge[data-origin="explicit"] { color:var(--vfp-accent); background:rgba(57,107,215,.10); border-color:rgba(57,107,215,.24); }
-.vfp-inherit-badge[data-origin="pending"], .vfp-inherit-badge[data-origin="missing"] { color:var(--vfp-muted); background:transparent; border-style:dashed; border-color:var(--vfp-line); }
-.vfp-inherit-path { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vfp-text); font:11.5px/1.5 Consolas,"Cascadia Mono",monospace; }
-.vfp-inherit-row[data-origin="missing"] .vfp-inherit-path, .vfp-inherit-row[data-origin="pending"] .vfp-inherit-path { color:var(--vfp-muted); }
-.vfp-inherit-share { color:var(--vfp-muted); font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.vfp-inherit-empty { color:var(--vfp-muted); font-size:12px; }
-.vfp-inherit-extras { display:grid; grid-template-columns:64px minmax(0,1fr); align-items:baseline; gap:8px; margin-top:3px; font-size:12px; }
-.vfp-inherit-extras code { margin-right:8px; color:var(--vfp-text); }
-/* Hover drill-down: the two candidate files side by side, then where the
-   adopted file lives. */
-.vfp-cmp-popover .ant-popover-inner {
-  padding:0; border:1px solid var(--vfp-line); border-radius:10px; overflow:hidden;
-  box-shadow:0 16px 38px -12px rgba(20,32,52,.28), 0 2px 6px rgba(20,32,52,.06);
-  max-height:calc(100vh - 28px);
+function registerNativeSidebar(ctx) {
+  ctx.effect(
+    () => ctx.sidebarRightTabs.register(vaspTabDefinition()),
+    "dsh-vaspflow: native tab type"
+  );
+  ctx.effect(
+    () => ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({
+      name: "sidebar.right.pane.tab",
+      key: VASP_TAB_ID
+    }, VaspTabBody)),
+    "dsh-vaspflow: native tab body"
+  );
+  controllerRef.current = ctx.sidebarRight;
+  ctx.effect(() => () => {
+    if (controllerRef.current === ctx.sidebarRight) controllerRef.current = null;
+  }, "dsh-vaspflow: native tab controller");
 }
-.vfp-cmp-popover .ant-popover-arrow { display:none; }
-.vfp-cmp {
-  display:grid; gap:12px; width:clamp(420px,46vw,560px); padding:13px 15px;
-  max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; font-size:12px;
-  scrollbar-width:thin; scrollbar-color:rgba(120,132,150,.38) transparent;
-}
-.vfp-cmp::-webkit-scrollbar,
-.vfp-cmp-side pre::-webkit-scrollbar,
-.vfp-cmp-address .ant-tree::-webkit-scrollbar { width:8px; height:8px; }
-.vfp-cmp::-webkit-scrollbar-track,
-.vfp-cmp-side pre::-webkit-scrollbar-track,
-.vfp-cmp-address .ant-tree::-webkit-scrollbar-track { background:transparent; }
-.vfp-cmp::-webkit-scrollbar-thumb,
-.vfp-cmp-side pre::-webkit-scrollbar-thumb,
-.vfp-cmp-address .ant-tree::-webkit-scrollbar-thumb {
-  background:rgba(120,132,150,.34); background-clip:padding-box; border:2px solid transparent; border-radius:99px;
-}
-.vfp-cmp::-webkit-scrollbar-thumb:hover,
-.vfp-cmp-side pre::-webkit-scrollbar-thumb:hover,
-.vfp-cmp-address .ant-tree::-webkit-scrollbar-thumb:hover { background:rgba(120,132,150,.55); background-clip:padding-box; }
-body[data-ds-dark-theme] .vfp-cmp { scrollbar-color:rgba(158,170,188,.42) transparent; }
-body[data-ds-dark-theme] .vfp-cmp::-webkit-scrollbar-thumb,
-body[data-ds-dark-theme] .vfp-cmp-side pre::-webkit-scrollbar-thumb,
-body[data-ds-dark-theme] .vfp-cmp-address .ant-tree::-webkit-scrollbar-thumb { background:rgba(158,170,188,.38); background-clip:padding-box; border:2px solid transparent; }
-body[data-ds-dark-theme] .vfp-cmp-side pre { scrollbar-color:rgba(158,170,188,.38) transparent; }
-.vfp-cmp-head { display:flex; align-items:center; gap:9px; min-width:0; padding:0 1px 9px; border-bottom:1px solid var(--vfp-line); }
-.vfp-cmp-title { flex:none; font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--vfp-text); }
-.vfp-cmp-notes { display:flex; align-items:center; gap:7px; flex:1 1 auto; min-width:0; overflow:hidden; }
-.vfp-cmp-note { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vfp-muted); font-size:11px; }
-.vfp-cmp-chip { flex:none; padding:0 7px; border:1px solid var(--vfp-line); border-radius:99px; background:var(--vfp-surface); color:var(--vfp-muted); font-size:10.5px; line-height:16px; }
-.vfp-cmp-same[data-tone="muted"] { color:var(--vfp-muted); }
-.vfp-cmp-delta { display:inline-flex; gap:7px; margin-left:7px; font-style:normal; font-variant-numeric:tabular-nums; }
-.vfp-cmp-delta b { font-weight:500; }
-.vfp-cmp-delta b:first-child { color:var(--vfp-success); }
-.vfp-cmp-delta b:last-child { color:var(--vfp-error); }
-.vfp-cmp-diff, .vfp-cmp-same { display:inline-flex; align-items:center; gap:5px; flex:none; margin-left:auto; padding:1px 7px; border-radius:99px; font-size:11px; }
-.vfp-cmp-diff { background:rgba(196,132,20,.10); }
-.vfp-cmp-same { background:rgba(38,146,96,.10); }
-.vfp-cmp-diff::before, .vfp-cmp-same::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
-.vfp-cmp-diff { color:var(--vfp-warning); }
-.vfp-cmp-same { color:var(--vfp-success); }
-.vfp-cmp-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
-.vfp-cmp-grid[data-single] { grid-template-columns:minmax(0,1fr); }
-/* Pointer-position scrolling: the pane follows the pointer while it is inside,
-   and stops by itself when the pointer leaves. */
-.vfp-cmp-side:hover > header { background:var(--vfp-selected); }
-.vfp-cmp-side pre { cursor:crosshair; }
-.vfp-cmp-side { min-width:0; border:1px solid var(--vfp-line); border-radius:8px; overflow:hidden; background:var(--vfp-surface); }
-.vfp-cmp-side>header { display:flex; align-items:center; gap:6px; padding:6px 9px; background:var(--vfp-soft); border-bottom:1px solid var(--vfp-line); }
-.vfp-cmp-step { flex:none; padding:0 5px; border:1px solid var(--vfp-line); border-radius:4px; background:var(--vfp-surface); color:var(--vfp-muted); font-size:10.5px; line-height:16px; }
-.vfp-cmp-side[data-side="write"] .vfp-cmp-step { color:var(--vfp-accent); border-color:rgba(57,107,215,.34); background:rgba(57,107,215,.08); }
-.vfp-cmp-role { flex:none; color:var(--vfp-muted); font-size:11px; }
-.vfp-cmp-dir { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; color:var(--vfp-muted); font:10.5px/1.4 Consolas,"Cascadia Mono",monospace; }
-.vfp-cmp-side pre {
-  margin:0; padding:6px 0; max-height:252px; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
-  font:11px/1.55 Consolas,"Cascadia Mono",monospace;
-  scrollbar-width:thin; scrollbar-color:rgba(120,132,150,.32) transparent;
-}
-/* Collapsed run of unchanged lines inside a compare pane. */
-.vfp-cmp-gap { display:flex; align-items:center; gap:8px; padding:3px 9px; }
-.vfp-cmp-gap::before, .vfp-cmp-gap::after { content:""; flex:1 1 auto; border-top:1px dashed var(--vfp-line); }
-.vfp-cmp-gap button { flex:none; border:1px solid var(--vfp-line); border-radius:99px; background:var(--vfp-surface); color:var(--vfp-muted); font:inherit; font-size:10.5px; line-height:16px; padding:0 9px; cursor:pointer; }
-.vfp-cmp-gap button:hover { color:var(--vfp-text); border-color:var(--vfp-accent); }
-.vfp-cmp-body { width:max-content; min-width:100%; box-sizing:border-box; }
-.vfp-cmp-line { display:block; padding:0 9px; white-space:pre; }
-.vfp-cmp-line i { display:inline-block; width:24px; margin-right:8px; color:var(--vfp-muted); opacity:.72; font-style:normal; text-align:right; user-select:none; font-variant-numeric:tabular-nums; }
-.vfp-cmp-line[data-changed] { background:rgba(149,104,23,.13); box-shadow:inset 2px 0 0 var(--vfp-warning); }
-.vfp-cmp-line[data-changed] i { opacity:1; color:var(--vfp-warning); }
-.vfp-cmp-empty { padding:16px 10px; text-align:center; color:var(--vfp-muted); font-size:11.5px; }
-.vfp-cmp-empty[data-error] { color:var(--vfp-warning); }
-.vfp-cmp-side[data-loading] { min-height:214px; }
-.vfp-cmp-side[data-loading] .vfp-cmp-empty { padding:0; height:212px; display:flex; align-items:center; justify-content:center; }
-.vfp-cmp-more { padding:5px 9px 6px; color:var(--vfp-muted); font-size:11px; border-top:1px dashed var(--vfp-line); }
-.vfp-cmp-address { border-top:1px solid var(--vfp-line); padding-top:9px; }
-.vfp-cmp-address-head { display:flex; align-items:center; gap:6px; margin-bottom:4px; color:var(--vfp-muted); font-size:11px; }
-.vfp-cmp-address .ant-tree { max-height:200px; overflow:auto; overscroll-behavior:contain; background:transparent; }
-.vfp-cmp-address .ant-tree-list, .vfp-cmp-address .ant-tree-list-holder-inner { background:transparent; }
-/* Same tree language as the task list, at popover scale. */
-.vfp-cmp-address .ant-tree .ant-tree-treenode { padding:0!important; line-height:22px; }
-.vfp-cmp-address .ant-tree-indent-unit { width:10px!important; }
-.vfp-cmp-address .ant-tree-switcher { width:12px!important; margin-right:0!important; }
-.vfp-cmp-address .ant-tree-title { font-size:12px!important; }
-.vfp-cmp-address .ant-tree-iconEle { color:var(--vfp-muted); }
-.vfp-cmp-address .ant-tree-node-content-wrapper { padding:0 4px!important; min-height:22px!important; line-height:22px!important; border-radius:4px; }
-.vfp-cmp-address .ant-tree-node-content-wrapper:hover { background:var(--vfp-soft); }
-.vfp-cmp-file { color:var(--vfp-text); font-weight:500; }
-.vfp-cmp-ellipsis { color:var(--vfp-muted); }
-/* Batch source view: file type \u2192 source file node \u2192 task nodes. */
-.vfp-batch-popover .ant-popover-inner { width:auto; max-width:none; }
-.vfp-batch { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; box-sizing:border-box; max-height:min(86vh,820px); overflow:auto; overscroll-behavior:contain; padding:13px 15px; font-size:12px; scrollbar-width:thin; scrollbar-color:rgba(120,132,150,.38) transparent; }
-.vfp-batch::-webkit-scrollbar { width:8px; }
-.vfp-batch::-webkit-scrollbar-thumb { background:rgba(120,132,150,.34); border-radius:99px; }
-.vfp-batch-head { display:flex; align-items:baseline; gap:8px; padding-bottom:9px; border-bottom:1px solid var(--vfp-line); }
-.vfp-batch-head strong { font-size:13px; }
-.vfp-batch-body { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; }
-.vfp-batch-group { min-width:0; border:1px solid var(--vfp-line); border-radius:8px; overflow:hidden; }
-.vfp-batch-group-head { display:flex; align-items:center; gap:6px; padding:3px 6px 3px 3px; background:var(--vfp-soft); }
-.vfp-batch-group-toggle { display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0; padding:5px 6px; border:0; border-radius:6px; background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:left; }
-.vfp-batch-group-toggle:hover { background:var(--vfp-surface); }
-.vfp-batch-group-toggle strong { font-size:12px; }
-.vfp-batch-group-toggle .vfp-cmp-note { margin-left:auto; }
-.vfp-batch-dirbutton { flex:none; padding:2px 9px; border:1px solid var(--vfp-line); border-radius:99px; background:var(--vfp-surface); color:var(--vfp-muted); font:inherit; font-size:11px; line-height:16px; cursor:pointer; }
-.vfp-batch-dirbutton:hover { color:var(--vfp-text); }
-.vfp-batch-dirbutton[aria-pressed="true"] { color:var(--vfp-accent); border-color:rgba(57,107,215,.42); background:rgba(57,107,215,.09); }
-.vfp-batch-missing { color:var(--vfp-warning); font-size:11px; }
-.vfp-batch-tree { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; min-width:0; padding:9px 10px 10px; }
-.vfp-batch-source { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; max-width:100%; overflow:hidden; }
-.vfp-batch-source + .vfp-batch-source { margin-top:12px; padding-top:12px; border-top:1px dashed var(--vfp-line); }
-.vfp-batch-node { display:flex; align-items:center; gap:6px; min-width:0; }
-.vfp-batch-root { display:inline-flex; align-self:flex-start; max-width:100%; padding:4px 7px; border:1px solid var(--vfp-line); border-radius:6px; background:var(--vfp-surface); }
-.vfp-batch-dot { width:7px; height:7px; border-radius:50%; background:var(--vfp-accent); flex:none; }
-.vfp-batch-path-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:11px/1.5 Consolas,"Cascadia Mono",monospace; color:var(--vfp-text); }
-.vfp-batch-count { margin-left:auto; color:var(--vfp-muted); font-size:11px; font-variant-numeric:tabular-nums; }
-.vfp-batch-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:8px; width:min(100%,586px); margin:0 auto; }
-.vfp-batch-row + .vfp-batch-row { margin-top:12px; padding-top:12px; border-top:1px dashed var(--vfp-line); }
-.vfp-batch-row-source { flex:0 0 190px; min-width:0; }
-.vfp-batch-children { display:contents; }
-
-.vfp-batch-children li::before { content:none; }
-.vfp-batch-task { width:100%; padding:2px 6px; border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:left; }
-.vfp-batch-task:hover { background:var(--vfp-soft); }
-.vfp-batch-task[data-active] { background:var(--vfp-selected); }
-.vfp-batch-name { flex:none; font-weight:500; }
-.vfp-batch-branch { display:none; }
-.vfp-batch-dir { margin-left:auto; flex:none; color:var(--vfp-muted); font-size:10.5px; font-variant-numeric:tabular-nums; }
-/* Directory graph: one node per folder, edges are nesting. */
-.vfp-dirtree { margin:2px 0 4px; padding:10px 12px 12px; border:1px solid var(--vfp-line); border-radius:8px; background:var(--vfp-surface); }
-.vfp-dirtree-head { display:flex; align-items:baseline; gap:10px; margin-bottom:8px; }
-.vfp-dirtree > .vfp-dirtree-head:not(:has(strong)) { margin-bottom:6px; justify-content:flex-end; }
-.vfp-dirtree-head strong { font-size:12px; }
-.vfp-dirtree-legend { display:flex; align-items:center; gap:5px; margin-left:auto; color:var(--vfp-muted); font-size:10.5px; }
-.vfp-dirtree-legend i { width:7px; height:7px; border-radius:50%; display:inline-block; }
-.vfp-dirtree-legend i[data-kind="template"] { background:var(--vfp-warning); }
-.vfp-dirtree-legend i[data-kind="task"] { margin-left:9px; background:var(--vfp-accent); }
-.vfp-dirtree-legend i[data-kind="plain"] { margin-left:9px; background:var(--vfp-line); }
-.vfp-dirtree ul { margin:0; padding:0 0 0 15px; list-style:none; }
-.vfp-dirtree-root { padding-left:0; }
-.vfp-dir-item { position:relative; padding:1px 0 1px 14px; }
-.vfp-dirtree ul ul > .vfp-dir-item::before { content:""; position:absolute; left:0; top:0; bottom:0; border-left:1px solid var(--vfp-line); }
-.vfp-dirtree ul ul > .vfp-dir-item:last-child::before { bottom:auto; height:13px; }
-.vfp-dirtree ul ul > .vfp-dir-item::after { content:""; position:absolute; left:0; top:13px; width:9px; border-top:1px solid var(--vfp-line); }
-.vfp-dir-label { display:inline-flex; align-items:center; gap:7px; font:12px/1.65 Consolas,"Cascadia Mono",monospace; color:var(--vfp-text); }
-.vfp-dir-dot { flex:none; width:7px; height:7px; border-radius:50%; background:var(--vfp-line); }
-.vfp-dir-item[data-kind="template"] .vfp-dir-dot { background:var(--vfp-warning); }
-.vfp-dir-item[data-kind="task"] .vfp-dir-dot { background:var(--vfp-accent); }
-.vfp-dir-item[data-kind="both"] .vfp-dir-dot { background:linear-gradient(90deg,var(--vfp-warning) 50%,var(--vfp-accent) 50%); }
-.vfp-dir-item[data-kind="template"] > .vfp-dir-label b { color:var(--vfp-warning); font-weight:600; }
-.vfp-dir-item[data-kind="task"] > .vfp-dir-label b,
-.vfp-dir-item[data-kind="both"] > .vfp-dir-label b { color:var(--vfp-accent); font-weight:600; }
-.vfp-dir-item[data-kind="plain"] > .vfp-dir-label b { color:var(--vfp-text); font-weight:400; }
-.vfp-dir-tag { padding:0 6px; border-radius:99px; font-style:normal; font-size:10px; line-height:15px; color:var(--vfp-warning); background:rgba(196,132,20,.13); }
-.vfp-dir-item[data-kind="task"] .vfp-dir-tag,
-.vfp-dir-item[data-kind="both"] .vfp-dir-tag { color:var(--vfp-accent); background:rgba(57,107,215,.11); }
-.vfp-batch-missing-row { color:var(--vfp-warning); font-size:11px; }
-.vfp-batch-source > .vfp-cmp, .vfp-batch-source > .vfp-cmp[data-compact] { width:190px; max-width:190px; margin:0; padding:8px 9px 9px; border:1px solid var(--vfp-line); border-radius:10px; background:var(--vfp-soft); box-shadow:0 1px 2px rgba(16,24,40,.05); }
-/* The template is the first tile of the row, so a 1:1 batch reads as
-   template \u2192 task pairs instead of a tall centred column. */
-.vfp-batch-leaf-source, .vfp-batch-row-source { flex:0 0 190px; }
-.vfp-batch-leaf-source .vfp-cmp, .vfp-batch-row-source .vfp-cmp { border-color:rgba(196,132,20,.34); background:rgba(196,132,20,.055); }
-.vfp-batch-leaf-source .vfp-cmp-step, .vfp-batch-row-source .vfp-cmp-step { border-color:transparent; background:rgba(196,132,20,.14); color:var(--vfp-warning); }
-.vfp-batch-leaf { margin:0; }
-.vfp-batch-leaf { flex:0 0 190px; min-width:190px; }
-.vfp-batch-leaf .vfp-cmp { width:100%; max-height:none; overflow:visible; gap:7px; padding:8px 9px 9px; border:1px solid var(--vfp-line); border-radius:10px; background:var(--vfp-surface); box-shadow:0 1px 2px rgba(16,24,40,.05); }
-.vfp-cmp[data-compact] .vfp-cmp-side { border-radius:7px; }
-.vfp-cmp[data-compact] .vfp-cmp-side > header { padding:4px 8px; gap:6px; }
-.vfp-cmp[data-compact] .vfp-cmp-step { padding:0 4px; line-height:15px; font-size:10px; }
-.vfp-cmp[data-compact] .vfp-cmp-dir { font-size:10px; }
-.vfp-cmp[data-compact] .vfp-cmp-side pre { padding:5px 0 6px; }
-.vfp-cmp[data-compact] { width:100%; max-height:none; overflow:visible; padding:0; gap:6px; }
-.vfp-cmp[data-compact] .vfp-cmp-head { padding-bottom:5px; flex-wrap:nowrap; gap:6px; align-items:baseline; }
-.vfp-cmp[data-compact] .vfp-cmp-title { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.vfp-cmp[data-compact] .vfp-cmp-diff, .vfp-cmp[data-compact] .vfp-cmp-same { margin-left:auto; flex:none; }
-.vfp-cmp[data-compact] .vfp-cmp-head strong { font-size:12px; }
-.vfp-cmp[data-compact] .vfp-cmp-side > header { padding:3px 7px; }
-.vfp-cmp[data-compact] .vfp-cmp-side > header code { font-size:10px; }
-/* Slim, self-effacing scrollbars inside a preview pane. */
-.vfp-cmp-side pre::-webkit-scrollbar { width:9px; height:9px; }
-.vfp-cmp-side pre::-webkit-scrollbar-track { background:transparent; }
-.vfp-cmp-side pre::-webkit-scrollbar-corner { background:transparent; }
-.vfp-cmp-side pre::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:99px; background:rgba(120,132,150,.30); background-clip:content-box; }
-.vfp-cmp-side pre::-webkit-scrollbar-thumb:hover { background:rgba(120,132,150,.52); background-clip:content-box; }
-.vfp-cmp[data-compact] .vfp-cmp-step { border-color:transparent; background:rgba(57,107,215,.07); color:var(--vfp-accent); }
-.vfp-cmp[data-compact] .vfp-cmp-side[data-side="read"] .vfp-cmp-step { background:rgba(120,132,150,.10); color:var(--vfp-muted); }
-.vfp-cmp[data-compact] .vfp-cmp-side pre { max-height:150px; }
-.vfp-cmp[data-compact] .vfp-cmp-line { padding:0 7px; }
-
-
-
-.vfp-batch-trigger { cursor:pointer; border-radius:8px; }
-.vfp-batch-trigger[data-pinned] { outline:1px solid var(--vfp-accent); outline-offset:2px; }
-.vfp-inherit-row { cursor:pointer; }
-.vfp-inherit-row[data-pinned] { background:var(--vfp-selected); }/* The detail section styles any div holding a <span> as a two-column row; the
-   ledger needs its own columns (name / badge / path / share). */
-[data-dsh-vaspflow-panel] .vfp-build-detail-section>.vfp-inherit-template,
-[data-dsh-vaspflow-panel] .vfp-build-detail-section>.vfp-inherit-extras { grid-template-columns:64px minmax(0,1fr) auto; }
-@container vfp-panel (max-width:360px) {
-  .vfp-inherit-bar { grid-template-columns:52px minmax(0,1fr); }
-  .vfp-inherit-bar-count { grid-column:2; max-width:none; text-align:left; }
-  .vfp-inherit-row { grid-template-columns:56px 40px minmax(0,1fr) auto; gap:6px; }
-  .vfp-inherit-template { grid-template-columns:56px minmax(0,1fr) auto; gap:6px; }
-}
-[data-dsh-vaspflow-panel] button:focus-visible, [data-dsh-vaspflow-tool] button:focus-visible { outline:2px solid var(--vfp-accent); outline-offset:2px; }
-@media (max-height:740px) {
-  .vfp-panel-header { padding-top:7px; padding-bottom:7px; }
-  .vfp-panel-brand { margin-bottom:5px; }
-  .vfp-panel-body { padding-top:10px; padding-bottom:8px; }
-  .vfp-task-facts { gap:5px 16px; }
-  .vfp-detail-tabs > .ant-tabs-nav { margin-bottom:8px; }
-}
-@container vfp-panel (max-width:600px) {
-  .vfp-task-overview { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
-  .vfp-task-identity { grid-column:1; grid-row:1; }
-  .vfp-task-status { grid-column:2; grid-row:1; }
-  .vfp-task-facts { grid-column:1 / -1; grid-row:2; }
-}
-@media (prefers-reduced-motion:reduce) {
-  [data-dsh-vaspflow-panel] *, [data-dsh-vaspflow-tool] *, .vaspflow-task-popover * { transition:none!important; animation:none!important; }
-}
-`;
-
-// src/client/layout.ts
-var import_client = require("react-dom/client");
-var WIDTH_KEY = "dsh-vaspflow:panel-width-px";
-var DEFAULT_WIDTH = 420;
-var MIN_WIDTH = 340;
-var MAX_WIDTH = 900;
-function findFrame() {
-  const stamped = document.querySelector("[data-dsh-frame]");
-  if (stamped !== null) return stamped;
-  return document.querySelector('[class*="sidebarCol"]')?.parentElement ?? null;
-}
-function parseGridTracks(input) {
-  const tracks = [];
-  let depth = 0;
-  let current = "";
-  for (const char2 of input) {
-    if (char2 === "(") depth += 1;
-    if (char2 === ")") depth = Math.max(0, depth - 1);
-    if (char2 === " " && depth === 0) {
-      if (current !== "") {
-        tracks.push(current);
-        current = "";
-      }
-      continue;
-    }
-    current += char2;
-  }
-  if (current !== "") tracks.push(current);
-  return tracks;
-}
-function readStoredWidth() {
+function openVaspTab(sessionId) {
+  const controller = controllerRef.current;
+  if (controller === null) return false;
   try {
-    const raw = localStorage.getItem(WIDTH_KEY);
-    if (raw !== null) {
-      const n = Number(raw);
-      if (Number.isFinite(n) && n >= MIN_WIDTH && n <= MAX_WIDTH) return n;
-    }
-  } catch {
-  }
-  return DEFAULT_WIDTH;
-}
-function mountPanelLayout(opts) {
-  const stale = document.querySelector("[data-dsh-vaspflow-panel]");
-  if (stale !== null && stale.isConnected) {
-    const staleRoot = stale.__vaspflowRoot;
-    try {
-      staleRoot?.unmount();
-    } catch {
-    }
-    stale.remove();
-  }
-  let frame = null;
-  let col = null;
-  let root = null;
-  let baseTracks = [];
-  let lastWritten = null;
-  let styleObserver = null;
-  let width = readStoredWidth();
-  const disposers = [];
-  const isOpen = () => panelStore.getSnapshot().open;
-  const clampWidth = (w) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, w));
-  const setWidth = (w) => {
-    width = clampWidth(w);
-    try {
-      localStorage.setItem(WIDTH_KEY, String(Math.round(width)));
-    } catch {
-    }
-    lastWritten = null;
-    syncOnce();
-  };
-  const getWidth2 = () => width;
-  const insertionIndex = (tracks, includesOurTrack = false) => {
-    const hasAionui = frame !== null && (frame.querySelector("[data-aionui-preview-col]") !== null || frame.querySelector("[data-aionui-explorer-col]") !== null);
-    if (hasAionui && tracks.length >= 3) return Math.min(3, tracks.length);
-    return includesOurTrack ? tracks.length - 1 : tracks.length;
-  };
-  const syncOnce = () => {
-    if (frame === null) return false;
-    const inline2 = frame.style.gridTemplateColumns;
-    if (inline2 === "") return false;
-    const tracks = parseGridTracks(inline2);
-    if (tracks.length === 0) return false;
-    if (inline2 === lastWritten) return false;
-    if (!isOpen()) return false;
-    const w = `${Math.round(width)}px`;
-    const hasOurs = tracks.length === baseTracks.length + 1 && baseTracks.length > 0;
-    const columnIndex = insertionIndex(tracks, hasOurs);
-    if (col !== null) col.style.gridArea = `1 / ${columnIndex + 1} / 2 / ${columnIndex + 2}`;
-    if (hasOurs) {
-      if (tracks[columnIndex] === w) return false;
-      const next3 = [...tracks];
-      next3[columnIndex] = w;
-      lastWritten = next3.join(" ");
-      frame.style.gridTemplateColumns = lastWritten;
-      if (window.__VASPFLOW_DEBUG__) {
-        console.log("[vaspflow] resize:", { from: tracks.join(" "), to: lastWritten });
-      }
-      return true;
-    }
-    baseTracks = tracks;
-    const next2 = [...tracks];
-    next2.splice(columnIndex, 0, w);
-    lastWritten = next2.join(" ");
-    frame.style.gridTemplateColumns = lastWritten;
-    if (window.__VASPFLOW_DEBUG__) {
-      console.log("[vaspflow] restore:", { from: tracks.join(" "), to: lastWritten });
-    }
+    if (sessionId) controller.openTabIn(sessionId, VASP_TAB_KIND);
+    else controller.openTab(VASP_TAB_KIND);
     return true;
+  } catch (error) {
+    console.warn("[dsh-vaspflow] native tab open failed:", error);
+    return false;
+  }
+}
+function subscribeDarkTheme(callback) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.body, { attributes: true, attributeFilter: ["data-ds-dark-theme"] });
+  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+  media?.addEventListener("change", callback);
+  return () => {
+    observer.disconnect();
+    media?.removeEventListener("change", callback);
   };
-  const attach = (frameEl) => {
-    frame = frameEl;
-    col = document.createElement("div");
-    col.dataset.dshVaspflowPanel = "";
-    col.style.cssText = "display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-left:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#1f2329);font-family:var(--dsw-font-family,sans-serif);font-size:13px;position:relative";
-    const aionuiCol = frame.querySelector("[data-aionui-preview-col], [data-aionui-explorer-col]");
-    if (aionuiCol !== null) frame.insertBefore(col, aionuiCol);
-    else frame.appendChild(col);
-    styleObserver = new MutationObserver(() => syncOnce());
-    styleObserver.observe(frame, { attributes: true, attributeFilter: ["style"] });
-    const onStoreChange = () => {
-      lastWritten = null;
-      if (!isOpen()) {
-        const inline2 = frame.style.gridTemplateColumns;
-        if (inline2 !== "") {
-          const tracks = parseGridTracks(inline2);
-          if (tracks.length === baseTracks.length + 1 && baseTracks.length > 0) {
-            const at = insertionIndex(tracks, true);
-            const next2 = [...tracks];
-            next2.splice(at, 1);
-            frame.style.gridTemplateColumns = next2.join(" ");
-          }
+}
+function getDarkTheme() {
+  return document.body.dataset.dsDarkTheme !== void 0 || window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+}
+function VaspTabBody(props) {
+  const { sessionId, useProjection, useSessions, useTabInfo } = props;
+  const store = panelStoreFor(sessionId);
+  const tabInfo = typeof useTabInfo === "function" ? useTabInfo() : void 0;
+  const visible = tabInfo?.tab?.visible !== false;
+  const projection = typeof useProjection === "function" ? useProjection("workingDirectory") : void 0;
+  const cwd = typeof useSessions === "function" ? useSessions((sessions) => sessions?.byId?.[sessionId]?.cwd) : void 0;
+  const auto = resolveSessionDirectory({ followSession: true, manualPath: "", projection, cwd });
+  import_react173.default.useEffect(() => {
+    store.applySessionDirectory(auto.path);
+  }, [auto.path, store]);
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PanelStoreContext.Provider, { value: store, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(VaspPanelRoot, { visible }) });
+}
+function VaspPanelRoot({ visible }) {
+  const dark = (0, import_react173.useSyncExternalStore)(subscribeDarkTheme, getDarkTheme, getDarkTheme);
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    config_provider_default,
+    {
+      locale: import_zh_CN2.default,
+      theme: {
+        algorithm: dark ? theme_default3.darkAlgorithm : theme_default3.defaultAlgorithm,
+        token: { colorPrimary: dark ? "#99baff" : "#396bd7", borderRadius: 6, fontSize: 13, controlHeightSM: 28 }
+      },
+      children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        Panel3,
+        {
+          visible,
+          onAnalyzeTask: hostActions.analyzeTask,
+          onPickWorkspace: hostActions.pickWorkspace
         }
-        col.style.display = "none";
-      } else {
-        col.style.display = "flex";
-        syncOnce();
-      }
-    };
-    disposers.push(panelStore.subscribe(onStoreChange));
-    const initial2 = frame.style.gridTemplateColumns;
-    if (initial2 !== "") baseTracks = parseGridTracks(initial2);
-    if (baseTracks.length === 0) baseTracks = ["minmax(0, 1fr)"];
-    root = (0, import_client.createRoot)(col);
-    col.__vaspflowRoot = root;
-    root.render(opts.renderPanel());
-    onStoreChange();
-  };
-  const tryAttach = () => {
-    if (frame !== null) return;
-    const f = findFrame();
-    if (f === null) return;
-    attach(f);
-  };
-  const waitObserver = new MutationObserver(tryAttach);
-  waitObserver.observe(document.body, { childList: true, subtree: true });
-  tryAttach();
-  const api = {
-    dispose: () => {
-      waitObserver.disconnect();
-      styleObserver?.disconnect();
-      for (const dispose of disposers) dispose();
-      root?.unmount();
-      col?.remove();
-      if (frame !== null) {
-        const inline2 = frame.style.gridTemplateColumns;
-        if (inline2 !== "") {
-          const tracks = parseGridTracks(inline2);
-          if (tracks.length === baseTracks.length + 1 && baseTracks.length > 0) {
-            const at = insertionIndex(tracks, true);
-            tracks.splice(at, 1);
-            frame.style.gridTemplateColumns = tracks.join(" ");
-          }
-        }
-      }
-      frame = null;
-    },
-    setWidth,
-    getWidth: getWidth2
-  };
-  return api;
+      )
+    }
+  );
 }
 
 // src/client/tool-rows.tsx
-var import_react172 = require("react");
+var import_react174 = __toESM(require("react"), 1);
 init_api();
-var import_jsx_runtime9 = require("react/jsx-runtime");
+var import_jsx_runtime10 = require("react/jsx-runtime");
 var titles = {
   vasp_scan: "\u626B\u63CF\u8BA1\u7B97\u76EE\u5F55",
   vasp_inspect_task: "\u67E5\u770B\u8BA1\u7B97\u72B6\u6001",
@@ -103139,10 +103220,15 @@ function argsOf(block) {
 function valueOf(block) {
   return block?.result?.meta ?? block?.resultView?.meta ?? block?.result?.value ?? block?.meta ?? {};
 }
-async function openTask(rootPath, relPath, tab) {
+var ToolSessionContext = import_react174.default.createContext(null);
+function useToolSession() {
+  return (0, import_react174.useContext)(ToolSessionContext) ?? { store: panelStoreFor(null) };
+}
+async function openTask(session, rootPath, relPath, tab) {
   if (!rootPath || !relPath) return;
-  const snapshot = panelStore.getSnapshot();
-  let task = snapshot.projectPath === rootPath ? snapshot.tasks.find((item) => item.rel_path === relPath) : void 0;
+  const { store, sessionId } = session;
+  const snapshot = store.getSnapshot();
+  let task = sameDirectory(snapshot.projectPath, rootPath) ? snapshot.tasks.find((item) => item.rel_path === relPath) : void 0;
   if (!task) {
     try {
       task = await openTaskByPath(rootPath, relPath);
@@ -103150,26 +103236,27 @@ async function openTask(rootPath, relPath, tab) {
       return;
     }
   }
-  panelStore.setProjectPath(rootPath);
-  if (snapshot.projectPath !== rootPath) panelStore.setTasks([task]);
-  else if (!snapshot.tasks.some((item) => item.id === task.id)) panelStore.setTasks([...snapshot.tasks, task]);
-  panelStore.setSelectedTask(task);
-  panelStore.setViewTab(tab);
-  panelStore.setOpen(true);
+  store.setProjectPath(rootPath);
+  if (!sameDirectory(snapshot.projectPath, rootPath)) store.setTasks([task]);
+  else if (!snapshot.tasks.some((item) => item.id === task.id)) store.setTasks([...snapshot.tasks, task]);
+  store.setSelectedTask(task);
+  store.setViewTab(tab);
+  openVaspTab(sessionId);
 }
 function IssueRows({ rows, rootPath, tab = "status", revealPath }) {
-  const listRef = (0, import_react172.useRef)(null);
-  (0, import_react172.useEffect)(() => {
+  const session = useToolSession();
+  const listRef = (0, import_react174.useRef)(null);
+  (0, import_react174.useEffect)(() => {
     if (!revealPath) return;
     const frame = requestAnimationFrame(() => scrollExpandedTreeRow(listRef.current?.querySelector(".vfp-result-row") ?? null));
     return () => cancelAnimationFrame(frame);
   }, [revealPath]);
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { ref: listRef, className: "vfp-result-rows", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PathTree, { items: rows, pathOf: (row) => row.path || row.label, revealPath, renderLeaf: (row, name) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "vfp-result-row", title: `${row.path} \xB7 \u53EF\u62D6\u5230\u5176\u4ED6\u5DE5\u5177\u5361\u7247`, disabled: !row.path || !rootPath, draggable: !!row.path && !!rootPath, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "task", rootPath, relPath: row.path }), onClick: () => {
-    void openTask(rootPath, row.path, tab);
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: listRef, className: "vfp-result-rows", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PathTree, { items: rows, pathOf: (row) => row.path || row.label, revealPath, renderLeaf: (row, name) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-result-row", title: `${row.path} \xB7 \u53EF\u62D6\u5230\u5176\u4ED6\u5DE5\u5177\u5361\u7247`, disabled: !row.path || !rootPath, draggable: !!row.path && !!rootPath, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "task", rootPath, relPath: row.path }), onClick: () => {
+    void openTask(session, rootPath, row.path, tab);
   }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: name }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-tree-muted", children: row.note }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-tree-status", "data-status": row.status, children: row.status === "error" ? "\u9519\u8BEF" : row.status === "warn" ? "\u6CE8\u610F" : row.path ? "\u67E5\u770B" : "" })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: name }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-muted", children: row.note }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-status", "data-status": row.status, children: row.status === "error" ? "\u9519\u8BEF" : row.status === "warn" ? "\u6CE8\u610F" : row.path ? "\u67E5\u770B" : "" })
   ] }) }) });
 }
 var scanStates = [
@@ -103196,10 +103283,10 @@ function PieBreakdown({ title, items, selectedCode, onSelect }) {
     cursor += item.count / total * 100;
     return `${item.color} ${start}% ${cursor}%`;
   });
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("section", { className: "vfp-pie-section", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-pie-title", children: title }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-pie-body", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-pie", role: "img", "aria-label": `${items.map((item) => `${item.label} ${item.count}`).join("\uFF0C")}\uFF1B\u70B9\u51FB\u6247\u533A\u7B5B\u9009\u4EFB\u52A1`, style: { background: slices.length ? `conic-gradient(${slices.join(", ")})` : "rgba(128,128,128,.14)" }, onClick: (event) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "vfp-pie-section", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-pie-title", children: title }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-pie-body", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-pie", role: "img", "aria-label": `${items.map((item) => `${item.label} ${item.count}`).join("\uFF0C")}\uFF1B\u70B9\u51FB\u6247\u533A\u7B5B\u9009\u4EFB\u52A1`, style: { background: slices.length ? `conic-gradient(${slices.join(", ")})` : "rgba(128,128,128,.14)" }, onClick: (event) => {
         if (!total) return;
         const bounds = event.currentTarget.getBoundingClientRect();
         const angle = (Math.atan2(event.clientX - bounds.left - bounds.width / 2, bounds.top + bounds.height / 2 - event.clientY) + Math.PI * 2) % (Math.PI * 2);
@@ -103212,17 +103299,17 @@ function PieBreakdown({ title, items, selectedCode, onSelect }) {
           }
         }
       } }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-pie-legend", children: [
-        visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "vfp-pie-legend-row", "data-selected": selectedCode === item.code ? "" : void 0, "aria-pressed": selectedCode === item.code, onClick: () => onSelect(item.code), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: { background: item.color } }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: item.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: item.count }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("small", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-pie-legend", children: [
+        visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-pie-legend-row", "data-selected": selectedCode === item.code ? "" : void 0, "aria-pressed": selectedCode === item.code, onClick: () => onSelect(item.code), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { background: item.color } }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: item.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: item.count }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("small", { children: [
             (item.count / total * 100).toFixed(1),
             "%"
           ] })
         ] }, item.code)),
-        total === 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: "\u65E0\u4EFB\u52A1" })
+        total === 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u65E0\u4EFB\u52A1" })
       ] })
     ] })
   ] });
@@ -103233,11 +103320,11 @@ function relativePath(rootPath, filePath) {
   return filePath.slice(0, root.length).toLowerCase() === root.toLowerCase() && (tail === "" || /^[\\/]/.test(tail)) ? tail.replace(/^[\\/]/, "") || "." : filePath;
 }
 function PathTree({ items, pathOf, renderLeaf, revealPath }) {
-  const [openPath, setOpenPath] = (0, import_react172.useState)([]);
-  const [rootOpen, setRootOpen] = (0, import_react172.useState)(true);
-  const treeRef = (0, import_react172.useRef)(null);
+  const [openPath, setOpenPath] = (0, import_react174.useState)([]);
+  const [rootOpen, setRootOpen] = (0, import_react174.useState)(true);
+  const treeRef = (0, import_react174.useRef)(null);
   const scrollPath = useTreeScrollPath(treeRef, `${rootOpen}:${openPath.join("/")}:${items.length}`);
-  (0, import_react172.useEffect)(() => {
+  (0, import_react174.useEffect)(() => {
     if (!revealPath) return;
     setOpenPath(revealPath.split(/[\\/]+/).filter(Boolean).slice(0, -1));
     setRootOpen(true);
@@ -103257,10 +103344,10 @@ function PathTree({ items, pathOf, renderLeaf, revealPath }) {
   const renderNode = (node2, parentPath = []) => {
     const path3 = [...parentPath, node2.name];
     const children = [...node2.children.values()].sort((a2, b) => a2.name.localeCompare(b.name, void 0, { numeric: true }));
-    if (!children.length) return node2.item && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": parentPath.join("/"), children: renderLeaf(node2.item, node2.name) }, node2.name);
+    if (!children.length) return node2.item && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": parentPath.join("/"), children: renderLeaf(node2.item, node2.name) }, node2.name);
     const isOpen = path3.every((part, index2) => openPath[index2] === part);
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-path-folder", open: isOpen, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { title: node2.name, "data-vfp-tree-path": path3.join("/"), onClick: (event) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-path-folder", open: isOpen, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { title: node2.name, "data-vfp-tree-path": path3.join("/"), onClick: (event) => {
         event.preventDefault();
         if (isOpen) setOpenPath(parentPath);
         else {
@@ -103276,19 +103363,19 @@ function PathTree({ items, pathOf, renderLeaf, revealPath }) {
           scrollExpandedTreeRow(event.currentTarget);
         }
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: node2.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: node2.count })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: node2.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: node2.count })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-path-children", children: [
-        node2.item && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": path3.join("/"), children: renderLeaf(node2.item, "\u672C\u76EE\u5F55") }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-path-children", children: [
+        node2.item && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": path3.join("/"), children: renderLeaf(node2.item, "\u672C\u76EE\u5F55") }),
         children.map((child) => renderNode(child, path3))
       ] })
     ] }, node2.name);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-tree-shell", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tree-breadcrumb", "aria-live": "off", hidden: !scrollPath, title: scrollPath, children: scrollPath }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { ref: treeRef, className: "vfp-path-tree", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-path-root vfp-path-folder", open: rootOpen, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { onClick: (event) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-shell", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-breadcrumb", "aria-live": "off", hidden: !scrollPath, title: scrollPath, children: scrollPath }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: treeRef, className: "vfp-path-tree", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-path-root vfp-path-folder", open: rootOpen, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { onClick: (event) => {
         event.preventDefault();
         if (rootOpen) setOpenPath([]);
         else {
@@ -103305,22 +103392,22 @@ function PathTree({ items, pathOf, renderLeaf, revealPath }) {
         }
         setRootOpen(!rootOpen);
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: "\u6839\u76EE\u5F55" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: items.length })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u6839\u76EE\u5F55" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: items.length })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-path-children", children: [...root.children.values()].sort((a2, b) => a2.name.localeCompare(b.name, void 0, { numeric: true })).map((node2) => renderNode(node2)) })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-path-children", children: [...root.children.values()].sort((a2, b) => a2.name.localeCompare(b.name, void 0, { numeric: true })).map((node2) => renderNode(node2)) })
     ] }) })
   ] });
 }
 function SourcePreview({ rootPath, filePath, onClose }) {
-  const [taskId, setTaskId] = (0, import_react172.useState)();
-  const [data, setData] = (0, import_react172.useState)();
-  const [loading, setLoading] = (0, import_react172.useState)(true);
-  const [error, setError] = (0, import_react172.useState)("");
+  const [taskId, setTaskId] = (0, import_react174.useState)();
+  const [data, setData] = (0, import_react174.useState)();
+  const [loading, setLoading] = (0, import_react174.useState)(true);
+  const [error, setError] = (0, import_react174.useState)("");
   const rel = relativePath(rootPath, filePath);
   const parts = rel.split(/[\\/]+/).filter(Boolean);
   const name = parts.at(-1) ?? "";
-  (0, import_react172.useEffect)(() => {
+  (0, import_react174.useEffect)(() => {
     let cancelled = false;
     if (!rootPath || rel === filePath || !name) {
       setError("\u7ED3\u6784\u6587\u4EF6\u4E0D\u5728\u672C\u6B21\u641C\u7D22\u76EE\u5F55\u5185");
@@ -103354,8 +103441,8 @@ function SourcePreview({ rootPath, filePath, onClose }) {
       setLoading(false);
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(modal_default, { title: name, open: true, onCancel: onClose, width: 800, footer: data ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-preview-footer", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(modal_default, { title: name, open: true, onCancel: onClose, width: 800, footer: data ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-preview-footer", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
       data.offset + 1,
       "\u2013",
       data.offset + data.length,
@@ -103363,15 +103450,15 @@ function SourcePreview({ rootPath, filePath, onClose }) {
       data.totalSize,
       " \u5B57\u8282"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(button_default2, { size: "small", disabled: !data.hasBefore || loading, onClick: () => void page(Math.max(0, data.offset - data.length)), children: "\u4E0A\u4E00\u6BB5" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(button_default2, { size: "small", disabled: !data.hasAfter || loading, onClick: () => void page(data.offset + data.length), children: "\u4E0B\u4E00\u6BB5" })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(button_default2, { size: "small", disabled: !data.hasBefore || loading, onClick: () => void page(Math.max(0, data.offset - data.length)), children: "\u4E0A\u4E00\u6BB5" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(button_default2, { size: "small", disabled: !data.hasAfter || loading, onClick: () => void page(data.offset + data.length), children: "\u4E0B\u4E00\u6BB5" })
   ] }) : null, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-source-location", title: filePath, children: filePath }),
-    loading ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(spin_default, { style: { display: "block", margin: "36px auto" } }) : error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: error }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("pre", { className: "vaspflow-file-preview vfp-file-preview", children: data?.content ?? "" })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-source-location", title: filePath, children: filePath }),
+    loading ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(spin_default, { style: { display: "block", margin: "36px auto" } }) : error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: error }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("pre", { className: "vaspflow-file-preview vfp-file-preview", children: data?.content ?? "" })
   ] });
 }
 function ScanOverview({ value, rootPath }) {
-  const [filter2, setFilter] = (0, import_react172.useState)(null);
+  const [filter2, setFilter] = (0, import_react174.useState)(null);
   const tasks = Array.isArray(value.tasks) ? value.tasks : [];
   const directories = Array.isArray(value.directories) ? value.directories : [];
   const total = tasks.length;
@@ -103382,28 +103469,28 @@ function ScanOverview({ value, rootPath }) {
   const shownTasks = filter2 ? tasks.filter((task) => (filter2.kind === "status" ? stateOf(task) : typeOf(task)) === filter2.code) : tasks;
   const filterLabel = filter2 && (filter2.kind === "status" ? states : types2).find((item) => item.code === filter2.code)?.label;
   const toggleFilter = (kind, code) => setFilter((old) => old?.kind === kind && old.code === code ? null : { kind, code });
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-overview", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-scan-path", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-overview", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-scan-path", children: [
       "\u626B\u63CF\u76EE\u5F55\uFF1A",
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { children: rootPath || "\u672A\u77E5" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: rootPath || "\u672A\u77E5" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-scan-stats", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: directories.length }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-scan-stats", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: directories.length }),
       " \u4E2A\u5B50\u76EE\u5F55\uFF08\u542B\u4EFB\u52A1\u76EE\u5F55\uFF09 \xB7 ",
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: total }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: total }),
       " \u4E2A VASP \u4EFB\u52A1"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-pie-grid", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PieBreakdown, { title: "\u8BA1\u7B97\u72B6\u6001", items: states, selectedCode: filter2?.kind === "status" ? filter2.code : void 0, onSelect: (code) => toggleFilter("status", code) }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PieBreakdown, { title: "\u4EFB\u52A1\u7C7B\u578B", items: types2, selectedCode: filter2?.kind === "type" ? filter2.code : void 0, onSelect: (code) => toggleFilter("type", code) })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-pie-grid", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PieBreakdown, { title: "\u8BA1\u7B97\u72B6\u6001", items: states, selectedCode: filter2?.kind === "status" ? filter2.code : void 0, onSelect: (code) => toggleFilter("status", code) }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PieBreakdown, { title: "\u4EFB\u52A1\u7C7B\u578B", items: types2, selectedCode: filter2?.kind === "type" ? filter2.code : void 0, onSelect: (code) => toggleFilter("type", code) })
     ] }),
-    tasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-discovery-heading", children: [
+    tasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-discovery-heading", children: [
         "\u4EFB\u52A1\u76EE\u5F55 ",
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: filterLabel ? `${filterLabel} \xB7 ${shownTasks.length}/${tasks.length} \u4E2A\u4EFB\u52A1` : `${tasks.length} \u4E2A\u4EFB\u52A1\uFF0C\u70B9\u51FB\u67E5\u770B\u8BE6\u60C5` }),
-        filter2 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", className: "vfp-clear-filter", onClick: () => setFilter(null), children: "\u6E05\u9664\u7B5B\u9009" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: filterLabel ? `${filterLabel} \xB7 ${shownTasks.length}/${tasks.length} \u4E2A\u4EFB\u52A1` : `${tasks.length} \u4E2A\u4EFB\u52A1\uFF0C\u70B9\u51FB\u67E5\u770B\u8BE6\u60C5` }),
+        filter2 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "vfp-clear-filter", onClick: () => setFilter(null), children: "\u6E05\u9664\u7B5B\u9009" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IssueRows, { rootPath, revealPath: filter2 ? shownTasks[0]?.rel_path : void 0, rows: shownTasks.map((task) => ({ path: task.rel_path, label: task.label || task.rel_path, note: task.status_record?.label || task.task_type?.label, status: task.status_record?.code === "ERROR_DETECTED" ? "error" : task.status_record?.code === "UNKNOWN" ? "warn" : void 0 })) }, filter2 ? `${filter2.kind}:${filter2.code}` : "all")
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IssueRows, { rootPath, revealPath: filter2 ? shownTasks[0]?.rel_path : void 0, rows: shownTasks.map((task) => ({ path: task.rel_path, label: task.label || task.rel_path, note: task.status_record?.label || task.task_type?.label, status: task.status_record?.code === "ERROR_DETECTED" ? "error" : task.status_record?.code === "UNKNOWN" ? "warn" : void 0 })) }, filter2 ? `${filter2.kind}:${filter2.code}` : "all")
     ] })
   ] });
 }
@@ -103417,14 +103504,14 @@ function droppedStorageKey(block, kind = "structure") {
 }
 function useToolCardCollapse(block, kind) {
   const key = droppedStorageKey(block, `${kind}-collapsed`);
-  const [collapsed, setCollapsed] = (0, import_react172.useState)(() => {
+  const [collapsed, setCollapsed] = (0, import_react174.useState)(() => {
     try {
       return !!key && sessionStorage.getItem(key) === "1";
     } catch {
       return false;
     }
   });
-  (0, import_react172.useEffect)(() => {
+  (0, import_react174.useEffect)(() => {
     try {
       setCollapsed(!!key && sessionStorage.getItem(key) === "1");
     } catch {
@@ -103460,9 +103547,9 @@ function readDroppedStructures(key) {
 }
 function DroppedStructurePane({ row, active }) {
   const key = structureKey(row);
-  const [scene, setScene] = (0, import_react172.useState)(() => droppedSceneCache.get(key));
-  const [error, setError] = (0, import_react172.useState)("");
-  (0, import_react172.useEffect)(() => {
+  const [scene, setScene] = (0, import_react174.useState)(() => droppedSceneCache.get(key));
+  const [error, setError] = (0, import_react174.useState)("");
+  (0, import_react174.useEffect)(() => {
     const cached2 = droppedSceneCache.get(key);
     if (cached2) {
       setScene(cached2);
@@ -103479,14 +103566,14 @@ function DroppedStructurePane({ row, active }) {
       cancelled = true;
     };
   }, [key]);
-  if (error) return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: error });
-  if (!scene) return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(spin_default, { style: { display: "block", margin: "36px auto" } });
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StructureViewer_default, { inlineScene: scene, inlineLabel: `${row.rel_path}/${row.file}`, sourcePath: `${row.rootPath}/${row.rel_path}/${row.file}`, active });
+  if (error) return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: error });
+  if (!scene) return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(spin_default, { style: { display: "block", margin: "36px auto" } });
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StructureViewer_default, { inlineScene: scene, inlineLabel: `${row.rel_path}/${row.file}`, sourcePath: `${row.rootPath}/${row.rel_path}/${row.file}`, active });
 }
 function ResultTabs({ rows, kind, rootPath, focus, orderStorageKey }) {
-  const [active, setActive] = (0, import_react172.useState)(0);
-  const [visited, setVisited] = (0, import_react172.useState)([0]);
-  const [savedOrder, setSavedOrder] = (0, import_react172.useState)(() => {
+  const [active, setActive] = (0, import_react174.useState)(0);
+  const [visited, setVisited] = (0, import_react174.useState)([0]);
+  const [savedOrder, setSavedOrder] = (0, import_react174.useState)(() => {
     if (!orderStorageKey) return [];
     try {
       const saved = JSON.parse(sessionStorage.getItem(orderStorageKey) || "[]");
@@ -103495,15 +103582,15 @@ function ResultTabs({ rows, kind, rootPath, focus, orderStorageKey }) {
       return [];
     }
   });
-  const dragging = (0, import_react172.useRef)(null);
-  const [dragOver, setDragOver] = (0, import_react172.useState)(null);
+  const dragging = (0, import_react174.useRef)(null);
+  const [dragOver, setDragOver] = (0, import_react174.useState)(null);
   const current = rows[active];
   const select = (index2) => {
     if (index2 === active) return;
     setActive(index2);
     setVisited((old) => [...old.filter((item) => item !== index2), index2].slice(-6));
   };
-  (0, import_react172.useEffect)(() => {
+  (0, import_react174.useEffect)(() => {
     if (!focus?.key) return;
     const index2 = rows.findIndex((row) => kind === "structure" ? structureKey({ rootPath: row.rootPath ?? rootPath, rel_path: row.rel_path, file: row.file }) === focus.key : `${row.rootPath ?? rootPath}/${row.rel_path}`.replace(/\\/g, "/").toLowerCase() === focus.key);
     if (index2 >= 0) {
@@ -103511,7 +103598,7 @@ function ResultTabs({ rows, kind, rootPath, focus, orderStorageKey }) {
       setVisited((old) => [...old.filter((item) => item !== index2), index2].slice(-6));
     }
   }, [focus?.nonce, rows.length]);
-  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", children: "\u6CA1\u6709\u7ED3\u679C" });
+  if (!rows.length) return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", children: "\u6CA1\u6709\u7ED3\u679C" });
   const treeRows = rows.map((row, index2) => {
     const sourceRoot = row.rootPath ?? rootPath;
     const prefix2 = sourceRoot.replace(/[\\/]+$/, "").toLowerCase() === rootPath.replace(/[\\/]+$/, "").toLowerCase() ? "" : `${sourceRoot}/`;
@@ -103535,16 +103622,16 @@ function ResultTabs({ rows, kind, rootPath, focus, orderStorageKey }) {
     } catch {
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-inline-visual", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-inline-tree", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PathTree, { items: treeRows, pathOf: (item) => item.path, renderLeaf: ({ row, index: index2 }, name) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", className: "vfp-visual-tree-leaf", "aria-current": index2 === active ? "true" : void 0, "data-user-added": row.userAdded ? "" : void 0, title: `${treeRows[index2].path} \xB7 \u53EF\u62D6\u5230\u5176\u4ED6\u5DE5\u5177\u5361\u7247`, draggable: true, onDragStart: (event) => startStructureDrag(event.dataTransfer, kind === "structure" ? { kind: "file", rootPath: row.rootPath ?? rootPath, relPath: row.rel_path ?? row.relPath, file: row.file ?? "CONTCAR" } : { kind: "task", rootPath: row.rootPath ?? rootPath, relPath: row.rel_path ?? row.relPath }), onClick: () => select(index2), children: name }) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-visual-tabs", role: "tablist", "aria-label": kind === "structure" ? "\u7ED3\u6784\u6587\u4EF6" : "\u8BA1\u7B97\u4EFB\u52A1", onKeyDown: (event) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-inline-visual", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-inline-tree", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PathTree, { items: treeRows, pathOf: (item) => item.path, renderLeaf: ({ row, index: index2 }, name) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "vfp-visual-tree-leaf", "aria-current": index2 === active ? "true" : void 0, "data-user-added": row.userAdded ? "" : void 0, title: `${treeRows[index2].path} \xB7 \u53EF\u62D6\u5230\u5176\u4ED6\u5DE5\u5177\u5361\u7247`, draggable: true, onDragStart: (event) => startStructureDrag(event.dataTransfer, kind === "structure" ? { kind: "file", rootPath: row.rootPath ?? rootPath, relPath: row.rel_path ?? row.relPath, file: row.file ?? "CONTCAR" } : { kind: "task", rootPath: row.rootPath ?? rootPath, relPath: row.rel_path ?? row.relPath }), onClick: () => select(index2), children: name }) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-visual-tabs", role: "tablist", "aria-label": kind === "structure" ? "\u7ED3\u6784\u6587\u4EF6" : "\u8BA1\u7B97\u4EFB\u52A1", onKeyDown: (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       event.stopPropagation();
       const next2 = orderedIndices[Math.max(0, Math.min(orderedIndices.length - 1, orderedIndices.indexOf(active) + (event.key === "ArrowRight" ? 1 : -1)))];
       select(next2);
       event.currentTarget.querySelectorAll('[role="tab"]')[orderedIndices.indexOf(next2)]?.focus();
-    }, children: orderedIndices.map((index2) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    }, children: orderedIndices.map((index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       "button",
       {
         type: "button",
@@ -103584,11 +103671,11 @@ function ResultTabs({ rows, kind, rootPath, focus, orderStorageKey }) {
       },
       keys3[index2]
     )) }),
-    kind === "convergence" ? current?.error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: current.error }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ConvergenceChart_default, { series: current }, active) : rows.map((row, index2) => visited.includes(index2) && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: { display: index2 === active ? "block" : "none" }, children: row.error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: row.error }) : row.userAdded ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(DroppedStructurePane, { row, active: index2 === active }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StructureViewer_default, { inlineScene: row, inlineLabel: `${row.rel_path}/${row.file}`, sourcePath: `${row.rootPath ?? rootPath}/${row.rel_path}/${row.file ?? "CONTCAR"}`, active: index2 === active }) }, `${row.rel_path}-${row.file}-${index2}`))
+    kind === "convergence" ? current?.error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: current.error }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ConvergenceChart_default, { series: current }, active) : rows.map((row, index2) => visited.includes(index2) && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { style: { display: index2 === active ? "block" : "none" }, children: row.error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: row.error }) : row.userAdded ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(DroppedStructurePane, { row, active: index2 === active }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StructureViewer_default, { inlineScene: row, inlineLabel: `${row.rel_path}/${row.file}`, sourcePath: `${row.rootPath ?? rootPath}/${row.rel_path}/${row.file ?? "CONTCAR"}`, active: index2 === active }) }, `${row.rel_path}-${row.file}-${index2}`))
   ] });
 }
 function InputDiscovery({ value, rootPath, args }) {
-  const [previewPath, setPreviewPath] = (0, import_react172.useState)("");
+  const [previewPath, setPreviewPath] = (0, import_react174.useState)("");
   const sources = value.sources?.files ?? [];
   const templates = value.templates ?? [];
   const sourceGroups = /* @__PURE__ */ new Map();
@@ -103608,32 +103695,32 @@ function InputDiscovery({ value, rootPath, args }) {
     ["\u63D0\u4EA4\u811A\u672C", (template) => !!template.submit]
   ];
   const requested = args.include?.length ? args.include : ["sources", "templates"];
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-discovery", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tool-intent", children: "\u6309\u76EE\u5F55\u548C\u6DF1\u5EA6\u5BFB\u627E\u4E24\u7C7B\u6784\u5EFA\u6750\u6599\uFF1A\u7ED3\u6784\u6587\u4EF6\u4F9B POSCAR \u4F7F\u7528\uFF0C\u542B INCAR \u7684\u76EE\u5F55\u4F9B\u53C2\u6570\u7B49\u6587\u4EF6\u4F7F\u7528\uFF1B\u8FD9\u91CC\u53EA\u76D8\u70B9\u5019\u9009\u3002" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-scan-path", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-discovery", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tool-intent", children: "\u6309\u76EE\u5F55\u548C\u6DF1\u5EA6\u5BFB\u627E\u4E24\u7C7B\u6784\u5EFA\u6750\u6599\uFF1A\u7ED3\u6784\u6587\u4EF6\u4F9B POSCAR \u4F7F\u7528\uFF0C\u542B INCAR \u7684\u76EE\u5F55\u4F9B\u53C2\u6570\u7B49\u6587\u4EF6\u4F7F\u7528\uFF1B\u8FD9\u91CC\u53EA\u76D8\u70B9\u5019\u9009\u3002" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-scan-path", children: [
       "\u641C\u7D22\u8303\u56F4\uFF1A",
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { children: rootPath || "\u672A\u77E5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: rootPath || "\u672A\u77E5" }),
       " \xB7 \u6700\u6DF1 ",
       args.maxDepth ?? 10,
       " \u5C42"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-source-flow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: requested.includes("sources") ? sources.length : "\u2014" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: "\u7ED3\u6784\u6587\u4EF6" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: requested.includes("sources") ? "*.vasp / POSCAR / CONTCAR \u2192 \u53EF\u4F5C\u4E3A\u65B0\u4EFB\u52A1\u7684 POSCAR" : "\u672C\u6B21\u672A\u641C\u7D22" })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-source-flow", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: requested.includes("sources") ? sources.length : "\u2014" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u7ED3\u6784\u6587\u4EF6" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: requested.includes("sources") ? "*.vasp / POSCAR / CONTCAR \u2192 \u53EF\u4F5C\u4E3A\u65B0\u4EFB\u52A1\u7684 POSCAR" : "\u672C\u6B21\u672A\u641C\u7D22" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { "aria-hidden": "true", children: "\uFF0B" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: requested.includes("templates") ? templates.length : "\u2014" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: "\u6A21\u677F\u76EE\u5F55" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: requested.includes("templates") ? "\u542B INCAR\uFF1B\u53EF\u63D0\u4F9B\u53C2\u6570\u3001K \u70B9\u3001\u8D5D\u52BF\u4E0E\u811A\u672C" : "\u672C\u6B21\u672A\u641C\u7D22" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { "aria-hidden": "true", children: "\uFF0B" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: requested.includes("templates") ? templates.length : "\u2014" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u6A21\u677F\u76EE\u5F55" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: requested.includes("templates") ? "\u542B INCAR\uFF1B\u53EF\u63D0\u4F9B\u53C2\u6570\u3001K \u70B9\u3001\u8D5D\u52BF\u4E0E\u811A\u672C" : "\u672C\u6B21\u672A\u641C\u7D22" })
       ] })
     ] }),
-    requested.includes("sources") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("section", { className: "vfp-discovery-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-discovery-heading", children: [
+    requested.includes("sources") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "vfp-discovery-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-discovery-heading", children: [
         "\u7ED3\u6784\u7C7B\u578B ",
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
           sourceGroups.size,
           " \u7EC4 \xB7 \u6309\u5143\u7D20\u3001\u5750\u6807\u7C7B\u578B\u548C\u9009\u62E9\u6027\u52A8\u529B\u5B66\u6807\u8BB0\u5F52\u5E76"
         ] })
@@ -103641,134 +103728,135 @@ function InputDiscovery({ value, rootPath, args }) {
       [...sourceGroups.values()].sort((a2, b) => b.length - a2.length).map((members, index2) => {
         const example = members[0];
         const label = `${example.elements?.join(" \xB7 ") || "\u672A\u8BC6\u522B\u7269\u79CD"} \xB7 ${example.coordType || "\u672A\u77E5\u5750\u6807"} \xB7 ${example.hasSd ? `SD ${example.fFlags} \u56FA\u5B9A / ${example.tFlags} \u653E\u5F00` : "\u65E0 SD"}`;
-        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-distribution-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: label }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: members.length }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: { width: `${members.length / Math.max(sources.length, 1) * 100}%` } })
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-distribution-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: label }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: members.length }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { width: `${members.length / Math.max(sources.length, 1) * 100}%` } })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PathTree, { items: members, pathOf: (source) => relativePath(rootPath, source.path), renderLeaf: (source, name) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "vfp-source-file", title: `${source.path} \xB7 \u53EF\u62D6\u5230\u7ED3\u6784\u6216\u6784\u5EFA\u5361\u7247`, draggable: true, onDragStart: (event) => {
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PathTree, { items: members, pathOf: (source) => relativePath(rootPath, source.path), renderLeaf: (source, name) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-source-file", title: `${source.path} \xB7 \u53EF\u62D6\u5230\u7ED3\u6784\u6216\u6784\u5EFA\u5361\u7247`, draggable: true, onDragStart: (event) => {
             const parts = relativePath(rootPath, source.path).split(/[\\/]+/).filter(Boolean);
             startStructureDrag(event.dataTransfer, { kind: "file", rootPath, relPath: parts.slice(0, -1).join("/") || ".", file: parts.at(-1) || name });
           }, onClick: () => setPreviewPath(source.path), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: source.error || `${source.nAtoms ?? 0} \u539F\u5B50` }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: "\u9884\u89C8 \u203A" })
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: source.error || `${source.nAtoms ?? 0} \u539F\u5B50` }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u9884\u89C8 \u203A" })
           ] }) })
         ] }, index2);
       }),
-      sources.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tree-muted", children: "\u6CA1\u6709\u627E\u5230\u7ED3\u6784\u6587\u4EF6" })
+      sources.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-muted", children: "\u6CA1\u6709\u627E\u5230\u7ED3\u6784\u6587\u4EF6" })
     ] }),
-    requested.includes("templates") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("section", { className: "vfp-discovery-section", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-discovery-heading", children: [
+    requested.includes("templates") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "vfp-discovery-section", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-discovery-heading", children: [
         "\u6A21\u677F\u76EE\u5F55\u6587\u4EF6\u8986\u76D6 ",
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
           "\u6BCF\u6761\u8868\u793A ",
           templates.length,
           " \u4E2A\u5019\u9009\u76EE\u5F55\u4E2D\u6709\u591A\u5C11\u4E2A\u5305\u542B\u8BE5\u6587\u4EF6"
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-coverage", children: coverage.map(([label, matches]) => {
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-coverage", children: coverage.map(([label, matches]) => {
         const count = templates.filter(matches).length;
-        return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: label }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: { width: `${count / Math.max(templates.length, 1) * 100}%` } }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("strong", { children: [
+        return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: label }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { width: `${count / Math.max(templates.length, 1) * 100}%` } }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
             count,
             "/",
             templates.length
           ] })
         ] }, label);
       }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-discovery-heading", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-discovery-heading", children: [
         "INCAR \u53C2\u6570\u7EC4\u5408 ",
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
           templateGroups.size,
           " \u7EC4\uFF1B\u76EE\u5F55\u6570\u4E0D\u7B49\u4E8E\u53C2\u6570\u65B9\u6848\u6570"
         ] })
       ] }),
-      [...templateGroups.entries()].map(([signature, members], index2) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-template-group", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("strong", { children: [
+      [...templateGroups.entries()].map(([signature, members], index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-template-group", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
             "\u65B9\u6848 ",
             index2 + 1
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
             members.length,
             " \u4E2A\u76EE\u5F55"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-tree-muted", children: Object.entries(members[0]?.params ?? {}).map(([key, val]) => `${key} ${val}`).join(" \xB7 ") || "\u672A\u63D0\u53D6\u5230\u5173\u952E\u53C2\u6570" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-muted", children: Object.entries(members[0]?.params ?? {}).map(([key, val]) => `${key} ${val}`).join(" \xB7 ") || "\u672A\u63D0\u53D6\u5230\u5173\u952E\u53C2\u6570" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-discovery-list", children: members.map((template) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { draggable: true, title: `${template.dir} \xB7 \u53EF\u62D6\u5230\u6784\u5EFA\u5361\u7247\u66FF\u6362\u6A21\u677F`, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "directory", rootPath, relPath: relativePath(rootPath, template.dir) }), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { title: template.dir, children: template.relPath ?? template.dir }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: template.missing?.length ? `\u7F3A ${template.missing.join("\u3001")}` : "\u6240\u5217\u6587\u4EF6\u9F50\u5907" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-discovery-list", children: members.map((template) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { draggable: true, title: `${template.dir} \xB7 \u53EF\u62D6\u5230\u6784\u5EFA\u5361\u7247\u66FF\u6362\u6A21\u677F`, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "directory", rootPath, relPath: relativePath(rootPath, template.dir) }), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { title: template.dir, children: template.relPath ?? template.dir }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: template.missing?.length ? `\u7F3A ${template.missing.join("\u3001")}` : "\u6240\u5217\u6587\u4EF6\u9F50\u5907" })
         ] }, template.dir)) })
       ] }, signature)),
-      templates.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tree-muted", children: "\u6CA1\u6709\u627E\u5230\u542B INCAR \u7684\u76EE\u5F55" })
+      templates.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-muted", children: "\u6CA1\u6709\u627E\u5230\u542B INCAR \u7684\u76EE\u5F55" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tree-muted vfp-discovery-foot", children: "\u201C\u7F3A\u9879\u201D\u8868\u793A\u8BE5\u6A21\u677F\u76EE\u5F55\u91CC\u672A\u627E\u5230\u5BF9\u5E94\u6587\u4EF6\uFF1B\u63D0\u4EA4\u811A\u672C\u662F\u53EF\u9009\u9879\u3002\u4E24\u7C7B\u5019\u9009\u5C1A\u672A\u914D\u5BF9\u6216\u9009\u7528\uFF0C\u4E5F\u672A\u9A8C\u8BC1\u79D1\u5B66\u5408\u7406\u6027\u3002" }),
-    previewPath && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(SourcePreview, { rootPath, filePath: previewPath, onClose: () => setPreviewPath("") })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-muted vfp-discovery-foot", children: "\u201C\u7F3A\u9879\u201D\u8868\u793A\u8BE5\u6A21\u677F\u76EE\u5F55\u91CC\u672A\u627E\u5230\u5BF9\u5E94\u6587\u4EF6\uFF1B\u63D0\u4EA4\u811A\u672C\u662F\u53EF\u9009\u9879\u3002\u4E24\u7C7B\u5019\u9009\u5C1A\u672A\u914D\u5BF9\u6216\u9009\u7528\uFF0C\u4E5F\u672A\u9A8C\u8BC1\u79D1\u5B66\u5408\u7406\u6027\u3002" }),
+    previewPath && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(SourcePreview, { rootPath, filePath: previewPath, onClose: () => setPreviewPath("") })
   ] });
 }
 function StatusInspection({ value, rootPath }) {
+  const session = useToolSession();
   const results = Array.isArray(value.results) ? value.results : [];
   const counts = scanStates.map(([code, label, color2]) => ({ code, label, color: color2, count: results.filter((row) => row.status?.code === code).length }));
   const failed = results.filter((row) => row.error).length;
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-status-inspection", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tool-intent", children: "\u8BFB\u53D6\u4EFB\u52A1\u7684\u8BA1\u7B97\u8F93\u51FA\u4E0E\u72B6\u6001\u8BC1\u636E\uFF1B\u4E0D\u91CD\u65B0\u6821\u9A8C\u8F93\u5165\u6587\u4EF6\u3002" }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-scan-path", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-status-inspection", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tool-intent", children: "\u8BFB\u53D6\u4EFB\u52A1\u7684\u8BA1\u7B97\u8F93\u51FA\u4E0E\u72B6\u6001\u8BC1\u636E\uFF1B\u4E0D\u91CD\u65B0\u6821\u9A8C\u8F93\u5165\u6587\u4EF6\u3002" }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-scan-path", children: [
       "\u9879\u76EE\u76EE\u5F55\uFF1A",
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { children: rootPath || "\u672A\u77E5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: rootPath || "\u672A\u77E5" }),
       " \xB7 \u67E5\u770B ",
       results.length,
       " \u4E2A\u4EFB\u52A1",
       failed ? ` \xB7 ${failed} \u4E2A\u76EE\u5F55\u8BFB\u53D6\u5931\u8D25` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-scan-bar", role: "img", "aria-label": counts.map((item) => `${item.label} ${item.count}`).join("\uFF0C"), children: counts.filter((item) => item.count).map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { style: { width: `${item.count / Math.max(results.length, 1) * 100}%`, background: item.color } }, item.code)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-scan-legend", children: counts.filter((item) => item.count).map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: { background: item.color } }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-scan-bar", role: "img", "aria-label": counts.map((item) => `${item.label} ${item.count}`).join("\uFF0C"), children: counts.filter((item) => item.count).map((item) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { style: { width: `${item.count / Math.max(results.length, 1) * 100}%`, background: item.color } }, item.code)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-scan-legend", children: counts.filter((item) => item.count).map((item) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { background: item.color } }),
       item.label,
       " ",
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: item.count })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: item.count })
     ] }, item.code)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-inspection-list", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PathTree, { items: results, pathOf: (row) => row.rootPath && row.rootPath !== rootPath ? `${row.rootPath}/${row.relPath}` : row.relPath, renderLeaf: (row, name) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-inspection-item", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { draggable: !row.error, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "task", rootPath: row.rootPath ?? rootPath, relPath: row.relPath }), title: "\u53EF\u62D6\u5230\u6536\u655B\u66F2\u7EBF\u3001\u539F\u5B50\u7ED3\u6784\u6216\u8BA1\u7B97\u72B6\u6001\u5361\u7247", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: name }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-state-chip", "data-status": row.error ? "error" : row.status?.code, children: row.error ? "\u8BFB\u53D6\u5931\u8D25" : row.status?.label || "\u72B6\u6001\u672A\u77E5" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: row.error || row.status?.reason || "" })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-inspection-list", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PathTree, { items: results, pathOf: (row) => row.rootPath && row.rootPath !== rootPath ? `${row.rootPath}/${row.relPath}` : row.relPath, renderLeaf: (row, name) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-inspection-item", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { draggable: !row.error, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "task", rootPath: row.rootPath ?? rootPath, relPath: row.relPath }), title: "\u53EF\u62D6\u5230\u6536\u655B\u66F2\u7EBF\u3001\u539F\u5B50\u7ED3\u6784\u6216\u8BA1\u7B97\u72B6\u6001\u5361\u7247", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: name }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-state-chip", "data-status": row.error ? "error" : row.status?.code, children: row.error ? "\u8BFB\u53D6\u5931\u8D25" : row.status?.label || "\u72B6\u6001\u672A\u77E5" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: row.error || row.status?.reason || "" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-inspection-detail", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u72B6\u6001\u4F9D\u636E" }),
-          row.status?.evidence?.length ? row.status.evidence.map((item, i) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-inspection-detail", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u72B6\u6001\u4F9D\u636E" }),
+          row.status?.evidence?.length ? row.status.evidence.map((item, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
             item.file ? `${item.file}\uFF1A` : "",
             item.message ?? item.excerpt ?? "\u8BC1\u636E"
-          ] }, i)) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: "\u6CA1\u6709\u66F4\u591A\u8F93\u51FA\u8BC1\u636E" })
+          ] }, i)) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u6CA1\u6709\u66F4\u591A\u8F93\u51FA\u8BC1\u636E" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u53D1\u73B0\u7684\u8F93\u51FA\u6587\u4EF6" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: row.outputFiles?.length ? row.outputFiles.map((file) => file.path ?? file.name).join("\u3001") : "\u672A\u53D1\u73B0" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u53D1\u73B0\u7684\u8F93\u51FA\u6587\u4EF6" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: row.outputFiles?.length ? row.outputFiles.map((file) => file.path ?? file.name).join("\u3001") : "\u672A\u53D1\u73B0" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u5148\u524D\u8F93\u5165\u68C0\u67E5" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: row.inputCheck?.profileId ? `${row.inputCheck.profileId} \xB7 ${row.inputCheck.label}` : "\u65E0\u8BB0\u5F55\uFF1B\u672C\u5DE5\u5177\u4E0D\u68C0\u67E5\u8F93\u5165\u6B63\u786E\u6027" })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u5148\u524D\u8F93\u5165\u68C0\u67E5" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: row.inputCheck?.profileId ? `${row.inputCheck.profileId} \xB7 ${row.inputCheck.label}` : "\u65E0\u8BB0\u5F55\uFF1B\u672C\u5DE5\u5177\u4E0D\u68C0\u67E5\u8F93\u5165\u6B63\u786E\u6027" })
         ] }),
-        row.filesListed && Number.isFinite(row.fileCount) && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u76EE\u5F55\u6587\u4EF6" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+        row.filesListed && Number.isFinite(row.fileCount) && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u76EE\u5F55\u6587\u4EF6" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
             row.fileCount,
             " \u4E2A\uFF1B\u6587\u4EF6\u5185\u5BB9\u8BF7\u5728\u4EFB\u52A1\u8BE6\u60C5\u4E2D\u67E5\u770B"
           ] })
         ] }),
-        row.preview && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u65E7\u8C03\u7528\u9644\u5E26\u7247\u6BB5" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
+        row.preview && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u65E7\u8C03\u7528\u9644\u5E26\u7247\u6BB5" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
             row.preview.name,
             "\uFF1B\u65B0\u8C03\u7528\u5DF2\u5C06\u6587\u4EF6\u8BFB\u53D6\u4E0E\u72B6\u6001\u68C0\u67E5\u5206\u5F00"
           ] })
         ] }),
-        !row.error && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", onClick: () => {
-          void openTask(row.rootPath ?? rootPath, row.relPath, "status");
+        !row.error && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", onClick: () => {
+          void openTask(session, row.rootPath ?? rootPath, row.relPath, "status");
         }, children: "\u5728\u53F3\u4FA7\u6253\u5F00\u4EFB\u52A1\u8BE6\u60C5" })
       ] })
     ] }) }) })
@@ -103800,23 +103888,23 @@ function InputChecks({ value, args, rootPath }) {
     index: index2,
     path: typeof row.resolved === "string" ? relativePath(rootPath, row.resolved) : args.dirs?.[index2] ?? row.dir ?? `\u4EFB\u52A1 ${index2 + 1}`
   }));
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-input-checks", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-scan-path", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { children: rootPath || "\u672A\u77E5\u76EE\u5F55" }),
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-input-checks", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-scan-path", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: rootPath || "\u672A\u77E5\u76EE\u5F55" }),
       " \xB7 ",
       results.length,
       " \u4E2A\u76EE\u5F55",
       profileId ? ` \xB7 ${profileNames[profileId] ?? profileId}` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-scan-bar", role: "img", "aria-label": counts.map((item) => `${item.label} ${item.count}`).join("\uFF0C"), children: counts.filter((item) => item.count).map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { style: { width: `${item.count / Math.max(results.length, 1) * 100}%`, background: item.color } }, item.code)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-scan-legend", children: counts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: { background: item.color } }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-scan-bar", role: "img", "aria-label": counts.map((item) => `${item.label} ${item.count}`).join("\uFF0C"), children: counts.filter((item) => item.count).map((item) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { style: { width: `${item.count / Math.max(results.length, 1) * 100}%`, background: item.color } }, item.code)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-scan-legend", children: counts.map((item) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { background: item.color } }),
       item.label,
       " ",
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: item.count })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: item.count })
     ] }, item.code)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-inspection-list", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PathTree, { items: checkedRows, pathOf: (item) => item.path, renderLeaf: ({ row, index: index2 }, name) => {
-      const state = statusOf(row);
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-inspection-list", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PathTree, { items: checkedRows, pathOf: (item) => item.path, renderLeaf: ({ row, index: index2 }, name) => {
+      const state2 = statusOf(row);
       const fields = [
         ["POSCAR \u2194 POTCAR", row.poscarPotcar === "OK" ? `\u5143\u7D20\u987A\u5E8F\u4E00\u81F4${row.species?.length ? `\uFF1A${row.species.join(" \u2192 ")}` : ""}` : row.poscarPotcar],
         ["\u9009\u62E9\u6027\u52A8\u529B\u5B66", row.sd],
@@ -103829,37 +103917,37 @@ function InputChecks({ value, args, rootPath }) {
         ["KPOINTS", row.kpoints === "-" || row.kpoints === "?" || /MISSING|UNREADABLE/.test(String(row.kpoints)) ? "bad" : "ok"],
         ["\u89C4\u5219", profileId ? row.input_check?.code === "PASS" ? "ok" : row.input_check?.code === "WARN" ? "warn" : "bad" : "skip"]
       ];
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-inspection-item", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { title: `${row.resolved} \xB7 \u53EF\u62D6\u5230\u5176\u4ED6\u5DE5\u5177\u5361\u7247`, draggable: !!row.resolved && relativePath(rootPath, row.resolved) !== row.resolved, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "task", rootPath, relPath: checkedRows[index2].path }), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: name }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-state-chip", "data-status": state === "FILE_FAIL" || state === "RULE_FAIL" ? "FAIL" : state, children: state === "PASS" ? "\u89C4\u5219\u901A\u8FC7" : state === "WARN" ? "\u6CE8\u610F" : state === "RULE_FAIL" ? "\u89C4\u5219\u672A\u8FC7" : state === "FILE_FAIL" ? "\u6587\u4EF6\u5F02\u5E38" : "\u5DF2\u89E3\u6790" }),
-          state !== "PASS" && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("small", { children: row.error || row.input_check?.evidence?.[0]?.message || row.warnings?.[0] || "" }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-check-matrix", children: checks.map(([label, code]) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { "data-check": code, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", {}),
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-inspection-item", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { title: `${row.resolved} \xB7 \u53EF\u62D6\u5230\u5176\u4ED6\u5DE5\u5177\u5361\u7247`, draggable: !!row.resolved && relativePath(rootPath, row.resolved) !== row.resolved, onDragStart: (event) => startStructureDrag(event.dataTransfer, { kind: "task", rootPath, relPath: checkedRows[index2].path }), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: name }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-state-chip", "data-status": state2 === "FILE_FAIL" || state2 === "RULE_FAIL" ? "FAIL" : state2, children: state2 === "PASS" ? "\u89C4\u5219\u901A\u8FC7" : state2 === "WARN" ? "\u6CE8\u610F" : state2 === "RULE_FAIL" ? "\u89C4\u5219\u672A\u8FC7" : state2 === "FILE_FAIL" ? "\u6587\u4EF6\u5F02\u5E38" : "\u5DF2\u89E3\u6790" }),
+          state2 !== "PASS" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: row.error || row.input_check?.evidence?.[0]?.message || row.warnings?.[0] || "" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-check-matrix", children: checks.map(([label, code]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { "data-check": code, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", {}),
             label
           ] }, label)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-inspection-detail", children: [
-          fields.map(([label, text]) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: label }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: String(text ?? "\u672A\u8BFB\u53D6") })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-inspection-detail", children: [
+          fields.map(([label, text]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: label }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: String(text ?? "\u672A\u8BFB\u53D6") })
           ] }, label)),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "INCAR \u53C2\u6570" }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: typeof row.incar === "object" && row.incar ? Object.entries(row.incar).map(([key, val]) => `${key}=${val}`).join(" \xB7 ") || "\u672A\u63D0\u53D6\u5230\u5173\u952E\u53C2\u6570" : String(row.incar ?? "\u672A\u8BFB\u53D6") })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "INCAR \u53C2\u6570" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: typeof row.incar === "object" && row.incar ? Object.entries(row.incar).map(([key, val]) => `${key}=${val}`).join(" \xB7 ") || "\u672A\u63D0\u53D6\u5230\u5173\u952E\u53C2\u6570" : String(row.incar ?? "\u672A\u8BFB\u53D6") })
           ] }),
-          row.input_check?.evidence?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u89C4\u5219\u4F9D\u636E" }),
-            row.input_check.evidence.map((item, i) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: item.message ?? item.ruleId }, i))
+          row.input_check?.evidence?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u89C4\u5219\u4F9D\u636E" }),
+            row.input_check.evidence.map((item, i) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: item.message ?? item.ruleId }, i))
           ] }),
-          row.input_check?.uncheckedItems?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: "\u672A\u68C0\u67E5" }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { children: row.input_check.uncheckedItems.join("\u3001") })
+          row.input_check?.uncheckedItems?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "\u672A\u68C0\u67E5" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: row.input_check.uncheckedItems.join("\u3001") })
           ] })
         ] })
       ] }, `${row.resolved}-${index2}`);
     } }) }),
-    value.consistency?.uniform === false && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-discovery-foot vfp-tree-muted", children: [
+    value.consistency?.uniform === false && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-discovery-foot vfp-tree-muted", children: [
       "\u53D1\u73B0 ",
       value.consistency.groups?.length ?? 0,
       " \u79CD\u8F93\u5165\u6A21\u5F0F\uFF0C\u8BF7\u6838\u5BF9\u76EE\u5F55\u95F4\u5DEE\u5F02\u3002"
@@ -103867,6 +103955,7 @@ function InputChecks({ value, args, rootPath }) {
   ] });
 }
 function CollectedResults({ value, rootPath }) {
+  const session = useToolSession();
   const rows = Array.isArray(value.rows) ? value.rows : [];
   const excluded = Array.isArray(value.excluded) ? value.excluded : [];
   const frequency = value.query?.calculationType === "FREQUENCY_ZPE";
@@ -103888,9 +103977,9 @@ function CollectedResults({ value, rootPath }) {
     return [composition, { frequencyMin: Math.min(-100, ...modes.map((mode) => mode.frequencyCm1)), frequencyMax: Math.max(1e3, ...modes.map((mode) => mode.frequencyCm1)) }];
   }));
   const number7 = (item, digits) => item?.status === "ok" && typeof item.value === "number" ? item.value.toFixed(digits) : "\u2014";
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-collect", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-scan-path", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("code", { children: rootPath }),
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-collect", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-scan-path", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: rootPath }),
       " \xB7 ",
       frequency ? "\u9891\u7387\u4E0E ZPE" : "\u5F1B\u8C6B",
       " \xB7 ",
@@ -103898,11 +103987,11 @@ function CollectedResults({ value, rootPath }) {
       " \u4E2A\u4EFB\u52A1",
       excluded.length ? ` \xB7 ${excluded.length} \u4E2A\u6392\u9664` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-collect-scope", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-collect-scope", children: [
       (value.query?.scope?.subtrees ?? []).map((item) => `${item.relPath} \u2193${item.maxDepth} \u5C42`).concat((value.query?.scope?.taskPaths ?? []).map((item) => `\u7CBE\u786E ${item}`)).join(" \xB7 "),
       frequency && value.query?.conditions?.temperatureK ? ` \xB7 ${value.query.conditions.temperatureK} K` : !frequency && metrics.includes("last_ionic_free_energy") ? " \xB7 \u672B\u6B65 F / eV\uFF08\u540C\u4E00\u7236\u76EE\u5F55\u5171\u7528\u80FD\u91CF\u8F74\uFF09" : ""
     ] }),
-    rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PathTree, { items: rows, pathOf: (row) => row.relPath, renderLeaf: (row, name) => {
+    rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PathTree, { items: rows, pathOf: (row) => row.relPath, renderLeaf: (row, name) => {
       const composition = row.composition || "\u7EC4\u6210\u672A\u77E5";
       const { hasEnergy, axisMin, axisMax } = energyScales.get(parentOf(row));
       const { frequencyMin, frequencyMax } = frequencyScales.get(composition);
@@ -103910,54 +103999,54 @@ function CollectedResults({ value, rootPath }) {
       const energy = vals.last_ionic_free_energy;
       const pos = energy?.status === "ok" ? (energy.value - axisMin) / (axisMax - axisMin) * 100 : 50;
       const modes = vals.frequencies?.value;
-      return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "vfp-collect-item", title: `${row.relPath} \xB7 \u5728\u53F3\u4FA7\u67E5\u770B\u4EFB\u52A1\u8BE6\u60C5`, onClick: () => {
-        void openTask(rootPath, row.relPath, "status");
+      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-collect-item", title: `${row.relPath} \xB7 \u5728\u53F3\u4FA7\u67E5\u770B\u4EFB\u52A1\u8BE6\u60C5`, onClick: () => {
+        void openTask(session, rootPath, row.relPath, "status");
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-collect-name", title: row.relPath, children: name }),
-        frequency ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-collect-track", "aria-label": `\u9891\u7387\u5206\u5E03 ${frequencyMin.toFixed(0)} \u81F3 ${frequencyMax.toFixed(0)} cm\u207B\xB9`, children: Array.isArray(modes) && modes.slice(0, 120).map((mode, index2) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { "data-imaginary": mode.kind === "imaginary" ? "" : void 0, style: { left: `${Math.max(3, Math.min(97, (mode.frequencyCm1 - frequencyMin) / (frequencyMax - frequencyMin) * 100))}%` }, title: `${mode.frequencyCm1.toFixed(1)} cm\u207B\xB9` }, index2)) }),
-          metrics.includes("frequencies") && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("b", { children: Array.isArray(modes) ? `${modes.length} \u6A21\u5F0F` : "\u2014" }),
-          metrics.includes("zpe") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("b", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-collect-name", title: row.relPath, children: name }),
+        frequency ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-collect-track", "aria-label": `\u9891\u7387\u5206\u5E03 ${frequencyMin.toFixed(0)} \u81F3 ${frequencyMax.toFixed(0)} cm\u207B\xB9`, children: Array.isArray(modes) && modes.slice(0, 120).map((mode, index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { "data-imaginary": mode.kind === "imaginary" ? "" : void 0, style: { left: `${Math.max(3, Math.min(97, (mode.frequencyCm1 - frequencyMin) / (frequencyMax - frequencyMin) * 100))}%` }, title: `${mode.frequencyCm1.toFixed(1)} cm\u207B\xB9` }, index2)) }),
+          metrics.includes("frequencies") && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: Array.isArray(modes) ? `${modes.length} \u6A21\u5F0F` : "\u2014" }),
+          metrics.includes("zpe") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { children: [
             "ZPE ",
             number7(vals.zpe, 4),
             " eV"
           ] }),
-          metrics.includes("vibrational_entropy") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("b", { children: [
+          metrics.includes("vibrational_entropy") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { children: [
             "S\u1D65\u1D62\u1D66 ",
             number7(vals.vibrational_entropy, 6),
             " eV/K"
           ] }),
-          metrics.includes("vibrational_free_energy") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("b", { children: [
+          metrics.includes("vibrational_free_energy") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { children: [
             "F\u1D65\u1D62\u1D66 ",
             number7(vals.vibrational_free_energy, 4),
             " eV"
           ] })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-          metrics.includes("last_ionic_free_energy") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-collect-track", "data-range": hasEnergy ? "" : void 0, "data-min": axisMin.toFixed(3), "data-max": axisMax.toFixed(3), "aria-label": hasEnergy ? `\u672B\u6B65\u81EA\u7531\u80FD\u8F74\uFF1A${axisMin.toFixed(3)} \u81F3 ${axisMax.toFixed(3)} eV` : "\u6682\u65E0\u80FD\u91CF\u6570\u636E", children: energy?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("i", { style: { left: `${pos}%` } }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("b", { className: "vfp-collect-energy", children: [
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+          metrics.includes("last_ionic_free_energy") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-collect-track", "data-range": hasEnergy ? "" : void 0, "data-min": axisMin.toFixed(3), "data-max": axisMax.toFixed(3), "aria-label": hasEnergy ? `\u672B\u6B65\u81EA\u7531\u80FD\u8F74\uFF1A${axisMin.toFixed(3)} \u81F3 ${axisMax.toFixed(3)} eV` : "\u6682\u65E0\u80FD\u91CF\u6570\u636E", children: energy?.status === "ok" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { left: `${pos}%` } }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("b", { className: "vfp-collect-energy", children: [
               number7(energy, 6),
               " eV"
             ] })
           ] }),
-          metrics.includes("last_max_force") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "vfp-collect-force", children: [
+          metrics.includes("last_max_force") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "vfp-collect-force", children: [
             "\u529B ",
             number7(vals.last_max_force, 3)
           ] }),
-          metrics.includes("ionic_steps") && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("span", { className: "vfp-collect-steps", children: [
+          metrics.includes("ionic_steps") && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "vfp-collect-steps", children: [
             number7(vals.ionic_steps, 0),
             " \u6B65"
           ] })
         ] })
       ] });
     } }),
-    !rows.length && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", children: "\u8303\u56F4\u5185\u6CA1\u6709\u8BE5\u7C7B\u522B\u4EFB\u52A1" }),
-    excluded.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("details", { className: "vfp-collect-excluded", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("summary", { children: [
+    !rows.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", children: "\u8303\u56F4\u5185\u6CA1\u6709\u8BE5\u7C7B\u522B\u4EFB\u52A1" }),
+    excluded.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-collect-excluded", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { children: [
         "\u672A\u7EB3\u5165 ",
         excluded.length
       ] }),
-      excluded.map((item, index2) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
+      excluded.map((item, index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
         item.relPath,
         " \xB7 ",
         item.reason
@@ -103965,7 +104054,13 @@ function CollectedResults({ value, rootPath }) {
     ] })
   ] });
 }
-function VaspToolRow({ block, toolName }) {
+function VaspToolRow(props) {
+  const store = panelStoreFor(props.sessionId);
+  const session = import_react174.default.useMemo(() => ({ store, sessionId: props.sessionId }), [store, props.sessionId]);
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ToolSessionContext.Provider, { value: session, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(VaspToolRowBody, { block: props.block, toolName: props.toolName }) });
+}
+function VaspToolRowBody({ block, toolName }) {
+  const session = useToolSession();
   const { collapsed, setCardCollapsed } = useToolCardCollapse(block, toolName);
   const args = argsOf(block);
   const settled = block?.kind === "tool-result";
@@ -103973,26 +104068,26 @@ function VaspToolRow({ block, toolName }) {
   const toolError = block?.result?.isError ? block.result.content?.find((item) => item.type === "text")?.text ?? "\u5DE5\u5177\u6267\u884C\u5931\u8D25" : "";
   const storageKey = toolName === "vasp_structure_scene" ? droppedStorageKey(block) : "";
   const otherStorageKey = ["vasp_convergence", "vasp_inspect_tasks", "vasp_inspect_task"].includes(toolName) ? droppedStorageKey(block, toolName) : "";
-  const [dropped, setDropped] = (0, import_react172.useState)(() => readDroppedStructures(storageKey));
-  const [otherDropped, setOtherDropped] = (0, import_react172.useState)(() => readDroppedRows(otherStorageKey));
-  const [dropFocus, setDropFocus] = (0, import_react172.useState)({ key: "", nonce: 0 });
-  const [dropActive, setDropActive] = (0, import_react172.useState)(false);
-  const [dropRejected, setDropRejected] = (0, import_react172.useState)(false);
-  const [dropBusy, setDropBusy] = (0, import_react172.useState)(false);
-  const [dropError, setDropError] = (0, import_react172.useState)("");
-  (0, import_react172.useEffect)(() => {
+  const [dropped, setDropped] = (0, import_react174.useState)(() => readDroppedStructures(storageKey));
+  const [otherDropped, setOtherDropped] = (0, import_react174.useState)(() => readDroppedRows(otherStorageKey));
+  const [dropFocus, setDropFocus] = (0, import_react174.useState)({ key: "", nonce: 0 });
+  const [dropActive, setDropActive] = (0, import_react174.useState)(false);
+  const [dropRejected, setDropRejected] = (0, import_react174.useState)(false);
+  const [dropBusy, setDropBusy] = (0, import_react174.useState)(false);
+  const [dropError, setDropError] = (0, import_react174.useState)("");
+  (0, import_react174.useEffect)(() => {
     if (storageKey) setDropped(readDroppedStructures(storageKey));
   }, [storageKey]);
-  (0, import_react172.useEffect)(() => {
+  (0, import_react174.useEffect)(() => {
     if (otherStorageKey) setOtherDropped(readDroppedRows(otherStorageKey));
   }, [otherStorageKey]);
   if (toolName === "vasp_say") {
-    if (!settled) return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_say", className: "vfp-tree-muted", children: "\u6B63\u5728\u51C6\u5907\u56DE\u590D\u2026" });
-    if (toolError) return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_say", className: "vfp-result-summary", "data-error": "", children: toolError });
-    return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_say", className: "vfp-say", "data-kind": args.kind, children: args.text });
+    if (!settled) return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_say", className: "vfp-tree-muted", children: "\u6B63\u5728\u51C6\u5907\u56DE\u590D\u2026" });
+    if (toolError) return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_say", className: "vfp-result-summary", "data-error": "", children: toolError });
+    return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_say", className: "vfp-say", "data-kind": args.kind, children: args.text });
   }
-  if (toolName === "vasp_done") return toolError ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_done", className: "vfp-result-summary", "data-error": "", children: toolError }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { "data-dsh-vaspflow-tool": "vasp_done", "data-complete": "", hidden: true });
-  const rootPath = value.rootPath ?? args.rootPath ?? value.projectRoot ?? args.projectRoot ?? panelStore.getSnapshot().projectPath;
+  if (toolName === "vasp_done") return toolError ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { "data-dsh-vaspflow-tool": "vasp_done", className: "vfp-result-summary", "data-error": "", children: toolError }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "data-dsh-vaspflow-tool": "vasp_done", "data-complete": "", hidden: true });
+  const rootPath = value.rootPath ?? args.rootPath ?? value.projectRoot ?? args.projectRoot ?? session.store.getSnapshot().projectPath;
   const relPath = value.relPath ?? value.rel_path ?? args.relPath ?? "";
   const visualRows = Array.isArray(value.results) ? value.results : [];
   let summary = "";
@@ -104082,7 +104177,7 @@ function VaspToolRow({ block, toolName }) {
   const exceptionalCount = toolName === "vasp_inspect_task" ? Number(value.status?.code === "ERROR_DETECTED" || value.inputCheck?.code === "FAIL") : (toolName === "vasp_scan" ? value.tasks : value.results)?.filter((row) => row.error || row.status_record?.code === "ERROR_DETECTED" || row.status?.code === "ERROR_DETECTED" || row.input_check?.code === "FAIL")?.length ?? 0;
   const withExceptions = (label) => `${label}${exceptionalCount ? ` \xB7 ${exceptionalCount} \u5F02\u5E38` : ""}`;
   const compactSummary = toolName === "vasp_collect_results" ? `${value.summary?.included ?? 0} \u4E2A\u4EFB\u52A1` : toolName === "vasp_scan" ? withExceptions(`${value.tasks?.length ?? 0} \u4E2A\u4EFB\u52A1`) : toolName === "vasp_discover_inputs" ? `${value.sources?.files?.length ?? 0} \u4E2A\u7ED3\u6784\u6E90 \xB7 ${value.templates?.length ?? 0} \u4E2A\u6A21\u677F` : toolName === "vasp_inspect_task" ? withExceptions("1 \u4E2A\u4EFB\u52A1") : toolName === "vasp_inspect_tasks" || toolName === "vasp_check_inputs" ? withExceptions(`${visualRows.length || value.results?.length || 0} \u4E2A\u4EFB\u52A1`) : toolName === "vasp_convergence" ? withExceptions(`${visualRows.length + otherDropped.length} \u6761\u66F2\u7EBF`) : toolName === "vasp_structure_scene" ? withExceptions(`${visualRows.length + dropped.length} \u4E2A\u7ED3\u6784`) : "";
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
     "div",
     {
       "data-dsh-vaspflow-tool": toolName,
@@ -104112,30 +104207,30 @@ function VaspToolRow({ block, toolName }) {
         void handleDrop(event);
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-tree-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("button", { type: "button", className: "vfp-card-toggle", "aria-expanded": !collapsed, onClick: () => setCardCollapsed(!collapsed), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { "aria-hidden": "true", children: collapsed ? "\u25B8" : "\u25BE" }),
-            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("strong", { children: toolName === "vasp_collect_results" ? (value.query?.calculationType ?? args.calculationType) === "FREQUENCY_ZPE" ? "\u67E5\u770B\u9891\u7387\u4E0E ZPE" : "\u67E5\u770B\u5F1B\u8C6B\u6570\u636E" : titles[toolName] })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-card-toggle", "aria-expanded": !collapsed, onClick: () => setCardCollapsed(!collapsed), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "aria-hidden": "true", children: collapsed ? "\u25B8" : "\u25BE" }),
+            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: toolName === "vasp_collect_results" ? (value.query?.calculationType ?? args.calculationType) === "FREQUENCY_ZPE" ? "\u67E5\u770B\u9891\u7387\u4E0E ZPE" : "\u67E5\u770B\u5F1B\u8C6B\u6570\u636E" : titles[toolName] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "vfp-tree-muted", children: settled ? error ? "\u5931\u8D25" : collapsed && compactSummary ? `\u5B8C\u6210 \xB7 ${compactSummary}` : "\u5B8C\u6210" : "\u5904\u7406\u4E2D" })
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-muted", children: settled ? error ? "\u5931\u8D25" : collapsed && compactSummary ? `\u5B8C\u6210 \xB7 ${compactSummary}` : "\u5B8C\u6210" : "\u5904\u7406\u4E2D" })
         ] }),
-        dropActive && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-structure-drop-hint", children: [
+        dropActive && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-structure-drop-hint", children: [
           "\u677E\u5F00\u4EE5",
           toolName === "vasp_structure_scene" ? "\u6DFB\u52A0\u7ED3\u6784\u6587\u4EF6\u6807\u7B7E\u9875\uFF08\u4EFB\u52A1\u4F1A\u6DFB\u52A0\u76F4\u5C5E\u7ED3\u6784\u6587\u4EF6\uFF09" : toolName === "vasp_convergence" ? "\u6DFB\u52A0 1 \u4E2A\u4EFB\u52A1\u66F2\u7EBF\u6807\u7B7E\u9875" : "\u8865\u5145 1 \u6761\u4EFB\u52A1\u72B6\u6001\u8BB0\u5F55"
         ] }),
-        dropRejected && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "vfp-structure-drop-hint", "data-rejected": "", children: [
+        dropRejected && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-structure-drop-hint", "data-rejected": "", children: [
           "\u6B64\u5361\u7247",
           toolName === "vasp_structure_scene" ? "\u53EA\u63A5\u53D7\u7ED3\u6784\u6587\u4EF6\u6216\u4EFB\u52A1" : "\u53EA\u63A5\u53D7\u4EFB\u52A1"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { hidden: collapsed, children: [
-          dropBusy && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-tree-muted", children: "\u6B63\u5728\u8BFB\u53D6\u4EFB\u52A1\u2026" }),
-          dropError && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: dropError }),
-          settled && (error ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: error }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-            toolName === "vasp_collect_results" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CollectedResults, { value, rootPath }) : toolName === "vasp_scan" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ScanOverview, { value, rootPath }) : toolName === "vasp_discover_inputs" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(InputDiscovery, { value, rootPath, args }) : toolName === "vasp_inspect_tasks" || toolName === "vasp_inspect_task" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(StatusInspection, { value: { ...value, results: [...toolName === "vasp_inspect_task" ? [{ relPath, status: value.status, inputCheck: value.inputCheck, outputFiles: value.outputFiles }] : visualRows, ...otherDropped] }, rootPath }) : toolName === "vasp_check_inputs" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(InputChecks, { value, rootPath, args }) : toolName === "vasp_convergence" || toolName === "vasp_structure_scene" ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", children: toolName === "vasp_convergence" && otherDropped.length ? `${visualRows.length} \u4E2A\u539F\u59CB\u4EFB\u52A1 \xB7 ${otherDropped.length} \u4E2A\u62D6\u5165\u4EFB\u52A1` : summary }),
-              (visualRows.length > 0 || dropped.length > 0 || otherDropped.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(ResultTabs, { rows: toolName === "vasp_structure_scene" ? [...visualRows, ...dropped] : [...visualRows, ...otherDropped], kind: toolName === "vasp_convergence" ? "convergence" : "structure", rootPath, focus: dropFocus, orderStorageKey: droppedStorageKey(block, `${toolName}-tab-order`) })
-            ] }) : /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "vfp-result-summary", children: summary || "\u65E0\u7ED3\u679C" }),
-            rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(IssueRows, { rows, rootPath, tab })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { hidden: collapsed, children: [
+          dropBusy && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-muted", children: "\u6B63\u5728\u8BFB\u53D6\u4EFB\u52A1\u2026" }),
+          dropError && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: dropError }),
+          settled && (error ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", "data-error": "", children: error }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+            toolName === "vasp_collect_results" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(CollectedResults, { value, rootPath }) : toolName === "vasp_scan" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ScanOverview, { value, rootPath }) : toolName === "vasp_discover_inputs" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(InputDiscovery, { value, rootPath, args }) : toolName === "vasp_inspect_tasks" || toolName === "vasp_inspect_task" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(StatusInspection, { value: { ...value, results: [...toolName === "vasp_inspect_task" ? [{ relPath, status: value.status, inputCheck: value.inputCheck, outputFiles: value.outputFiles }] : visualRows, ...otherDropped] }, rootPath }) : toolName === "vasp_check_inputs" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(InputChecks, { value, rootPath, args }) : toolName === "vasp_convergence" || toolName === "vasp_structure_scene" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", children: toolName === "vasp_convergence" && otherDropped.length ? `${visualRows.length} \u4E2A\u539F\u59CB\u4EFB\u52A1 \xB7 ${otherDropped.length} \u4E2A\u62D6\u5165\u4EFB\u52A1` : summary }),
+              (visualRows.length > 0 || dropped.length > 0 || otherDropped.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ResultTabs, { rows: toolName === "vasp_structure_scene" ? [...visualRows, ...dropped] : [...visualRows, ...otherDropped], kind: toolName === "vasp_convergence" ? "convergence" : "structure", rootPath, focus: dropFocus, orderStorageKey: droppedStorageKey(block, `${toolName}-tab-order`) })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-result-summary", children: summary || "\u65E0\u7ED3\u679C" }),
+            rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IssueRows, { rows, rootPath, tab })
           ] }))
         ] })
       ]
@@ -104242,20 +104337,12 @@ function mountWorkCollapse() {
 }
 
 // src/client/index.tsx
-var import_jsx_runtime10 = require("react/jsx-runtime");
-var ENTRY_ATTR = "data-dsh-vaspflow-entry";
+var import_jsx_runtime11 = require("react/jsx-runtime");
 var PANEL_ATTR = "data-dsh-vaspflow-panel";
-var ENTRY_LABEL = "VASP";
-var ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><ellipse cx="8" cy="8" rx="7" ry="2.8" transform="rotate(-30 8 8)"/><path d="M8 4.8v6.4"/></svg>';
 var CSS = [
-  `[${PANEL_ATTR}]{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-left:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#1f2329);font-family:var(--dsw-font-family,sans-serif);font-size:16px}`,
-  `[${ENTRY_ATTR}]{width:100%;height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--dsw-alias-label-secondary,#454d5f);background:none;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;font-size:14px}`,
-  `[${ENTRY_ATTR}]:hover{background:var(--dsw-specific-sidebar-nav-item-hover,rgba(0,0,0,.04));color:var(--dsw-alias-label-primary,#1f2329)}`,
-  `[${ENTRY_ATTR}][data-active]{background:var(--dsw-specific-sidebar-nav-item-active,rgba(22,93,255,.1));color:var(--dsw-alias-label-primary,#1f2329);font-weight:600}`,
-  `[${ENTRY_ATTR}] .vfp-dev-badge{display:none;margin-left:auto;padding:1px 5px;border-radius:8px;background:#fa8c16;color:#fff;font-size:10px;font-weight:600;line-height:16px}`,
-  `[${ENTRY_ATTR}][data-development] .vfp-dev-badge{display:inline-block}`,
-  "[data-dsh-frame][data-sidebar-collapsed] [" + ENTRY_ATTR + "]{justify-content:center;width:100%;padding:0}",
-  "[data-dsh-frame][data-sidebar-collapsed] [" + ENTRY_ATTR + "] .vfp-entry-label,[data-dsh-frame][data-sidebar-collapsed] [" + ENTRY_ATTR + "] .vfp-dev-badge{display:none}",
+  // The host draws the tab, its chip, close button and split; the attribute is
+  // only a scope marker for the panel content's own styles.
+  `[${PANEL_ATTR}]{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;overflow:hidden;color:var(--dsw-alias-label-primary,#1f2329);font-family:var(--dsw-font-family,sans-serif);font-size:16px}`,
   // Compact task tree (panel + popup): tighter rows, smaller indent, arrow
   // close to the name. The popup renders on <body>, OUTSIDE the panel, so it
   // needs its own scope.
@@ -104533,89 +104620,6 @@ function injectCss() {
   tag.textContent = CSS;
   document.head.appendChild(tag);
 }
-function sidebarRoot() {
-  const column2 = document.querySelector('[data-pane="sidebar"], [class*="sidebarCol"]');
-  if (column2 === null) return void 0;
-  return column2.querySelector('[class*="logoRow"]')?.parentElement ?? column2.firstElementChild;
-}
-function newSessionButton(root) {
-  const nested = root.querySelector('button[class*="newSession"]');
-  if (nested !== null) return nested;
-  for (const child of Array.from(root.children)) {
-    if (child.tagName === "BUTTON") return child;
-  }
-  return void 0;
-}
-function createEntry(onClick) {
-  const entry = document.createElement("button");
-  entry.type = "button";
-  entry.setAttribute(ENTRY_ATTR, "");
-  entry.setAttribute("aria-label", ENTRY_LABEL);
-  entry.innerHTML = `<span style="display:inline-flex;flex:none;justify-content:center;align-items:center">${ICON}</span><span class="vfp-entry-label">${ENTRY_LABEL}</span><span class="vfp-dev-badge">\u5F00\u53D1\u6D4B\u8BD5</span>`;
-  entry.addEventListener("click", onClick);
-  return entry;
-}
-function placeEntry(root, entry) {
-  const button = newSessionButton(root);
-  if (button === void 0) return false;
-  if (entry.parentElement !== root) {
-    const family = Array.from(root.children).filter(
-      (el) => el instanceof HTMLElement && el.hasAttribute(ENTRY_ATTR)
-    );
-    const anchor = family.length > 0 ? family[0] : button.nextElementSibling;
-    root.insertBefore(entry, anchor);
-  }
-  return true;
-}
-function mountSidebarEntry(toggle, isOpen, subscribe) {
-  if (typeof document === "undefined") return () => {
-  };
-  if (document.querySelector(`[${ENTRY_ATTR}]`) !== null) return () => {
-  };
-  const entry = createEntry(toggle);
-  let root;
-  let placed = false;
-  let rootObserver = null;
-  const tryPlace = () => {
-    if (root !== void 0 && !root.isConnected) {
-      rootObserver?.disconnect();
-      root = void 0;
-      placed = false;
-    }
-    if (placed) {
-      if (document.body.contains(entry)) return;
-      rootObserver?.disconnect();
-      root = void 0;
-      placed = false;
-    }
-    root = root ?? sidebarRoot();
-    if (root === void 0) return;
-    placed = placeEntry(root, entry);
-    if (placed) {
-      rootObserver = new MutationObserver(tryPlace);
-      rootObserver.observe(root, { childList: true, subtree: true });
-    }
-  };
-  const waitObserver = new MutationObserver(tryPlace);
-  waitObserver.observe(document.body, { childList: true, subtree: true });
-  const applyActive = () => {
-    if (isOpen()) entry.setAttribute("data-active", "");
-    else entry.removeAttribute("data-active");
-  };
-  const unsub = subscribe(applyActive);
-  applyActive();
-  tryPlace();
-  void fetch("/plugins/dsh-vaspflow/ping", { cache: "no-store" }).then((response) => response.ok ? response.json() : void 0).then((body) => {
-    if (body?.development === true) entry.setAttribute("data-development", "");
-  }).catch(() => {
-  });
-  return () => {
-    waitObserver.disconnect();
-    rootObserver?.disconnect();
-    unsub();
-    entry.remove();
-  };
-}
 function findComposerTextarea() {
   const selectors = [
     "[data-dsh-composer] textarea",
@@ -104640,20 +104644,7 @@ function prefillConversationInput(text) {
   textarea.setSelectionRange(text.length, text.length);
   return true;
 }
-var inject = ["slots", "workspaces"];
-function subscribeDarkTheme(callback) {
-  const observer = new MutationObserver(callback);
-  observer.observe(document.body, { attributes: true, attributeFilter: ["data-ds-dark-theme"] });
-  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-  media?.addEventListener("change", callback);
-  return () => {
-    observer.disconnect();
-    media?.removeEventListener("change", callback);
-  };
-}
-function getDarkTheme() {
-  return document.body.dataset.dsDarkTheme !== void 0 || window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
-}
+var inject = ["slots", "workspaces", "sidebarRight", "sidebarRightTabs"];
 var buildOutcomes = /* @__PURE__ */ new Map();
 var buildOutcomeListeners = /* @__PURE__ */ new Set();
 function subscribeBuildOutcomes(listener) {
@@ -104724,13 +104715,14 @@ function buildTaskTree(tasks) {
   });
   return root;
 }
-function BuildInputsToolRow({ block }) {
+function BuildInputsToolRow({ block, sessionId }) {
+  const store = panelStoreFor(sessionId);
   const { collapsed, setCardCollapsed } = useToolCardCollapse(block, "vasp_build_inputs");
-  const { buildDryRun, buildModeError } = usePanelStore();
-  const args = import_react173.default.useMemo(() => parseToolArgs(block), [block]);
+  const { buildDryRun, buildModeError } = useHostBridge();
+  const args = import_react175.default.useMemo(() => parseToolArgs(block), [block]);
   const settled = block?.kind === "tool-result";
-  const originalPreview = import_react173.default.useMemo(() => parseBuildResult(block), [block]);
-  const [revision, setRevision] = import_react173.default.useState(() => {
+  const originalPreview = import_react175.default.useMemo(() => parseBuildResult(block), [block]);
+  const [revision, setRevision] = import_react175.default.useState(() => {
     if (!originalPreview.planId) return null;
     try {
       const saved2 = sessionStorage.getItem(`dsh-vaspflow:build-repreview:${originalPreview.planId}`);
@@ -104740,7 +104732,7 @@ function BuildInputsToolRow({ block }) {
     }
   });
   const historyKey = originalPreview.planId ? `dsh-vaspflow:build-history:${originalPreview.planId}` : "";
-  const [history, setHistory] = import_react173.default.useState(() => {
+  const [history, setHistory] = import_react175.default.useState(() => {
     try {
       const saved2 = JSON.parse(sessionStorage.getItem(historyKey) || "[]");
       return Array.isArray(saved2) ? saved2 : [];
@@ -104748,7 +104740,7 @@ function BuildInputsToolRow({ block }) {
       return [];
     }
   });
-  const historyRef = import_react173.default.useRef(history);
+  const historyRef = import_react175.default.useRef(history);
   const recordAction = (text) => {
     const next2 = [...historyRef.current, { at: Date.now(), text }].slice(-20);
     historyRef.current = next2;
@@ -104760,11 +104752,11 @@ function BuildInputsToolRow({ block }) {
   };
   const tasks = revision?.tasks ?? (Array.isArray(args.tasks) ? args.tasks : []);
   const preview = revision?.preview ?? originalPreview;
-  const inheritSummary = import_react173.default.useMemo(
+  const inheritSummary = import_react175.default.useMemo(
     () => summarizeBatch({ tasks, results: preview.results ?? [] }, preview.projectRoot || args.projectRoot || ""),
     [tasks, preview, args.projectRoot]
   );
-  const inheritHint = import_react173.default.useMemo(() => {
+  const inheritHint = import_react175.default.useMemo(() => {
     if (!inheritSummary) return "";
     const parts = [];
     if (inheritSummary.templates.length > 1 || inheritSummary.untemplated) {
@@ -104777,27 +104769,27 @@ function BuildInputsToolRow({ block }) {
     }
     return parts.join(" \xB7 ");
   }, [inheritSummary]);
-  const [selectedState, setSelected] = import_react173.default.useState(() => new Set(tasks.map((_, index2) => index2)));
-  const [focused, setFocused] = import_react173.default.useState(null);
-  const [openDirectory, setOpenDirectory] = import_react173.default.useState("");
-  const [rootOpen, setRootOpen] = import_react173.default.useState(true);
-  const buildTreeRef = import_react173.default.useRef(null);
+  const [selectedState, setSelected] = import_react175.default.useState(() => new Set(tasks.map((_, index2) => index2)));
+  const [focused, setFocused] = import_react175.default.useState(null);
+  const [openDirectory, setOpenDirectory] = import_react175.default.useState("");
+  const [rootOpen, setRootOpen] = import_react175.default.useState(true);
+  const buildTreeRef = import_react175.default.useRef(null);
   const buildScrollPath = useTreeScrollPath(buildTreeRef, `${rootOpen}:${openDirectory}:${tasks.length}`);
-  const [phaseState, setPhase] = import_react173.default.useState("preview");
-  const [writeRowsState, setWriteRows] = import_react173.default.useState({});
-  const [messageState, setMessage] = import_react173.default.useState("");
-  const [requestErrorState, setRequestError] = import_react173.default.useState(false);
-  const [dropBusy, setDropBusy] = import_react173.default.useState(null);
-  const [dropActive, setDropActive] = import_react173.default.useState(null);
-  const [cancelBusy, setCancelBusy] = import_react173.default.useState(false);
-  const saved = import_react173.default.useSyncExternalStore(subscribeBuildOutcomes, () => readBuildOutcome(preview.planId), () => null);
+  const [phaseState, setPhase] = import_react175.default.useState("preview");
+  const [writeRowsState, setWriteRows] = import_react175.default.useState({});
+  const [messageState, setMessage] = import_react175.default.useState("");
+  const [requestErrorState, setRequestError] = import_react175.default.useState(false);
+  const [dropBusy, setDropBusy] = import_react175.default.useState(null);
+  const [dropActive, setDropActive] = import_react175.default.useState(null);
+  const [cancelBusy, setCancelBusy] = import_react175.default.useState(false);
+  const saved = import_react175.default.useSyncExternalStore(subscribeBuildOutcomes, () => readBuildOutcome(preview.planId), () => null);
   const selected = saved ? new Set(saved.selectedIndices) : selectedState;
   const phase = saved?.phase ?? phaseState;
   const writeRows = saved?.writeRows ?? writeRowsState;
   const message = messageState || saved?.message || "";
   const requestError = messageState ? requestErrorState : saved?.requestError ?? requestErrorState;
   const directMode = buildDryRun === false;
-  const submitLock = import_react173.default.useRef(false);
+  const submitLock = import_react175.default.useRef(false);
   const isPreview = preview.dryRun !== false;
   const taskTree = buildTaskTree(tasks);
   const canConfirm = settled && isPreview && !!preview.planId && !preview.error && !buildModeError && phase === "preview" && dropBusy === null && !cancelBusy;
@@ -104831,7 +104823,7 @@ function BuildInputsToolRow({ block }) {
       saveBuildOutcome(plan.planId, { phase: "done", selectedIndices: indices, writeRows: rows, message: nextMessage, requestError: false });
       setPhase("done");
       setMessage(nextMessage);
-      panelStore.setBuildDryRun(plan.result.dryRunMode !== false);
+      setBuildDryRun(plan.result.dryRunMode !== false);
     } else if (plan.state === "cancelled") {
       saveBuildOutcome(plan.planId, { phase: "cancelled", selectedIndices, writeRows: {}, message: "\u9884\u89C8\u5DF2\u53D6\u6D88\uFF0C\u672A\u5199\u5165\u6587\u4EF6", requestError: false });
       setPhase("cancelled");
@@ -104847,7 +104839,7 @@ function BuildInputsToolRow({ block }) {
       setRequestError(true);
     }
   };
-  import_react173.default.useEffect(() => {
+  import_react175.default.useEffect(() => {
     if (!settled || !originalPreview.planId || originalPreview.dryRun === false) return;
     let active = true;
     let timer;
@@ -104941,7 +104933,7 @@ function BuildInputsToolRow({ block }) {
       const sourceName = item.kind === "file" ? item.file : item.relPath;
       setMessage(`\u4EFB\u52A1 ${tasks[index2].dir} \u5DF2\u6539\u7528 ${sourceName}\uFF1B\u9884\u89C8\u5DF2\u66F4\u65B0\uFF0C\u5C1A\u672A\u5199\u5165\u78C1\u76D8`);
       recordAction(`${tasks[index2].dir}\uFF1A${item.kind === "file" ? "POSCAR" : "INCAR/KPOINTS/POTCAR"} \u6765\u6E90\u6539\u4E3A ${sourceName}\uFF0C\u9884\u89C8\u5DF2\u66F4\u65B0`);
-      if (focused === index2) panelStore.setSelectedBuildTask({ task: result.tasks[index2], result: result.results?.[index2], projectRoot: result.projectRoot || args.projectRoot || "", linkPotcar: !!args.linkPotcar, phase: "preview", batch: { tasks: result.tasks ?? [], results: result.results ?? [] }, planId: result.planId, taskIndex: index2 });
+      if (focused === index2) store.setSelectedBuildTask({ task: result.tasks[index2], result: result.results?.[index2], projectRoot: result.projectRoot || args.projectRoot || "", linkPotcar: !!args.linkPotcar, phase: "preview", batch: { tasks: result.tasks ?? [], results: result.results ?? [] }, planId: result.planId, taskIndex: index2 });
     } catch (caught) {
       setRequestError(true);
       setMessage(caught instanceof Error ? caught.message : String(caught));
@@ -104952,7 +104944,7 @@ function BuildInputsToolRow({ block }) {
   };
   const showTask = (index2, row, nextPhase = phase === "done" && selected.has(index2) || settled && !isPreview ? "done" : "preview") => {
     setFocused(index2);
-    panelStore.setSelectedBuildTask({
+    store.setSelectedBuildTask({
       task: tasks[index2],
       result: row ?? writeRows[index2] ?? preview.results?.[index2],
       projectRoot: preview.projectRoot || args.projectRoot || "",
@@ -104962,7 +104954,7 @@ function BuildInputsToolRow({ block }) {
       planId: preview.planId,
       taskIndex: index2
     });
-    panelStore.setOpen(true);
+    openVaspTab(sessionId);
   };
   const confirm2 = async (enableDirect = false) => {
     if (!canConfirm || selectedIndices.length === 0 || selectedErrors > 0 || submitLock.current) return;
@@ -104983,7 +104975,7 @@ function BuildInputsToolRow({ block }) {
       saveBuildOutcome(preview.planId, { phase: "done", selectedIndices, writeRows: rows, message: nextMessage, requestError: false });
       setWriteRows(rows);
       setPhase("done");
-      panelStore.setBuildDryRun(result.dryRunMode !== false);
+      setBuildDryRun(result.dryRunMode !== false);
       setMessage(nextMessage);
       recordAction(nextMessage);
       if (focused !== null) showTask(focused, rows[focused], selected.has(focused) ? "done" : "preview");
@@ -105042,7 +105034,7 @@ function BuildInputsToolRow({ block }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "\u5207\u6362\u5931\u8D25");
-      panelStore.setBuildDryRun(true);
+      setBuildDryRun(true);
       setRequestError(false);
       setMessage("\u5DF2\u6062\u590D\u9884\u89C8\u786E\u8BA4\uFF1B\u540E\u7EED\u6784\u5EFA\u5C06\u5148\u4EA4\u7ED9\u4F60\u786E\u8BA4");
     } catch (error) {
@@ -105054,7 +105046,7 @@ function BuildInputsToolRow({ block }) {
     const row = writeRows[index2] ?? preview.results?.[index2];
     const status = row?.errors?.length ? "error" : row?.warnings?.length ? "warn" : "ok";
     const label = !settled ? "\u5904\u7406\u4E2D" : status === "error" ? "\u9519\u8BEF" : row?.wrote ? "\u5DF2\u5199\u5165" : phase === "cancelled" ? "\u5DF2\u53D6\u6D88" : phase === "unavailable" ? "\u5F85\u6838\u67E5" : phase === "done" && selected.has(index2) ? "\u672A\u5199\u5165" : status === "warn" ? "\u9700\u6CE8\u610F" : isPreview ? "\u53EF\u6784\u5EFA" : "\u5B8C\u6210";
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
       "div",
       {
         className: "vfp-tree-task",
@@ -105080,16 +105072,16 @@ function BuildInputsToolRow({ block }) {
           if (row?.wrote) startStructureDrag(event.dataTransfer, { kind: "task", rootPath: preview.projectRoot || args.projectRoot || "", relPath: tasks[index2].dir || "." });
         },
         children: [
-          canConfirm && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "checkbox", "aria-label": `\u9009\u62E9 ${tasks[index2].dir || `\u4EFB\u52A1 ${index2 + 1}`}`, checked: selected.has(index2), onChange: (event) => setSelected((old) => {
+          canConfirm && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "checkbox", "aria-label": `\u9009\u62E9 ${tasks[index2].dir || `\u4EFB\u52A1 ${index2 + 1}`}`, checked: selected.has(index2), onChange: (event) => setSelected((old) => {
             const next2 = new Set(old);
             if (event.target.checked) next2.add(index2);
             else next2.delete(index2);
             return next2;
           }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-tree-open", onClick: () => showTask(index2), "aria-label": `\u5728\u53F3\u4FA7\u67E5\u770B ${tasks[index2].dir || `\u4EFB\u52A1 ${index2 + 1}`} \u8BE6\u60C5`, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-name", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-status", "data-status": status, children: dropBusy === index2 ? "\u91CD\u7B97\u9884\u89C8" : label }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "aria-hidden": "true", children: "\u203A" })
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "vfp-tree-open", onClick: () => showTask(index2), "aria-label": `\u5728\u53F3\u4FA7\u67E5\u770B ${tasks[index2].dir || `\u4EFB\u52A1 ${index2 + 1}`} \u8BE6\u60C5`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "vfp-tree-name", children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "vfp-tree-status", "data-status": status, children: dropBusy === index2 ? "\u91CD\u7B97\u9884\u89C8" : label }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { "aria-hidden": "true", children: "\u203A" })
           ] })
         ]
       }
@@ -105097,11 +105089,11 @@ function BuildInputsToolRow({ block }) {
   };
   const renderNode = (node2) => {
     const children = [...node2.children.values()].sort((a2, b) => a2.name.localeCompare(b.name, void 0, { numeric: true }));
-    if (!children.length) return node2.taskIndices.map((index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": node2.path.split("/").slice(0, -1).join("/"), children: renderTaskRow(index2, node2.name) }, `${node2.path}-${index2}`));
+    if (!children.length) return node2.taskIndices.map((index2) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": node2.path.split("/").slice(0, -1).join("/"), children: renderTaskRow(index2, node2.name) }, `${node2.path}-${index2}`));
     const isOpen = openDirectory === node2.path || openDirectory.startsWith(`${node2.path}/`);
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-build-folder vfp-path-folder", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-group", title: node2.path, "data-vfp-tree-path": node2.path, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "vfp-tree-toggle", "aria-label": `${isOpen ? "\u6536\u8D77" : "\u5C55\u5F00"} ${node2.path}`, "aria-expanded": isOpen, onClick: (event) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-build-folder vfp-path-folder", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-tree-group", title: node2.path, "data-vfp-tree-path": node2.path, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "vfp-tree-toggle", "aria-label": `${isOpen ? "\u6536\u8D77" : "\u5C55\u5F00"} ${node2.path}`, "aria-expanded": isOpen, onClick: (event) => {
           if (isOpen) setOpenDirectory(node2.path.split("/").slice(0, -1).join("/"));
           else {
             let current = node2;
@@ -105114,29 +105106,29 @@ function BuildInputsToolRow({ block }) {
             scrollExpandedTreeRow(event.currentTarget.parentElement);
           }
         }, children: isOpen ? "\u25BE" : "\u25B8" }),
-        canConfirm && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "checkbox", "aria-label": `\u9009\u62E9 ${node2.path} \u4E0B\u5168\u90E8\u4EFB\u52A1`, checked: node2.indices.every((index2) => selected.has(index2)), ref: (input) => {
+        canConfirm && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("input", { type: "checkbox", "aria-label": `\u9009\u62E9 ${node2.path} \u4E0B\u5168\u90E8\u4EFB\u52A1`, checked: node2.indices.every((index2) => selected.has(index2)), ref: (input) => {
           if (input) input.indeterminate = node2.indices.some((index2) => selected.has(index2)) && !node2.indices.every((index2) => selected.has(index2));
         }, onChange: (event) => setSelected((old) => {
           const next2 = new Set(old);
           node2.indices.forEach((index2) => event.target.checked ? next2.add(index2) : next2.delete(index2));
           return next2;
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: node2.name }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-muted", children: node2.indices.length })
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: node2.name }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "vfp-tree-muted", children: node2.indices.length })
       ] }),
-      isOpen && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-path-children", children: [
-        node2.taskIndices.map((index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": node2.path, children: renderTaskRow(index2, "\u672C\u76EE\u5F55") }, `${node2.path}-${index2}`)),
+      isOpen && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-path-children", children: [
+        node2.taskIndices.map((index2) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-path-leaf", "data-vfp-tree-parent": node2.path, children: renderTaskRow(index2, "\u672C\u76EE\u5F55") }, `${node2.path}-${index2}`)),
         children.map(renderNode)
       ] })
     ] }, node2.path);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { "data-dsh-vaspflow-tool": "vasp_build_inputs", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", className: "vfp-card-toggle", "aria-expanded": !collapsed, onClick: () => setCardCollapsed(!collapsed), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "aria-hidden": "true", children: collapsed ? "\u25B8" : "\u25BE" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: "\u6784\u5EFA\u4EFB\u52A1" })
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { "data-dsh-vaspflow-tool": "vasp_build_inputs", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-tree-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("button", { type: "button", className: "vfp-card-toggle", "aria-expanded": !collapsed, onClick: () => setCardCollapsed(!collapsed), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { "aria-hidden": "true", children: collapsed ? "\u25B8" : "\u25BE" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("strong", { children: "\u6784\u5EFA\u4EFB\u52A1" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "vfp-tree-muted", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: "vfp-tree-muted", children: [
         !settled ? "\u5904\u7406\u4E2D" : phase === "done" ? `\u5DF2\u5199\u5165 ${writtenCount}/${selectedIndices.length}` : phase === "cancelled" ? "\u5DF2\u53D6\u6D88" : phase === "unavailable" ? "\u4E0D\u53EF\u786E\u8BA4" : isPreview ? "\u5F85\u786E\u8BA4\u9884\u89C8" : `\u5DF2\u5199\u5165 ${writtenCount}/${tasks.length}`,
         " \xB7 ",
         tasks.length,
@@ -105145,53 +105137,53 @@ function BuildInputsToolRow({ block }) {
         writeErrors ? ` \xB7 ${writeErrors} \u9519\u8BEF` : ""
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { hidden: collapsed, children: [
-      (preview.projectRoot || args.projectRoot) && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-scan-path", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("code", { children: preview.projectRoot || args.projectRoot }) }),
-      settled && tasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-build-steps", "aria-label": "\u6784\u5EFA\u8FDB\u5EA6", children: isPreview ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "data-stage": "done", children: "\u2460 \u9884\u89C8\u5DF2\u751F\u6210" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { "data-stage": phase === "preview" ? "current" : phase === "building" || phase === "done" ? "done" : "stopped", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { hidden: collapsed, children: [
+      (preview.projectRoot || args.projectRoot) && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-scan-path", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("code", { children: preview.projectRoot || args.projectRoot }) }),
+      settled && tasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-build-steps", "aria-label": "\u6784\u5EFA\u8FDB\u5EA6", children: isPreview ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { "data-stage": "done", children: "\u2460 \u9884\u89C8\u5DF2\u751F\u6210" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { "data-stage": phase === "preview" ? "current" : phase === "building" || phase === "done" ? "done" : "stopped", children: [
           "\u2461 ",
           phase === "preview" ? "\u7B49\u5F85\u786E\u8BA4" : phase === "building" || phase === "done" ? "\u5DF2\u786E\u8BA4" : phase === "cancelled" ? "\u5DF2\u53D6\u6D88" : "\u786E\u8BA4\u72B6\u6001\u5F85\u6838\u67E5"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { "data-stage": phase === "done" ? "done" : phase === "building" ? "current" : phase === "unavailable" ? "stopped" : "pending", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { "data-stage": phase === "done" ? "done" : phase === "building" ? "current" : phase === "unavailable" ? "stopped" : "pending", children: [
           "\u2462 ",
           phase === "done" ? `\u5DF2\u5199\u5165 ${writtenCount}/${selectedIndices.length}` : phase === "building" ? "\u6B63\u5728\u5199\u5165" : phase === "unavailable" ? "\u5199\u5165\u72B6\u6001\u5F85\u6838\u67E5" : "\u5C1A\u672A\u5199\u5165"
         ] })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "data-stage": "done", children: "AI \u76F4\u63A5\u6784\u5EFA" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { "data-stage": "done", children: [
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_jsx_runtime11.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { "data-stage": "done", children: "AI \u76F4\u63A5\u6784\u5EFA" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { "data-stage": "done", children: [
           "\u5DF2\u5199\u5165 ",
           writtenCount,
           "/",
           tasks.length
         ] })
       ] }) }),
-      (sourceChanges.length > 0 || history.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-build-changes", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { children: [
+      (sourceChanges.length > 0 || history.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("details", { className: "vfp-build-changes", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("summary", { children: [
           "\u64CD\u4F5C\u8BB0\u5F55 \xB7 ",
           history.length,
           " \u6761",
           sourceChanges.length ? ` \xB7 ${sourceChanges.length} \u4E2A\u6765\u6E90\u53D8\u5316` : ""
         ] }),
-        sourceChanges.map((change, index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("strong", { children: [
+        sourceChanges.map((change, index2) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("strong", { children: [
             change.dir,
             " / ",
             change.file
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { title: change.before || "", children: change.before || "\u672A\u6307\u5B9A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "aria-hidden": "true", children: "\u2192" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { title: change.after || "", children: change.after || "\u672A\u6307\u5B9A" })
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { title: change.before || "", children: change.before || "\u672A\u6307\u5B9A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { "aria-hidden": "true", children: "\u2192" }),
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { title: change.after || "", children: change.after || "\u672A\u6307\u5B9A" })
         ] }, `${change.dir}-${change.file}-${index2}`)),
-        history.map((action, index2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("time", { children: new Date(action.at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) }),
+        history.map((action, index2) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("p", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("time", { children: new Date(action.at).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) }),
           action.text
         ] }, `${action.at}-${index2}`))
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-shell", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-breadcrumb", hidden: !buildScrollPath, title: buildScrollPath, children: buildScrollPath }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: buildTreeRef, className: "vfp-build-tree vfp-path-tree", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { className: "vfp-path-root vfp-path-folder", open: rootOpen, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("summary", { onClick: (event) => {
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-tree-shell", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-tree-breadcrumb", hidden: !buildScrollPath, title: buildScrollPath, children: buildScrollPath }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { ref: buildTreeRef, className: "vfp-build-tree vfp-path-tree", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("details", { className: "vfp-path-root vfp-path-folder", open: rootOpen, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("summary", { onClick: (event) => {
             event.preventDefault();
             if (rootOpen) setOpenDirectory("");
             else {
@@ -105206,67 +105198,44 @@ function BuildInputsToolRow({ block }) {
             }
             setRootOpen(!rootOpen);
           }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "\u6839\u76EE\u5F55" }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: tasks.length })
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { children: "\u6839\u76EE\u5F55" }),
+            /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("small", { children: tasks.length })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-path-children", children: [...taskTree.children.values()].sort((a2, b) => a2.name.localeCompare(b.name, void 0, { numeric: true })).map(renderNode) })
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-path-children", children: [...taskTree.children.values()].sort((a2, b) => a2.name.localeCompare(b.name, void 0, { numeric: true })).map(renderNode) })
         ] }) })
       ] }),
-      tasks.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-message", children: "\u6CA1\u6709\u6784\u5EFA\u4EFB\u52A1" }),
-      isPreview && tasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
+      tasks.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-tree-message", children: "\u6CA1\u6709\u6784\u5EFA\u4EFB\u52A1" }),
+      isPreview && tasks.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-tree-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
           selected.size,
           " \u4E2A\u4EFB\u52A1\u5DF2\u9009\u4E2D",
           selectedErrors ? ` \xB7 ${selectedErrors} \u4E2A\u4EFB\u52A1\u5B58\u5728\u9519\u8BEF` : ""
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
-          phase === "preview" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", disabled: cancelBusy, onClick: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { children: [
+          phase === "preview" && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", disabled: cancelBusy, onClick: () => {
             void cancelPreview();
           }, children: cancelBusy ? "\u6B63\u5728\u53D6\u6D88\u2026" : "\u53D6\u6D88\u9884\u89C8" }),
-          phase === "preview" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", disabled: !canConfirm || selected.size === 0 || selectedErrors > 0, title: "\u6267\u884C\u672C\u6B21\u6240\u9009\u4EFB\u52A1\uFF0C\u5E76\u8BA9\u540E\u7EED AI \u8C03\u7528\u76F4\u63A5\u6784\u5EFA", onClick: () => {
+          phase === "preview" && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", disabled: !canConfirm || selected.size === 0 || selectedErrors > 0, title: "\u6267\u884C\u672C\u6B21\u6240\u9009\u4EFB\u52A1\uFF0C\u5E76\u8BA9\u540E\u7EED AI \u8C03\u7528\u76F4\u63A5\u6784\u5EFA", onClick: () => {
             void confirm2(true);
           }, children: "\u4EA4\u7ED9 AI \u76F4\u63A5\u6784\u5EFA" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "vfp-tree-confirm", disabled: !canConfirm || selected.size === 0 || selectedErrors > 0, onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", className: "vfp-tree-confirm", disabled: !canConfirm || selected.size === 0 || selectedErrors > 0, onClick: () => {
             void confirm2();
           }, children: phase === "building" ? "\u6B63\u5728\u6784\u5EFA\u2026" : phase === "done" ? "\u5DF2\u5B8C\u6210" : phase === "cancelled" ? "\u5DF2\u53D6\u6D88" : phase === "unavailable" ? "\u4E0D\u53EF\u786E\u8BA4" : `\u786E\u8BA4\u6784\u5EFA ${selected.size} \u4E2A\u4EFB\u52A1` })
         ] })
       ] }),
-      directMode && settled && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "vfp-tree-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "vfp-tree-muted", children: "\u540E\u7EED AI \u8C03\u7528\u5C06\u76F4\u63A5\u6784\u5EFA" }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", onClick: () => {
+      directMode && settled && /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: "vfp-tree-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: "vfp-tree-muted", children: "\u540E\u7EED AI \u8C03\u7528\u5C06\u76F4\u63A5\u6784\u5EFA" }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("button", { type: "button", onClick: () => {
           void restorePreview();
         }, children: "\u6062\u590D\u9884\u89C8\u786E\u8BA4" })
       ] }),
-      preview.error && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-message", "data-error": "", children: preview.error }),
-      buildModeError && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-message", "data-error": "", children: buildModeError }),
-      settled && isPreview && !preview.planId && !preview.error && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-message", children: "\u6B64\u9884\u89C8\u7F3A\u5C11\u786E\u8BA4\u51ED\u636E\uFF0C\u8BF7\u5728\u5BF9\u8BDD\u4E2D\u91CD\u65B0\u8FD0\u884C\u9884\u89C8\u3002" }),
-      message && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "vfp-tree-message", "data-error": requestError ? "" : void 0, children: message })
+      preview.error && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-tree-message", "data-error": "", children: preview.error }),
+      buildModeError && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-tree-message", "data-error": "", children: buildModeError }),
+      settled && isPreview && !preview.planId && !preview.error && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-tree-message", children: "\u6B64\u9884\u89C8\u7F3A\u5C11\u786E\u8BA4\u51ED\u636E\uFF0C\u8BF7\u5728\u5BF9\u8BDD\u4E2D\u91CD\u65B0\u8FD0\u884C\u9884\u89C8\u3002" }),
+      message && /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: "vfp-tree-message", "data-error": requestError ? "" : void 0, children: message })
     ] })
   ] });
 }
-function PanelRoot(props) {
-  const dark = (0, import_react173.useSyncExternalStore)(subscribeDarkTheme, getDarkTheme, getDarkTheme);
-  const api = panelLayoutApi.current;
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-    config_provider_default,
-    {
-      locale: import_zh_CN2.default,
-      theme: {
-        algorithm: dark ? theme_default3.darkAlgorithm : theme_default3.defaultAlgorithm,
-        token: { colorPrimary: dark ? "#99baff" : "#396bd7", borderRadius: 6, fontSize: 13, controlHeightSM: 28 }
-      },
-      children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-        Panel3,
-        {
-          ...props,
-          onResizeWidth: api ? (w) => api.setWidth(w) : void 0,
-          getPanelWidth: api ? () => api.getWidth() : void 0
-        }
-      )
-    }
-  );
-}
-var panelLayoutApi = { current: null };
 function apply(ctx) {
   injectCss();
   void fetch("/plugins/dsh-vaspflow/build-inputs/mode").then(async (response) => {
@@ -105274,19 +105243,19 @@ function apply(ctx) {
     return response.json();
   }).then((result) => {
     if (typeof result.dryRun !== "boolean") throw new Error("invalid build mode response");
-    panelStore.setBuildDryRun(result.dryRun);
-    panelStore.setBuildModeError(null);
-  }).catch(() => panelStore.setBuildModeError("VASPFlow \u63D2\u4EF6\u670D\u52A1\u4ECD\u662F\u65E7\u7248\u6216\u672A\u542F\u52A8\u3002\u8BF7\u91CD\u542F DSH \u5E76\u5237\u65B0\u9875\u9762\u540E\u518D\u6784\u5EFA\u3002"));
+    setBuildDryRun(result.dryRun);
+    setBuildModeError(null);
+  }).catch(() => setBuildModeError("VASPFlow \u63D2\u4EF6\u670D\u52A1\u4ECD\u662F\u65E7\u7248\u6216\u672A\u542F\u52A8\u3002\u8BF7\u91CD\u542F DSH \u5E76\u5237\u65B0\u9875\u9762\u540E\u518D\u6784\u5EFA\u3002"));
   try {
-    ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
+    ctx.effect(() => ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
       name: "tool.call.toolview",
       key: "vasp_build_inputs"
-    }, BuildInputsToolRow));
+    }, BuildInputsToolRow)), "dsh-vaspflow: build inputs row");
     for (const toolName of ["vasp_scan", "vasp_inspect_task", "vasp_inspect_tasks", "vasp_convergence", "vasp_collect_results", "vasp_structure_scene", "vasp_discover_inputs", "vasp_check_inputs", "vasp_say", "vasp_done"]) {
-      ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
+      ctx.effect(() => ctx.slots.inject("tool.call.toolview", () => ctx.slots.register({
         name: "tool.call.toolview",
         key: toolName
-      }, (props) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(VaspToolRow, { ...props, toolName })));
+      }, (props) => /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(VaspToolRow, { ...props, toolName }))), `dsh-vaspflow: ${toolName} row`);
     }
   } catch (error) {
     console.error("[dsh-vaspflow] conversation tool row mount failed:", error);
@@ -105295,12 +105264,12 @@ function apply(ctx) {
     try {
       const snap = ctx.workspaces.list.getSnapshot();
       const items = snap?.items ?? [];
-      panelStore.setWorkspaceItems(items.map((w) => ({
+      setWorkspaceItems(items.map((w) => ({
         value: w.workspaceId ?? w.id,
         label: w.name || w.workspaceId || w.path || String(w.id)
       })));
     } catch {
-      panelStore.setWorkspaceItems([]);
+      setWorkspaceItems([]);
     }
   };
   const unsubscribeWorkspaces = (() => {
@@ -105316,15 +105285,13 @@ function apply(ctx) {
     try {
       const snap = ctx.workspaces.list.getSnapshot();
       const item = (snap?.items ?? []).find((w) => (w.workspaceId ?? w.id) === id);
-      const path3 = item?.path ?? "";
-      if (path3) panelStore.setProjectPath(path3);
+      return item?.path ?? "";
     } catch {
+      return void 0;
     }
   };
-  const toggle = () => panelStore.toggleOpen();
   const handleAnalyzeTask = (task, draft) => {
-    const rootPath = panelRootPath();
-    const context = draft ?? buildTaskContext(task, rootPath);
+    const context = draft ?? `${task.rel_path}`;
     if (!prefillConversationInput(context)) {
       try {
         navigator.clipboard.writeText(context);
@@ -105333,32 +105300,25 @@ function apply(ctx) {
       }
     }
   };
-  const panel = /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PanelRoot, { onAnalyzeTask: handleAnalyzeTask, onPickWorkspace });
+  hostActions.analyzeTask = handleAnalyzeTask;
+  hostActions.pickWorkspace = onPickWorkspace;
   const disposers = [];
   try {
     disposers.push(mountWorkCollapse());
-    disposers.push(mountSidebarEntry(toggle, () => panelStore.getSnapshot().open, panelStore.subscribe));
-    const layoutApi = mountPanelLayout({
-      renderPanel: () => panel,
-      collapseRoot: ""
-    });
-    panelLayoutApi.current = layoutApi;
-    disposers.push(() => layoutApi.dispose());
+    registerNativeSidebar(ctx);
   } catch (error) {
-    console.error("[dsh-vaspflow] mount failed:", error);
+    console.error("[dsh-vaspflow] native sidebar registration failed:", error);
   }
+  void fetch("/plugins/dsh-vaspflow/ping", { cache: "no-store" }).then((response) => response.ok ? response.json() : void 0).then((body) => {
+    if (body?.development === true) setDevelopment(true);
+  }).catch(() => {
+  });
   ctx.effect(() => () => {
     unsubscribeWorkspaces();
     for (const dispose of disposers) dispose();
-    panelLayoutApi.current = null;
+    if (hostActions.analyzeTask === handleAnalyzeTask) hostActions.analyzeTask = void 0;
+    if (hostActions.pickWorkspace === onPickWorkspace) hostActions.pickWorkspace = void 0;
   }, "dsh-vaspflow: ui");
-}
-var currentProjectPath = "";
-function panelRootPath() {
-  return currentProjectPath || panelStore.getSnapshot().projectPath;
-}
-function setProjectPathForPrefill(path3) {
-  currentProjectPath = path3;
 }
 /*! Bundled license information:
 

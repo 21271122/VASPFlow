@@ -18,7 +18,7 @@ import {
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { TreeDataNode } from 'antd';
-import { panelStore, usePanelStore } from './store';
+import { usePanelActions, usePanelStore } from './store';
 import type { Task } from './api';
 import { startStructureDrag } from './structure-drag';
 import { scrollExpandedTreeRow } from './tree-scroll';
@@ -212,6 +212,7 @@ export function TaskTable({ onTaskSelected }: {
   /** Called when a task row is selected (used to auto-close the popup). */
   onTaskSelected?: (task: Task) => void;
 }) {
+  const actions = usePanelActions();
   const { projectPath, tasks, loading, filterStatus, filterConverged, searchText, selectedTask } = usePanelStore();
 
   const filteredTasks = React.useMemo(() => {
@@ -231,14 +232,14 @@ export function TaskTable({ onTaskSelected }: {
   }, [tasks, filterStatus, filterConverged, searchText]);
 
   const handleConvergence = (task: Task) => {
-    panelStore.setSelectedTask(task);
-    panelStore.setViewTab('chart');
+    actions.setSelectedTask(task);
+    actions.setViewTab('chart');
     onTaskSelected?.(task);
   };
 
   const handleStructure = (task: Task) => {
-    panelStore.setSelectedTask(task);
-    panelStore.setViewTab('structure');
+    actions.setSelectedTask(task);
+    actions.setViewTab('structure');
     onTaskSelected?.(task);
   };
 
@@ -251,8 +252,8 @@ export function TaskTable({ onTaskSelected }: {
       sorter: (a, b) => a.label.localeCompare(b.label),
       render: (v: string, record: Task) => (
         <a onClick={() => {
-          panelStore.setSelectedTask(record);
-          panelStore.setViewTab('status');
+          actions.setSelectedTask(record);
+          actions.setViewTab('status');
           onTaskSelected?.(record);
         }}>{v}</a>
       ),
@@ -345,7 +346,7 @@ export function TaskTable({ onTaskSelected }: {
       onRow={(record) => ({
         draggable: true,
         onDragStart: (event) => { startStructureDrag(event.dataTransfer, { kind: 'task', rootPath: projectPath, relPath: record.rel_path }); },
-        onClick: () => { panelStore.setSelectedTask(record); panelStore.setViewTab('status'); },
+        onClick: () => { actions.setSelectedTask(record); actions.setViewTab('status'); },
         style: {
           background: selectedTask?.id === record.id ? 'var(--dsw-specific-sidebar-nav-item-active, #e6f4ff)' : undefined,
           cursor: 'grab',
@@ -366,6 +367,7 @@ export function TreeView({ onTaskSelected }: {
   /** Called when a task node is selected (used to auto-close the popup). */
   onTaskSelected?: (task: Task) => void;
 }) {
+  const actions = usePanelActions();
   const {
     projectPath, tasks, directories, pendingDirectories, failedDirectories, loading,
     selectedTask, filterStatus, filterConverged, searchText,
@@ -389,8 +391,8 @@ export function TreeView({ onTaskSelected }: {
   const handleSelect = (_keys: React.Key[], info: any) => {
     const task = (info.node as VaspTreeNode).__task;
     if (task) {
-      panelStore.setSelectedTask(task);
-      panelStore.setViewTab(task.is_vasp_task === false ? 'files' : 'status');
+      actions.setSelectedTask(task);
+      actions.setViewTab(task.is_vasp_task === false ? 'files' : 'status');
       onTaskSelected?.(task);
     }
   };
@@ -400,23 +402,23 @@ export function TreeView({ onTaskSelected }: {
     if (!relPath || !projectPath) return;
     const existing = tasks.find((task) => normalizePath(task.rel_path) === normalizePath(relPath));
     if (existing) {
-      panelStore.setSelectedTask(existing);
-      panelStore.setViewTab(existing.is_vasp_task === false ? 'files' : 'status');
+      actions.setSelectedTask(existing);
+      actions.setViewTab(existing.is_vasp_task === false ? 'files' : 'status');
       onTaskSelected?.(existing);
       return;
     }
-    panelStore.setLoading(true);
+    actions.setLoading(true);
     try {
       const { openTaskByPath } = await import('./api');
       const newTask = await openTaskByPath(projectPath, relPath);
-      panelStore.setTasks([...tasks, newTask]);
-      panelStore.setSelectedTask(newTask);
-      panelStore.setViewTab(newTask.is_vasp_task === false ? 'files' : 'status');
+      actions.setTasks([...tasks, newTask]);
+      actions.setSelectedTask(newTask);
+      actions.setViewTab(newTask.is_vasp_task === false ? 'files' : 'status');
       onTaskSelected?.(newTask);
     } catch {
       // Ignore open failures; the tree state is preserved.
     } finally {
-      panelStore.setLoading(false);
+      actions.setLoading(false);
     }
   };
 

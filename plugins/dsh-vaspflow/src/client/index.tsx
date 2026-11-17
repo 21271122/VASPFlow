@@ -1,21 +1,20 @@
 /**
- * dsh-vaspflow client entry: sidebar entry + right-dock panel mount.
+ * dsh-vaspflow client entry.
  *
- * Mount techniques mirror the installed plugins:
- *  - sidebar entry: task-board self-healing DOM insert;
- *  - right dock: aionui-panel grid-track append + own React root.
+ * The VASP page is a DSH native right-sidebar tab (`native-sidebar.tsx`), so
+ * this module no longer mounts a dock, a grid track or a sidebar button: it
+ * registers the tab type and its body, contributes the conversation tool rows,
+ * injects the shared CSS, and bridges DSH services (workspaces, composer
+ * prefill) to the panel through `host-bridge.ts`.
  *
  * S5: "分析此任务" prefills the conversation input and focuses it.
  */
-import React, { useSyncExternalStore } from 'react';
-import { createRoot, Root } from 'react-dom/client';
-import { ConfigProvider, theme as antdTheme } from 'antd';
-import zhCN from 'antd/locale/zh_CN';
-import { Panel, buildTaskContext } from './Panel';
+import React from 'react';
 import { PRESENTATION_CSS } from './presentation';
-import type { PanelProps } from './Panel';
-import { mountPanelLayout } from './layout';
-import { panelStore, usePanelStore } from './store';
+import { registerNativeSidebar, openVaspTab } from './native-sidebar';
+import { panelStoreFor } from './store';
+import { hostActions, setBuildModeError, setBuildDryRun, setDevelopment, setWorkspaceItems } from './host-bridge';
+import { useHostBridge } from './host-bridge';
 import { VaspToolRow, useToolCardCollapse } from './tool-rows';
 import { mountWorkCollapse } from './work-collapse';
 import type { BuildTaskDetail } from './store';
@@ -24,21 +23,12 @@ import { readStructureDrag, startStructureDrag, STRUCTURE_DRAG_TYPE } from './st
 import { scrollExpandedTreeRow, useTreeScrollPath } from './tree-scroll';
 import { summarizeBatch } from './inheritance';
 
-const ENTRY_ATTR = 'data-dsh-vaspflow-entry';
 const PANEL_ATTR = 'data-dsh-vaspflow-panel';
-const ENTRY_LABEL = 'VASP';
-
-const ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><ellipse cx="8" cy="8" rx="7" ry="2.8" transform="rotate(-30 8 8)"/><path d="M8 4.8v6.4"/></svg>';
 
 const CSS = [
-  `[${PANEL_ATTR}]{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-left:1px solid var(--dsw-alias-border-l2,#e5e6eb);background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#1f2329);font-family:var(--dsw-font-family,sans-serif);font-size:16px}`,
-  `[${ENTRY_ATTR}]{width:100%;height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--dsw-alias-label-secondary,#454d5f);background:none;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;font-size:14px}`,
-  `[${ENTRY_ATTR}]:hover{background:var(--dsw-specific-sidebar-nav-item-hover,rgba(0,0,0,.04));color:var(--dsw-alias-label-primary,#1f2329)}`,
-  `[${ENTRY_ATTR}][data-active]{background:var(--dsw-specific-sidebar-nav-item-active,rgba(22,93,255,.1));color:var(--dsw-alias-label-primary,#1f2329);font-weight:600}`,
-  `[${ENTRY_ATTR}] .vfp-dev-badge{display:none;margin-left:auto;padding:1px 5px;border-radius:8px;background:#fa8c16;color:#fff;font-size:10px;font-weight:600;line-height:16px}`,
-  `[${ENTRY_ATTR}][data-development] .vfp-dev-badge{display:inline-block}`,
-  '[data-dsh-frame][data-sidebar-collapsed] [' + ENTRY_ATTR + ']{justify-content:center;width:100%;padding:0}',
-  '[data-dsh-frame][data-sidebar-collapsed] [' + ENTRY_ATTR + '] .vfp-entry-label,[data-dsh-frame][data-sidebar-collapsed] [' + ENTRY_ATTR + '] .vfp-dev-badge{display:none}',
+  // The host draws the tab, its chip, close button and split; the attribute is
+  // only a scope marker for the panel content's own styles.
+  `[${PANEL_ATTR}]{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;overflow:hidden;color:var(--dsw-alias-label-primary,#1f2329);font-family:var(--dsw-font-family,sans-serif);font-size:16px}`,
   // Compact task tree (panel + popup): tighter rows, smaller indent, arrow
   // close to the name. The popup renders on <body>, OUTSIDE the panel, so it
   // needs its own scope.
@@ -318,104 +308,6 @@ function injectCss() {
   document.head.appendChild(tag);
 }
 
-// ---- sidebar entry (task-board technique) -----------------------------------
-
-function sidebarRoot(): HTMLElement | undefined {
-  const column = document.querySelector('[data-pane="sidebar"], [class*="sidebarCol"]');
-  if (column === null) return undefined;
-  return (column.querySelector('[class*="logoRow"]')?.parentElement ?? column.firstElementChild) as HTMLElement | undefined;
-}
-
-function newSessionButton(root: HTMLElement): HTMLButtonElement | undefined {
-  const nested = root.querySelector('button[class*="newSession"]') as HTMLButtonElement | null;
-  if (nested !== null) return nested;
-  for (const child of Array.from(root.children)) {
-    if (child.tagName === 'BUTTON') return child as HTMLButtonElement;
-  }
-  return undefined;
-}
-
-function createEntry(onClick: () => void): HTMLButtonElement {
-  const entry = document.createElement('button');
-  entry.type = 'button';
-  entry.setAttribute(ENTRY_ATTR, '');
-  entry.setAttribute('aria-label', ENTRY_LABEL);
-  entry.innerHTML = `<span style="display:inline-flex;flex:none;justify-content:center;align-items:center">${ICON}</span><span class="vfp-entry-label">${ENTRY_LABEL}</span><span class="vfp-dev-badge">开发测试</span>`;
-  entry.addEventListener('click', onClick);
-  return entry;
-}
-
-function placeEntry(root: HTMLElement, entry: HTMLElement): boolean {
-  const button = newSessionButton(root);
-  if (button === undefined) return false;
-  if (entry.parentElement !== root) {
-    const family = Array.from(root.children).filter(
-      (el) => el instanceof HTMLElement && el.hasAttribute(ENTRY_ATTR),
-    );
-    const anchor = family.length > 0 ? family[0] : button.nextElementSibling;
-    root.insertBefore(entry, anchor);
-  }
-  return true;
-}
-
-function mountSidebarEntry(toggle: () => void, isOpen: () => boolean, subscribe: (fn: () => void) => () => void): () => void {
-  if (typeof document === 'undefined') return () => {};
-  if (document.querySelector(`[${ENTRY_ATTR}]`) !== null) return () => {};
-  const entry = createEntry(toggle);
-  let root: HTMLElement | undefined;
-  let placed = false;
-  let rootObserver: MutationObserver | null = null;
-
-  const tryPlace = () => {
-    if (root !== undefined && !root.isConnected) {
-      rootObserver?.disconnect();
-      root = undefined;
-      placed = false;
-    }
-    if (placed) {
-      if (document.body.contains(entry)) return;
-      rootObserver?.disconnect();
-      root = undefined;
-      placed = false;
-    }
-    root = root ?? sidebarRoot();
-    if (root === undefined) return;
-    placed = placeEntry(root, entry);
-    if (placed) {
-      rootObserver = new MutationObserver(tryPlace);
-      rootObserver.observe(root, { childList: true, subtree: true });
-    }
-  };
-
-  const waitObserver = new MutationObserver(tryPlace);
-  waitObserver.observe(document.body, { childList: true, subtree: true });
-
-  const applyActive = () => {
-    if (isOpen()) entry.setAttribute('data-active', '');
-    else entry.removeAttribute('data-active');
-  };
-  const unsub = subscribe(applyActive);
-  applyActive();
-  tryPlace();
-
-  // The host returns this only for a source checkout. A package downloaded
-  // from npm does not contain the marker and therefore keeps the normal VASP
-  // label even when its version number happens to match the source tree.
-  void fetch('/plugins/dsh-vaspflow/ping', { cache: 'no-store' })
-    .then((response) => response.ok ? response.json() : undefined)
-    .then((body) => {
-      if (body?.development === true) entry.setAttribute('data-development', '');
-    })
-    .catch(() => {});
-
-  return () => {
-    waitObserver.disconnect();
-    rootObserver?.disconnect();
-    unsub();
-    entry.remove();
-  };
-}
-
 // ---- S5: conversation input prefill -----------------------------------------
 
 function findComposerTextarea(): HTMLTextAreaElement | null {
@@ -451,24 +343,11 @@ function prefillConversationInput(text: string): boolean {
 
 // ---- entry ------------------------------------------------------------------
 
-const inject = ['slots', 'workspaces'];
-
-/** Subscribe to the DSH dark-theme marker (body[data-ds-dark-theme]). */
-function subscribeDarkTheme(callback: () => void): () => void {
-  const observer = new MutationObserver(callback);
-  observer.observe(document.body, { attributes: true, attributeFilter: ['data-ds-dark-theme'] });
-  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-  media?.addEventListener('change', callback);
-  return () => {
-    observer.disconnect();
-    media?.removeEventListener('change', callback);
-  };
-}
-
-function getDarkTheme(): boolean {
-  return document.body.dataset.dsDarkTheme !== undefined
-    || window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
-}
+/**
+ * `sidebarRight`/`sidebarRightTabs` are what make the VASP page a native tab;
+ * `slots` carries both the tab body and the conversation tool rows.
+ */
+const inject = ['slots', 'workspaces', 'sidebarRight', 'sidebarRightTabs'];
 
 // ---- conversation tool row --------------------------------------------------
 
@@ -555,9 +434,10 @@ function buildTaskTree(tasks: BuildTask[]): BuildTreeNode {
   return root;
 }
 
-function BuildInputsToolRow({ block }: { block: any }) {
+function BuildInputsToolRow({ block, sessionId }: { block: any; sessionId?: string }) {
+  const store = panelStoreFor(sessionId);
   const { collapsed, setCardCollapsed } = useToolCardCollapse(block, 'vasp_build_inputs');
-  const { buildDryRun, buildModeError } = usePanelStore();
+  const { buildDryRun, buildModeError } = useHostBridge();
   const args = React.useMemo(() => parseToolArgs(block), [block]);
   const settled = block?.kind === 'tool-result';
   const originalPreview = React.useMemo(() => parseBuildResult(block), [block]);
@@ -656,7 +536,7 @@ function BuildInputsToolRow({ block }: { block: any }) {
       saveBuildOutcome(plan.planId, { phase: 'done', selectedIndices: indices, writeRows: rows, message: nextMessage, requestError: false });
       setPhase('done');
       setMessage(nextMessage);
-      panelStore.setBuildDryRun(plan.result.dryRunMode !== false);
+      setBuildDryRun(plan.result.dryRunMode !== false);
     } else if (plan.state === 'cancelled') {
       saveBuildOutcome(plan.planId, { phase: 'cancelled', selectedIndices, writeRows: {}, message: '预览已取消，未写入文件', requestError: false });
       setPhase('cancelled');
@@ -768,7 +648,7 @@ function BuildInputsToolRow({ block }: { block: any }) {
       const sourceName = item.kind === 'file' ? item.file : item.relPath;
       setMessage(`任务 ${tasks[index].dir} 已改用 ${sourceName}；预览已更新，尚未写入磁盘`);
       recordAction(`${tasks[index].dir}：${item.kind === 'file' ? 'POSCAR' : 'INCAR/KPOINTS/POTCAR'} 来源改为 ${sourceName}，预览已更新`);
-      if (focused === index) panelStore.setSelectedBuildTask({ task: result.tasks[index], result: result.results?.[index], projectRoot: result.projectRoot || args.projectRoot || '', linkPotcar: !!args.linkPotcar, phase: 'preview', batch: { tasks: result.tasks ?? [], results: result.results ?? [] }, planId: result.planId, taskIndex: index });
+      if (focused === index) store.setSelectedBuildTask({ task: result.tasks[index], result: result.results?.[index], projectRoot: result.projectRoot || args.projectRoot || '', linkPotcar: !!args.linkPotcar, phase: 'preview', batch: { tasks: result.tasks ?? [], results: result.results ?? [] }, planId: result.planId, taskIndex: index });
     } catch (caught) {
       setRequestError(true);
       setMessage(caught instanceof Error ? caught.message : String(caught));
@@ -780,14 +660,16 @@ function BuildInputsToolRow({ block }: { block: any }) {
 
   const showTask = (index: number, row?: BuildRow, nextPhase: BuildTaskDetail['phase'] = (phase === 'done' && selected.has(index)) || (settled && !isPreview) ? 'done' : 'preview') => {
     setFocused(index);
-    panelStore.setSelectedBuildTask({
+    // C3/D5: the detail lands in THIS card's session panel and opens that
+    // session's native VASP tab; it never follows the on-screen session.
+    store.setSelectedBuildTask({
       task: tasks[index], result: row ?? writeRows[index] ?? preview.results?.[index],
       projectRoot: preview.projectRoot || args.projectRoot || '',
       linkPotcar: !!args.linkPotcar, phase: nextPhase,
       batch: { tasks, results: preview.results ?? [] },
       planId: preview.planId, taskIndex: index,
     });
-    panelStore.setOpen(true);
+    openVaspTab(sessionId);
   };
   const confirm = async (enableDirect = false) => {
     if (!canConfirm || selectedIndices.length === 0 || selectedErrors > 0 || submitLock.current) return;
@@ -807,7 +689,7 @@ function BuildInputsToolRow({ block }: { block: any }) {
       saveBuildOutcome(preview.planId, { phase: 'done', selectedIndices, writeRows: rows, message: nextMessage, requestError: false });
       setWriteRows(rows);
       setPhase('done');
-      panelStore.setBuildDryRun(result.dryRunMode !== false);
+      setBuildDryRun(result.dryRunMode !== false);
       setMessage(nextMessage);
       recordAction(nextMessage);
       if (focused !== null) showTask(focused, rows[focused], selected.has(focused) ? 'done' : 'preview');
@@ -863,7 +745,7 @@ function BuildInputsToolRow({ block }: { block: any }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || '切换失败');
-      panelStore.setBuildDryRun(true);
+      setBuildDryRun(true);
       setRequestError(false);
       setMessage('已恢复预览确认；后续构建将先交给你确认');
     } catch (error) {
@@ -959,30 +841,6 @@ function BuildInputsToolRow({ block }: { block: any }) {
   );
 }
 
-/** Panel wrapped in a theme-aware ConfigProvider (dark/light adaptive). */
-function PanelRoot(props: PanelProps) {
-  const dark = useSyncExternalStore(subscribeDarkTheme, getDarkTheme, getDarkTheme);
-  const api = panelLayoutApi.current;
-  return (
-    <ConfigProvider
-      locale={zhCN}
-      theme={{
-        algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-        token: { colorPrimary: dark ? '#99baff' : '#396bd7', borderRadius: 6, fontSize: 13, controlHeightSM: 28 },
-      }}
-    >
-      <Panel
-        {...props}
-        onResizeWidth={api ? (w) => api.setWidth(w) : undefined}
-        getPanelWidth={api ? () => api.getWidth() : undefined}
-      />
-    </ConfigProvider>
-  );
-}
-
-/** Mutable holder for the layout API so PanelRoot can reach setWidth/getWidth. */
-const panelLayoutApi: { current: { setWidth: (w: number) => void; getWidth: () => number } | null } = { current: null };
-
 function apply(ctx: any) {
   injectCss();
 
@@ -993,23 +851,23 @@ function apply(ctx: any) {
     })
     .then((result) => {
       if (typeof result.dryRun !== 'boolean') throw new Error('invalid build mode response');
-      panelStore.setBuildDryRun(result.dryRun);
-      panelStore.setBuildModeError(null);
+      setBuildDryRun(result.dryRun);
+      setBuildModeError(null);
     })
-    .catch(() => panelStore.setBuildModeError('VASPFlow 插件服务仍是旧版或未启动。请重启 DSH 并刷新页面后再构建。'));
+    .catch(() => setBuildModeError('VASPFlow 插件服务仍是旧版或未启动。请重启 DSH 并刷新页面后再构建。'));
 
   // The host still owns calls and results; these views provide the visible
   // delivery for the VASP preset without an extra assistant paragraph.
   try {
-    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+    ctx.effect(() => ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
       name: 'tool.call.toolview',
       key: 'vasp_build_inputs',
-    }, BuildInputsToolRow));
+    }, BuildInputsToolRow)), 'dsh-vaspflow: build inputs row');
     for (const toolName of ['vasp_scan', 'vasp_inspect_task', 'vasp_inspect_tasks', 'vasp_convergence', 'vasp_collect_results', 'vasp_structure_scene', 'vasp_discover_inputs', 'vasp_check_inputs', 'vasp_say', 'vasp_done']) {
-      ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+      ctx.effect(() => ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
         name: 'tool.call.toolview',
         key: toolName,
-      }, (props: any) => <VaspToolRow {...props} toolName={toolName} />));
+      }, (props: any) => <VaspToolRow {...props} toolName={toolName} />)), `dsh-vaspflow: ${toolName} row`);
     }
   } catch (error) {
     console.error('[dsh-vaspflow] conversation tool row mount failed:', error);
@@ -1023,12 +881,12 @@ function apply(ctx: any) {
     try {
       const snap = ctx.workspaces.list.getSnapshot();
       const items = (snap?.items ?? []) as any[];
-      panelStore.setWorkspaceItems(items.map((w) => ({
+      setWorkspaceItems(items.map((w) => ({
         value: w.workspaceId ?? w.id,
         label: w.name || w.workspaceId || w.path || String(w.id),
       })));
     } catch {
-      panelStore.setWorkspaceItems([]);
+      setWorkspaceItems([]);
     }
   };
   const unsubscribeWorkspaces = (() => {
@@ -1040,22 +898,19 @@ function apply(ctx: any) {
   })();
   syncWorkspaces();
 
-  const onPickWorkspace = (id: string) => {
+  /** Resolve a workspace id to the directory the panel should scan. */
+  const onPickWorkspace = (id: string): string | undefined => {
     try {
       const snap = ctx.workspaces.list.getSnapshot();
       const item = (snap?.items ?? []).find((w: any) => (w.workspaceId ?? w.id) === id);
-      const path = item?.path ?? '';
-      if (path) panelStore.setProjectPath(path);
+      return item?.path ?? '';
     } catch {
-      // ignore
+      return undefined;
     }
   };
 
-  const toggle = () => panelStore.toggleOpen();
-
   const handleAnalyzeTask = (task: Task, draft?: string) => {
-    const rootPath = (panelRootPath());
-    const context = draft ?? buildTaskContext(task, rootPath);
+    const context = draft ?? `${task.rel_path}`;
     if (!prefillConversationInput(context)) {
       try {
         navigator.clipboard.writeText(context);
@@ -1067,38 +922,31 @@ function apply(ctx: any) {
     }
   };
 
-  const panel = <PanelRoot onAnalyzeTask={handleAnalyzeTask} onPickWorkspace={onPickWorkspace} />;
+  hostActions.analyzeTask = handleAnalyzeTask;
+  hostActions.pickWorkspace = onPickWorkspace;
 
   const disposers: Array<() => void> = [];
   try {
     disposers.push(mountWorkCollapse());
-    disposers.push(mountSidebarEntry(toggle, () => panelStore.getSnapshot().open, panelStore.subscribe));
-    const layoutApi = mountPanelLayout({
-      renderPanel: () => panel,
-      collapseRoot: '',
-    });
-    panelLayoutApi.current = layoutApi;
-    disposers.push(() => layoutApi.dispose());
+    // The page itself is a native right-sidebar tab: register its type, guide
+    // entry and body instead of mounting a dock or a sidebar button.
+    registerNativeSidebar(ctx);
   } catch (error) {
-    console.error('[dsh-vaspflow] mount failed:', error);
+    console.error('[dsh-vaspflow] native sidebar registration failed:', error);
   }
+
+  // Development marker: the host reports it only for a source checkout.
+  void fetch('/plugins/dsh-vaspflow/ping', { cache: 'no-store' })
+    .then((response) => response.ok ? response.json() : undefined)
+    .then((body) => { if (body?.development === true) setDevelopment(true); })
+    .catch(() => {});
 
   ctx.effect(() => () => {
     unsubscribeWorkspaces();
     for (const dispose of disposers) dispose();
-    panelLayoutApi.current = null;
+    if (hostActions.analyzeTask === handleAnalyzeTask) hostActions.analyzeTask = undefined;
+    if (hostActions.pickWorkspace === onPickWorkspace) hostActions.pickWorkspace = undefined;
   }, 'dsh-vaspflow: ui');
-}
-
-/** Read the panel's current scan root from the store (state is module-level). */
-let currentProjectPath = '';
-function panelRootPath(): string {
-  return currentProjectPath || panelStore.getSnapshot().projectPath;
-}
-
-// keep the store path in sync for prefill (best-effort)
-export function setProjectPathForPrefill(path: string) {
-  currentProjectPath = path;
 }
 
 export { apply, inject };

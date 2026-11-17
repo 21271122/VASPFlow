@@ -1,15 +1,22 @@
 /**
- * dsh-vaspflow client: right-dock task detail with a popup task tree/table.
+ * dsh-vaspflow client: VASP panel body — task detail with a popup task tree/table.
+ *
+ * The host owns the surrounding sidebar tab (title, close, resize, split), so
+ * this component renders business content only. Its state is the enclosing
+ * session's store, and the directory follows that session unless the user set a
+ * temporary one.
  */
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   Input, Button, Select, Tooltip, Segmented, Tag, Typography, Tabs, Empty, Popover, Dropdown,
 } from 'antd';
 import {
-  FolderOpenOutlined, ReloadOutlined, SearchOutlined, CloseOutlined,
+  FolderOpenOutlined, ReloadOutlined, SearchOutlined,
   AppstoreOutlined, UnorderedListOutlined, MessageOutlined, MenuOutlined, DownOutlined,
 } from '@ant-design/icons';
-import { panelStore, usePanelStore } from './store';
+import { usePanelStore, usePanelActions } from './store';
+import { setBuildDryRun, useHostBridge } from './host-bridge';
+import { sameDirectory } from './session-directory';
 import {
   absoluteTaskPath, basenameOf, buildRelativeTree, buildShareIndex, describeSlots, originLabel,
   projectRelative, shortenPath, summarizeBatch, toPosix,
@@ -299,140 +306,89 @@ async function copyText(value: string): Promise<void> {
 }
 
 /**
- * The width drag handle, rendered by React on the panel's left edge so it
- * follows the column natively. rAF-throttled pointer drag; suppresses text
- * selection while dragging.
+ * The panel body. The host draws the tab chip, close control and resize handle
+ * around it; this component only owns the business content.
  */
-const PanelResizeHandle: React.FC<{
-  onResize?: (width: number) => void;
-  getWidth?: () => number;
-}> = ({ onResize, getWidth }) => {
-  const [active, setActive] = React.useState(false);
-  const rafRef = React.useRef(0);
-  const dragRef = React.useRef<{ startX: number; startWidth: number } | null>(null);
-
-  const stop = () => {
-    if (rafRef.current !== 0) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    dragRef.current = null;
-    setActive(false);
-    document.body.style.userSelect = '';
-    document.removeEventListener('pointermove', onPointerMove);
-    document.removeEventListener('pointerup', stop);
-  };
-
-  function onPointerMove(ev: PointerEvent) {
-    const drag = dragRef.current;
-    if (!drag || !onResize) return;
-    if (rafRef.current !== 0) return;
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = 0;
-      const delta = drag.startX - ev.clientX;
-      onResize(drag.startWidth + delta);
-    });
-  }
-
-  const onPointerDown = (ev: React.PointerEvent) => {
-    ev.preventDefault();
-    if (!onResize) return;
-    const startWidth = getWidth ? getWidth() : 420;
-    dragRef.current = { startX: ev.clientX, startWidth };
-    setActive(true);
-    document.body.style.userSelect = 'none';
-    document.addEventListener('pointermove', onPointerMove);
-    document.addEventListener('pointerup', stop);
-  };
-
-  React.useEffect(() => stop, []);
-
-  return (
-    <div
-      onPointerDown={onPointerDown}
-      onDoubleClick={() => onResize?.(420)}
-      style={{
-        position: 'absolute', top: 0, bottom: 0, left: 0,
-        width: 12, zIndex: 45, cursor: 'col-resize',
-      }}
-    >
-      <div style={{
-        position: 'absolute', top: 0, bottom: 0, left: 3, width: 2,
-        background: active ? 'var(--dsw-alias-primary,#1677ff)' : 'rgba(127,127,127,.45)',
-        transition: 'background .15s',
-      }} />
-    </div>
-  );
-};
-
 export interface PanelProps {
+  /** True while the host shows this tab (docked and selected, or floating). */
+  visible: boolean;
   /** S5: put a visible collaboration draft into the conversation input. */
   onAnalyzeTask?: (task: Task, draft?: string) => void;
-  /** S5: pick a workspace → set its path as the scan root. */
-  onPickWorkspace?: (id: string) => void;
-  /** Width drag: called with the new panel width (340–900). */
-  onResizeWidth?: (width: number) => void;
-  /** Current panel width (for the drag start). */
-  getPanelWidth?: () => number;
+  /** S5: pick a workspace → returns its path so the panel can scan it. */
+  onPickWorkspace?: (id: string) => string | undefined;
 }
 
 export function Panel(props: PanelProps) {
+  const actions = usePanelActions();
   const {
-    projectPath, projectId, tasks, directories, loading, scanProgress, scanError,
-    selectedTask, selectedBuildTask, buildDryRun, buildModeError, viewTab, filterStatus, filterConverged, searchText, open,
-    workspaceItems,
+    projectPath, sessionDir, followSession, projectId, tasks, directories, loading,
+    scanProgress, scanError, selectedTask, selectedBuildTask, viewTab, filterStatus, filterConverged,
+    searchText,
   } = usePanelStore();
+  const { buildDryRun, buildModeError, workspaceItems, development } = useHostBridge();
   const [viewMode, setViewMode] = useState<'tree' | 'table'>('tree');
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [copiedPath, setCopiedPath] = useState('');
+  const [pathDraft, setPathDraft] = useState(projectPath);
   const [, setInputTargetRevision] = useState(0);
   const [checkingInput, setCheckingInput] = useState(false);
   const [inputCheckError, setInputCheckError] = useState('');
   const [modeActionError, setModeActionError] = useState('');
   const closeScanRef = useRef<(() => void) | null>(null);
 
-  const startIncrementalScan = () => {
-    if (!projectPath.trim()) return;
+  /** Keep the editable path in step with the directory the panel actually shows. */
+  useEffect(() => { setPathDraft(projectPath); }, [projectPath]);
+
+  const startIncrementalScan = (rootPath = projectPath) => {
+    const root = rootPath.trim();
+    if (!root) return;
     closeScanRef.current?.();
     const pendingBatchId = `pending-${Date.now()}`;
-    panelStore.beginIncrementalScan(pendingBatchId);
+    let generation = actions.beginIncrementalScan(pendingBatchId, root);
+    /** False once another scan (or a directory/session switch) superseded this one. */
+    const current = () => actions.getSnapshot().scanGeneration === generation;
     let closeStream: (() => void) | null = null;
     let started = false;
     let fallbackStarted = false;
     let fallbackTimer = 0;
     const fallbackToCompleteScan = async () => {
-      if (started || fallbackStarted) return;
+      if (started || fallbackStarted || !current()) return;
       fallbackStarted = true;
       closeStream?.();
       try {
-        const data = await scanProject(projectPath.trim());
-        if (data && !data.error) panelStore.applyScan(data);
-        else panelStore.failIncrementalScan(undefined, data?.error);
+        const data = await scanProject(root);
+        if (!current()) return; // the panel moved on: never commit a stale tree
+        if (data && !data.error) actions.applyScan(data);
+        else actions.failIncrementalScan(undefined, data?.error);
       } catch (error) {
-        panelStore.failIncrementalScan(undefined, error instanceof Error ? error.message : String(error));
+        if (!current()) return;
+        actions.failIncrementalScan(undefined, error instanceof Error ? error.message : String(error));
       } finally {
-        panelStore.setLoading(false);
+        if (current()) actions.setLoading(false);
         if (closeScanRef.current === closeStream) closeScanRef.current = null;
       }
     };
     try {
-      closeStream = scanProjectEvents(projectPath.trim(), {
+      closeStream = scanProjectEvents(root, {
         onStart: (event) => {
+          if (!current()) { closeStream?.(); return; }
           started = true;
           window.clearTimeout(fallbackTimer);
-          panelStore.beginIncrementalScan(event.batchId);
+          generation = actions.beginIncrementalScan(event.batchId, root);
         },
         onEvent: (type, event) => {
-          panelStore.recordScanEvent(type, event);
+          if (!current()) { closeStream?.(); return; }
+          actions.recordScanEvent(type, event);
           if (type === 'scan-complete' || type === 'scan-failed') {
             closeStream?.();
             if (closeScanRef.current === closeStream) closeScanRef.current = null;
           }
         },
         onError: () => {
+          if (!current()) return;
           if (!started) void fallbackToCompleteScan();
-          else if (panelStore.getSnapshot().scanProgress) panelStore.failIncrementalScan();
+          else if (actions.getSnapshot().scanProgress) actions.failIncrementalScan();
         },
       });
       closeScanRef.current = closeStream;
@@ -444,10 +400,28 @@ export function Panel(props: PanelProps) {
     }
   };
 
-  const handleOpen = startIncrementalScan;
-  const handleRefresh = startIncrementalScan;
+  /** Open/replace the panel directory with whatever the user typed. */
+  const handleOpen = () => {
+    const root = pathDraft.trim();
+    if (!root) return;
+    if (!sameDirectory(root, projectPath) || !followSession) actions.setManualPath(root);
+    startIncrementalScan(root);
+  };
+  const handleRefresh = () => startIncrementalScan();
 
   useEffect(() => () => closeScanRef.current?.(), []);
+
+  // D1/D2: scan the shown directory once, and again whenever the followed
+  // session directory changes. Revealing an already-scanned tree does not
+  // rescan, and a hidden tab never starts a scan.
+  useEffect(() => {
+    if (!props.visible) return;
+    const root = projectPath.trim();
+    if (!root) return;
+    if (sameDirectory(actions.getSnapshot().lastScanRoot, root)) return;
+    startIncrementalScan(root);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.visible, projectPath]);
 
   const vaspTasks = tasks.filter((t) => t.is_vasp_task !== false);
   const stats = useMemo(() => ({
@@ -491,7 +465,7 @@ export function Panel(props: PanelProps) {
     setInputCheckError('');
     try {
       const result = await checkTaskInputs(selectedTask.id, profileId);
-      panelStore.setTaskInputCheck(selectedTask.id, result.input_check);
+      actions.setTaskInputCheck(selectedTask.id, result.input_check);
     } catch (error) {
       setInputCheckError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -540,7 +514,7 @@ export function Panel(props: PanelProps) {
             // the current selection so the detail pane is not interrupted.
             try {
               const data = await scanProject(projectPath.trim());
-              if (data && !data.error) panelStore.applyScan(data, true);
+              if (data && !data.error) actions.applyScan(data, true);
             } catch {
               // keep current data on failure
             }
@@ -565,7 +539,7 @@ export function Panel(props: PanelProps) {
     // forced jump to the files tab anymore — the disabled state of the
     // "收敛图表" tab already guides the user.
     if (selectedTask && !selectedIsVaspTask && viewTab === 'chart') {
-      panelStore.setViewTab('structure');
+      actions.setViewTab('structure');
     }
   }, [selectedTask, selectedIsVaspTask, viewTab]);
 
@@ -678,7 +652,7 @@ export function Panel(props: PanelProps) {
               aria-label="搜索任务"
               prefix={<SearchOutlined />}
               value={searchText}
-              onChange={(e) => panelStore.setSearchText(e.target.value)}
+              onChange={(e) => actions.setSearchText(e.target.value)}
               allowClear
               style={{ flex: 1, minWidth: 0 }}
             />
@@ -691,7 +665,7 @@ export function Panel(props: PanelProps) {
               style={{ width: 94 }}
               allowClear
               value={filterStatus}
-              onChange={(v) => panelStore.setFilterStatus(v ?? null)}
+              onChange={(v) => actions.setFilterStatus(v ?? null)}
               options={[
                 { value: 'NO_OUTPUT_EVIDENCE', label: '未输出' },
                 { value: 'TASK_COMPLETED', label: '完成' },
@@ -707,7 +681,7 @@ export function Panel(props: PanelProps) {
               style={{ width: 94 }}
               allowClear
               value={filterConverged}
-              onChange={(v) => panelStore.setFilterConverged(v ?? null)}
+              onChange={(v) => actions.setFilterConverged(v ?? null)}
               options={[
                 { value: true, label: '收敛' },
                 { value: false, label: '未收敛' },
@@ -736,12 +710,18 @@ export function Panel(props: PanelProps) {
   ) : null;
 
   return (
-    <div className="vfp-panel">
-      <PanelResizeHandle onResize={props.onResizeWidth} getWidth={props.getPanelWidth} />
-      {/* header */}
+    <div className="vfp-panel" data-dsh-vaspflow-panel="">
+      {/* header: the host owns the tab chip, close and resize; this is content only */}
       <header className="vfp-panel-header">
         <div className="vfp-panel-brand">
-          <span>VASP</span>
+          <Tooltip title={followSession
+            ? `跟随会话目录：${sessionDir || '未知（会话尚未报告目录）'}`
+            : `临时目录：${pathDraft || '未设置'}；会话目录：${sessionDir || '未知'}`}>
+            <span className="vfp-dir-mode" data-temporary={followSession ? undefined : ''}>
+              {followSession ? '跟随会话' : '临时目录'}
+            </span>
+          </Tooltip>
+          {development && <Tag className="vfp-dev-tag" bordered={false}>开发测试</Tag>}
           {hasTree && (
             <div className="vfp-header-statistics">
               <span className="vfp-stat-total">任务 {stats.total}</span>
@@ -758,18 +738,23 @@ export function Panel(props: PanelProps) {
                   <Button key={code} className="vfp-stat-filter" type="text" size="small" style={{ color }}
                     data-status={code} data-count={stats[code as keyof typeof stats]}
                     aria-pressed={filterStatus === code}
-                    onClick={() => panelStore.setFilterStatus(filterStatus === code ? null : code)}>
+                    onClick={() => actions.setFilterStatus(filterStatus === code ? null : code)}>
                     {label} {stats[code as keyof typeof stats]}
                   </Button>
                 ))}
               </div>
             </div>
           )}
-          <Tooltip title={open ? '收起面板' : '展开面板'}>
-            <Button size="small" type="text" icon={<CloseOutlined />} aria-label="收起面板" onClick={() => panelStore.toggleOpen()} />
-          </Tooltip>
         </div>
         <div className="vfp-project-controls">
+          {!followSession && (
+            <Tooltip title={`恢复自动跟随会话目录${sessionDir ? `：${sessionDir}` : ''}`}>
+              <Button size="small" type="link" className="vfp-follow-button" aria-label="跟随会话目录"
+                onClick={() => actions.followSessionDirectory()}>
+                跟随会话目录
+              </Button>
+            </Tooltip>
+          )}
           {workspaceItems.length > 0 && (
             <Select
               size="small"
@@ -780,7 +765,11 @@ export function Panel(props: PanelProps) {
               onDropdownVisibleChange={setWorkspaceOpen}
               onChange={(id) => {
                 setWorkspaceOpen(false);
-                props.onPickWorkspace?.(String(id));
+                const path = props.onPickWorkspace?.(String(id));
+                if (!path) return;
+                setPathDraft(path);
+                actions.setManualPath(path);
+                startIncrementalScan(path);
               }}
               options={workspaceItems}
             />
@@ -789,8 +778,8 @@ export function Panel(props: PanelProps) {
             size="small"
             placeholder="项目根目录路径..."
             aria-label="项目根目录路径"
-            value={projectPath}
-            onChange={(e) => panelStore.setProjectPath(e.target.value)}
+            value={pathDraft}
+            onChange={(e) => setPathDraft(e.target.value)}
             onPressEnter={handleOpen}
             prefix={<FolderOpenOutlined />}
             style={{ flex: 1, minWidth: 0 }}
@@ -817,7 +806,7 @@ export function Panel(props: PanelProps) {
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || '切换失败');
-            panelStore.setBuildDryRun(true);
+            setBuildDryRun(true);
             setModeActionError('');
           } catch (error) {
             setModeActionError(error instanceof Error ? error.message : String(error));
@@ -834,7 +823,14 @@ export function Panel(props: PanelProps) {
         ) : !selectedTask ? (
           <Empty style={{ marginTop: 30 }} description={
             scanError ? <span style={{ color: '#ff4d4f' }}>{scanError}</span>
-              : loading ? '正在扫描目录…'
+              : !projectPath.trim() ? (
+                <span>
+                  会话没有可用目录<br />
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {sessionDir ? `会话目录：${sessionDir}` : '尚未获得会话的工作目录。' }请在上面选择目录，或打开一个工作区。
+                  </Text>
+                </span>
+              ) : loading ? '正在扫描目录…'
                 : projectId !== null && tasks.length === 0 ? (
                   <span>
                     未发现 VASP 任务<br />
@@ -914,7 +910,7 @@ export function Panel(props: PanelProps) {
               className="vfp-detail-tabs"
               size="small"
               activeKey={viewTab}
-              onChange={(key) => panelStore.setViewTab(key as any)}
+              onChange={(key) => actions.setViewTab(key as any)}
               items={tabItems}
               style={{ marginBottom: 0 }}
             />

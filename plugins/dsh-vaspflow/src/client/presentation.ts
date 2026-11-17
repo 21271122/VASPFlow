@@ -27,6 +27,11 @@ body[data-ds-dark-theme] .vaspflow-task-popover {
 .vfp-panel-brand { display:flex; align-items:center; gap:12px; margin-bottom:8px; font-size:13px; font-weight:500; color:var(--vfp-muted); }
 .vfp-panel-brand > span { flex:none; }
 .vfp-panel-brand > .ant-btn { margin-left:auto; flex:none; }
+.vfp-dir-mode { display:inline-flex; align-items:center; padding:0 6px; height:18px; border-radius:9px; background:var(--vfp-soft); color:var(--vfp-muted); font-size:11px; cursor:default; }
+.vfp-dir-mode[data-temporary] { background:rgba(215,166,45,.18); color:#a5791b; }
+body[data-ds-dark-theme] .vfp-dir-mode[data-temporary] { color:#f4c65d; }
+.vfp-dev-tag.ant-tag { margin:0; padding:0 5px; height:18px; line-height:18px; font-size:10px; border-radius:9px; background:#fa8c16; color:#fff; }
+.vfp-follow-button.ant-btn { padding:0 2px; height:24px; font-size:12px; }
 .vfp-header-statistics { display:flex; flex:1; min-width:0; align-items:center; flex-wrap:wrap; gap:0 8px; font-size:11px; }
 .vfp-project-controls { display:flex; align-items:center; gap:6px; min-width:0; }
 .vfp-workspace-picker { width:90px; flex:none; }
