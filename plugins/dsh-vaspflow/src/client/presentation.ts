@@ -367,4 +367,48 @@ body[data-ds-dark-theme] .vfp-cmp-side pre { scrollbar-color:rgba(158,170,188,.3
 @media (prefers-reduced-motion:reduce) {
   [data-dsh-vaspflow-panel] *, [data-dsh-vaspflow-tool] *, .vaspflow-task-popover * { transition:none!important; animation:none!important; }
 }
+
+/* ---- POTCAR assembly in the build detail (施工清单 P4) -------------------- */
+/* The section styles every div holding a <span> as a two-column row; the plan
+   lines and the segment list need their own layout. */
+[data-dsh-vaspflow-panel] .vfp-potcar-plan { display:grid; gap:5px; }
+[data-dsh-vaspflow-panel] .vfp-potcar-plan > div { display:block; }
+.vfp-potcar-segments { display:grid; gap:2px; margin:2px 0 0; padding:0; list-style:none; }
+.vfp-potcar-segments > li {
+  display:grid; grid-template-columns:16px minmax(52px,auto) minmax(0,1fr) auto auto;
+  align-items:baseline; gap:8px; padding:2px 6px; border-radius:4px;
+  background:var(--vfp-soft); font-size:12px;
+}
+.vfp-potcar-segment-index { color:var(--vfp-muted); font-variant-numeric:tabular-nums; }
+.vfp-potcar-segments code { font-size:11px; color:var(--vfp-muted); }
+.vfp-potcar-segments .vfp-potcar-source { color:var(--vfp-accent); }
+.vfp-potcar-muted { color:var(--vfp-muted); }
+
+/* ---- POTCAR library settings dialog (施工清单 P1) ------------------------- */
+/* The dialog renders in an antd portal outside the panel, so it owns its scope
+   and repeats the palette. */
+.vfp-potcar-settings { display:grid; gap:14px; font-size:13px; max-height:62vh; overflow:auto; padding-right:4px; }
+.vfp-potcar-settings, .vfp-potcar-settings * { box-sizing:border-box; }
+.vfp-potcar-block { display:grid; gap:7px; }
+.vfp-potcar-block-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
+.vfp-potcar-label { font-weight:600; }
+.vfp-potcar-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.vfp-potcar-row > .ant-input { flex:1; min-width:180px; }
+.vfp-potcar-collections { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.vfp-potcar-collections > li {
+  display:grid; gap:6px; padding:9px 11px; border-radius:8px;
+  border:1px solid var(--dsw-alias-border-l2,#e2e7ee); background:var(--dsw-alias-bg-elevated,#f5f7fa);
+}
+.vfp-potcar-collections > li[data-default] { border-color:#396bd7; box-shadow:inset 2px 0 0 #396bd7; }
+body[data-ds-dark-theme] .vfp-potcar-collections > li[data-default] { border-color:#99baff; box-shadow:inset 2px 0 0 #99baff; }
+.vfp-potcar-collection-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.vfp-potcar-collection-path { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:var(--dsw-alias-label-secondary,#66758a); overflow-wrap:anywhere; }
+.vfp-potcar-note > summary { cursor:pointer; color:var(--dsw-alias-label-secondary,#66758a); font-size:12px; }
+.vfp-potcar-note > ul, .vfp-potcar-errors { margin:4px 0 0; padding-left:18px; font-size:12px; color:var(--dsw-alias-label-secondary,#66758a); }
+.vfp-potcar-variants > li { display:flex; gap:8px; }
+.vfp-potcar-variants > li > span { color:var(--dsw-alias-label-secondary,#66758a); }
+.vfp-potcar-mappings { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.vfp-potcar-mappings > li { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:8px; }
+.vfp-potcar-empty { color:var(--dsw-alias-label-secondary,#66758a); font-size:12px; }
+.vfp-potcar-file { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:var(--dsw-alias-label-secondary,#66758a); overflow-wrap:anywhere; }
 `;

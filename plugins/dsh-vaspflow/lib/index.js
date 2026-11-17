@@ -38,6 +38,8 @@ import {
 } from './host/task-files.js';
 import { TaskStore } from './host/task-store.js';
 import { buildInputs, buildOneTask } from './host/input-builder.js';
+import { scanPotcarLibrary, summarizeLibrary, clearPotcarCache } from './host/potcar-library.js';
+import { readSettings, patchSettings, withDeclaredVersion } from './host/potcar-settings.js';
 import { checkInputs, checkOneDir, buildInputCheck, INPUT_CHECK_PROFILES } from './host/input-checker.js';
 import { srcInspect } from './host/src-inspect.js';
 import { scanTemplates } from './host/scan-templates.js';
@@ -185,7 +187,7 @@ function renderSeries(values, limit = 120) {
 
 function buildSourceStamps(results = []) {
   const paths = [...new Set(results.flatMap((row) => Object.values(row?.sources ?? {})).filter((path) => typeof path === 'string'))].sort();
-  return paths.map((path) => {
+  const files = paths.map((path) => {
     try {
       const stat = statSync(path);
       return { path, size: stat.size, mtimeMs: stat.mtimeMs };
@@ -193,6 +195,13 @@ function buildSourceStamps(results = []) {
       return { path, missing: true };
     }
   });
+  // An assembled POTCAR has no single source path, so its content hash is the
+  // fingerprint: a changed library file invalidates the preview like any other
+  // source edit.
+  const assembledPotcars = results
+    .map((row, index) => ({ index, dir: row?.dir ?? '', hash: row?.potcarPlan?.hash ?? '' }))
+    .filter((entry) => entry.hash !== '');
+  return { files, assembledPotcars };
 }
 
 function writeJsonAtomic(path, value) {
@@ -258,12 +267,20 @@ function buildInputsResultContent(value) {
     return `${icon}：${row?.dir ?? '未命名任务'}${notes ? ` · ${notes}` : ''}${sources ? ` · ${sources}` : ''}${issue ? ` · ${issue}` : ''}`;
   });
   if (results.length > rows.length) rows.push(`…另有 ${results.length - rows.length} 个任务，展开结果可查看完整清单`);
+  // POTCAR assembled from the local library: name the set and the segments so
+  // the model can explain the choice, and never re-send the potentials.
+  const assembled = results.find((row) => row?.potcarPlan?.hash);
+  const assembly = assembled?.potcarPlan;
+  const assemblyLine = assembly
+    ? `POTCAR 组装：集合 ${assembly.collectionName || assembly.collectionId}${assembly.version ? ` (${assembly.version})` : ''} · ${assembly.segments.length} 段（${assembly.segments.map((segment) => segment.titel).join(' + ')}）· 最大 ENMAX ${assembly.maxEnmax ?? '未知'} eV · 组合哈希 ${String(assembly.hash).slice(0, 12)}`
+    : '';
   return [{
     type: 'text',
     text: [
       mode,
       data?.dryRun && data?.planId ? '等待用户在任务树确认；确认按钮会直接写入，不需要再次调用构建工具' : '',
       `结果：${data?.okCount ?? 0} 个通过 · ${data?.warnCount ?? 0} 个有注意项 · ${data?.errorCount ?? 0} 个失败`,
+      assemblyLine,
       rows.length > 0 ? rows.join('\n') : '没有任务结果',
     ].filter(Boolean).join('\n'),
   }];
@@ -303,7 +320,7 @@ function parseQuery(url) {
  * that preset. `store` remains host-owned so agent scans and the dock panel
  * still observe the same task ids and task data.
  */
-export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode = { dryRun: true }, buildOutcomes = new Map(), saveBuildOutcomes = () => {}, saveBuildPlans = () => {}) {
+export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode = { dryRun: true }, buildOutcomes = new Map(), saveBuildOutcomes = () => {}, saveBuildPlans = () => {}, potcar = { buildContext: () => ({ settings: {}, collections: [], autoAssemble: false, recipe: null }) }) {
 
   ctx.tools.register(defineTool({
     name: 'vasp_scan',
@@ -643,9 +660,19 @@ export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode 
 
   ctx.tools.register(defineTool({
     name: 'vasp_build_inputs',
-    description: '按明确来源批量构建 VASP 输入：建目录、复制 INCAR/KPOINTS/POTCAR/POSCAR/提交脚本，按显式 freeAtoms 或 fixedAtoms 规则写 Selective dynamics，覆盖 INCAR 参数并校验 POTCAR-POSCAR 物种顺序。工具调用始终表达同一构建意图；预览或直接写入由插件模式决定，AI 不指定 dryRun。预览结果有 planId 时，任务树提供确认按钮并自动结束本轮；不要再次调用本工具来确认。直接构建按结果中的 wroteCount 和错误项判断实际写入情况。',
+    description: '按明确来源批量构建 VASP 输入：建目录、复制 INCAR/KPOINTS/POTCAR/POSCAR/提交脚本，按显式 freeAtoms 或 fixedAtoms 规则写 Selective dynamics，覆盖 INCAR 参数并校验 POTCAR-POSCAR 物种顺序。POTCAR 可以由本机已配置的本地势库按 POSCAR 物种组顺序自动组装（potcarRecipe）；显式 potcarSrc 与 potcarRecipe 互斥，同时给出会报来源冲突。工具调用始终表达同一构建意图；预览或直接写入由插件模式决定，AI 不指定 dryRun。预览结果有 planId 时，任务树提供确认按钮并自动结束本轮；不要再次调用本工具来确认。直接构建按结果中的 wroteCount 和错误项判断实际写入情况。',
     parameters: {
       projectRoot: { type: 'string', description: '项目根目录：任务 dir 与相对源路径的基准；缺省用当前会话工作空间。' },
+      potcarRecipe: {
+        type: 'object', additionalProperties: false,
+        description: 'POTCAR 自动组装规则（可选，作用于本批全部任务）：从本机已配置的本地势库，按每个 POSCAR 的物种组顺序组装 POTCAR。与显式 potcarSrc 互斥；缺项或需要确认变体时整批任务报错，不会自动换另一套势库填补。',
+        properties: {
+          libraryId: { type: 'string', description: '已配置势库的 id；缺省使用本机配置的势库。' },
+          collectionId: { type: 'string', description: '势库集合 id（例如 potpaw_PBE.54）；缺省用插件设置中的默认集合。' },
+          variants: { type: 'object', additionalProperties: true, description: '元素→变体映射，例如 {"Ti": "pv"}；缺省用设置中已保存的映射。同一元素在同批中只有一个决策。' },
+          species: { type: 'array', items: { type: 'string' }, description: '可选：显式物种组顺序，仅用于缺少元素名行的旧格式 POSCAR；不允许从标题或文件名猜测。' },
+        },
+      },
       tasks: {
         type: 'array', required: true, description: '构建任务列表。',
         items: {
@@ -658,6 +685,16 @@ export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode 
             kpointsSrc: { type: 'string' },
             potcarSrc: { type: 'string' },
             submitSrc: { type: 'string', description: '可选：提交脚本（不自动探测；缺失仅警告，稍后补充）' },
+            potcarRecipe: {
+              type: 'object', additionalProperties: false,
+              description: '本任务自己的 POTCAR 组装规则，与整批 potcarRecipe 合并（本任务优先）；与 potcarSrc 互斥。',
+              properties: {
+                libraryId: { type: 'string' },
+                collectionId: { type: 'string' },
+                variants: { type: 'object', additionalProperties: true },
+                species: { type: 'array', items: { type: 'string' } },
+              },
+            },
             incarOverrides: { type: 'object', additionalProperties: true },
             sources: { type: 'object', additionalProperties: false, properties: {
               poscar: { type: 'string' }, incar: { type: 'string' }, kpoints: { type: 'string' },
@@ -685,6 +722,7 @@ export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode 
                 dir: { type: 'string' }, status: { type: 'string' },
                 sources: { type: 'object', additionalProperties: true },
                 sd: { type: 'string' }, potcar: { type: 'string' },
+                potcarPlan: { type: 'object', additionalProperties: true },
                 errors: { type: 'array', items: { type: 'string' } },
                 warnings: { type: 'array', items: { type: 'string' } },
                 sdNotes: { type: 'array', items: { type: 'string' } },
@@ -720,6 +758,8 @@ export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode 
           sd: row.sd,
           sdNotes: row.sdNotes,
           potcar: row.potcar,
+          // Metadata only: the preview shows the chosen set, segments and hashes.
+          ...(row.potcarPlan ? { potcarPlan: row.potcarPlan } : {}),
           errors: row.errors,
           warnings: row.warnings,
           wrote: row.wrote,
@@ -732,7 +772,8 @@ export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode 
       const dryRun = buildMode.dryRun;
       try {
         const projectRoot = args.projectRoot ?? await workspaceOf(ctx, exec);
-        const result = await buildInputs(projectRoot, args.tasks ?? [], { dryRun, linkPotcar: !!args.linkPotcar, previewText: true });
+        const builtWith = potcar.buildContext(args.potcarRecipe ?? null);
+        const result = await buildInputs(projectRoot, args.tasks ?? [], { dryRun, linkPotcar: !!args.linkPotcar, previewText: true, potcar: builtWith });
         if (dryRun && Array.isArray(args.tasks) && args.tasks.length > 0) {
           for (const [id, plan] of buildPlans) {
             if (Date.now() - plan.createdAt > 24 * 60 * 60 * 1000) buildPlans.delete(id);
@@ -749,6 +790,7 @@ export function registerVaspTools(ctx, store, buildPlans = new Map(), buildMode 
           const planId = randomUUID();
           const sessionId = exec?.agent?.session?.header?.id;
           buildPlans.set(planId, { projectRoot, tasks: structuredClone(args.tasks), linkPotcar: !!args.linkPotcar,
+            potcarRecipe: args.potcarRecipe ? structuredClone(args.potcarRecipe) : null,
             sessionId, createdAt: Date.now(), revision: 1, state: 'pending', preview: result, sourceStamps: buildSourceStamps(result.results) });
           saveBuildPlans();
           if (sessionId) {
@@ -1001,6 +1043,65 @@ export function apply(ctx, config) {
   const buildMode = { dryRun: config?.dryRun !== false };
   const outcomeFile = joinPath(process.env.DSH_HOME || joinPath(homedir(), '.dsh'), 'vaspflow', 'build-outcomes.json');
   const planFile = joinPath(dirname(outcomeFile), 'build-plans.json');
+
+  // ---- local POTCAR library (one configured root, one chosen set) ----------
+  const potcarSettingsFile = joinPath(dirname(outcomeFile), 'potcar-settings.json');
+  const POTCAR_SCAN_TTL = 30_000;
+  const potcarState = { settings: readSettings(potcarSettingsFile), scan: null, scannedAt: 0 };
+  /**
+   * Index the configured library, reusing a recent scan.
+   * @param force - ignore the cache (settings changed, or the user asked to rescan).
+   * @returns `{ collections, errors }` with the user-declared version labels attached.
+   */
+  const potcarScan = (force = false) => {
+    const root = potcarState.settings.root;
+    if (!root) {
+      return { collections: [], errors: ['未配置势库根目录：请先在面板的 POTCAR 设置中选择本地势库'] };
+    }
+    if (!force && potcarState.scan !== null && Date.now() - potcarState.scannedAt < POTCAR_SCAN_TTL) {
+      return potcarState.scan;
+    }
+    clearPotcarCache();
+    const scan = scanPotcarLibrary(root);
+    potcarState.scan = {
+      ...scan,
+      collections: scan.collections.map((collection) => withDeclaredVersion(collection, potcarState.settings)),
+    };
+    potcarState.scannedAt = Date.now();
+    return potcarState.scan;
+  };
+  /** The settings + indexed library as the panel settings view wants them. */
+  const potcarLibraryView = (force = false) => {
+    const scan = potcarScan(force);
+    return {
+      settings: potcarState.settings,
+      library: summarizeLibrary(scan),
+      scanErrors: scan.errors,
+      scannedAt: potcarState.scannedAt,
+      settingsFile: potcarSettingsFile,
+    };
+  };
+  /** What a build needs from the library: the settings and the indexed sets. */
+  const potcarBuildContext = (recipe = null, force = false) => {
+    const scan = potcarScan(force);
+    return {
+      settings: potcarState.settings,
+      collections: scan.collections,
+      autoAssemble: potcarState.settings.autoAssemble === true,
+      recipe: recipe ?? null,
+    };
+  };
+  const applyPotcarSettings = (patch) => {
+    const next = patchSettings(potcarSettingsFile, patch);
+    potcarState.settings = next;
+    potcarState.scan = null;
+    potcarState.scannedAt = 0;
+    clearPotcarCache();
+    // Validate that the new root is usable, but keep the saved settings even
+    // when it is not: the user may be fixing a path step by step.
+    return { settings: next, ...potcarLibraryView(true) };
+  };
+
   let savedPlans = {};
   try { savedPlans = JSON.parse(readFileSync(planFile, 'utf8')); } catch { /* no prior plans */ }
   const buildPlans = new Map(Object.entries(savedPlans).filter(([, plan]) => plan && Array.isArray(plan.tasks)));
@@ -1071,7 +1172,7 @@ export function apply(ctx, config) {
   // Its tool definitions close over this store, preserving panel/Agent state.
   ctx.provide('vaspflowTools', {
     register(toolCtx) {
-      registerVaspTools(toolCtx, store, buildPlans, buildMode, buildOutcomes, saveBuildOutcomes, saveBuildPlans);
+      registerVaspTools(toolCtx, store, buildPlans, buildMode, buildOutcomes, saveBuildOutcomes, saveBuildPlans, { buildContext: potcarBuildContext });
       toolCtx.systemPrompt.context({
         name: 'vasp-build-outcomes', order: 1500, required: true, interpolate: false,
         text: outcomeContext,
@@ -1111,6 +1212,52 @@ export function apply(ctx, config) {
       },
     }), 'dsh-vaspflow: version route');
 
+    // Local POTCAR library: the panel configures the root/collection/version
+    // once, and builds only reference the saved ids.
+    ctx.effect(() => webServer.register({
+      kind: 'exact',
+      path: '/plugins/dsh-vaspflow/potcar/library',
+      handler: async (req, res) => {
+        if (req.method !== 'GET') return json(res, 405, { error: 'GET required' });
+        const query = parseQuery(req.url ?? '');
+        try {
+          return json(res, 200, potcarLibraryView(query.refresh === '1'));
+        } catch (error) {
+          return json(res, 500, {
+            error: String(error),
+            settings: potcarState.settings,
+            library: { collections: [], errors: [String(error)] },
+            scanErrors: [String(error)],
+          });
+        }
+      },
+    }), 'dsh-vaspflow: potcar library');
+
+    // Settings are validated and normalized on the host; the model only sees the
+    // library id and the saved rules.
+    ctx.effect(() => webServer.register({
+      kind: 'exact',
+      path: '/plugins/dsh-vaspflow/potcar/settings',
+      handler: async (req, res) => {
+        if (req.method === 'GET') return json(res, 200, potcarLibraryView(false));
+        if (req.method !== 'POST') return json(res, 405, { error: 'GET or POST required' });
+        try {
+          let raw = '';
+          for await (const chunk of req) {
+            raw += chunk.toString();
+            if (raw.length > 64 * 1024) return json(res, 413, { error: 'Request too large' });
+          }
+          const body = JSON.parse(raw || '{}');
+          if (!body || typeof body !== 'object' || Array.isArray(body)) {
+            return json(res, 400, { error: '无效的势库设置请求' });
+          }
+          return json(res, 200, applyPotcarSettings(body));
+        } catch (error) {
+          return json(res, 400, { error: String(error) });
+        }
+      },
+    }), 'dsh-vaspflow: potcar settings');
+
     ctx.effect(() => webServer.register({
       kind: 'exact',
       path: '/plugins/dsh-vaspflow/build-inputs/mode',
@@ -1147,6 +1294,7 @@ export function apply(ctx, config) {
           planId, state: light.state, revision: light.revision, projectRoot: light.projectRoot, tasks: light.tasks,
           preview: light.preview, selectedIndices: light.selectedIndices, result: light.result,
           invalidReason: light.invalidReason,
+          ...(light.potcarRecipe ? { potcarRecipe: light.potcarRecipe } : {}),
         });
       },
     }), 'dsh-vaspflow: build plan status');
@@ -1203,7 +1351,10 @@ export function apply(ctx, config) {
           }
           plan.state = 'repreviewing';
           saveBuildPlans();
-          const preview = await buildInputs(plan.projectRoot, tasks, { dryRun: true, linkPotcar: plan.linkPotcar, previewText: true });
+          const preview = await buildInputs(plan.projectRoot, tasks, {
+            dryRun: true, linkPotcar: plan.linkPotcar, previewText: true,
+            potcar: potcarBuildContext(plan.potcarRecipe ?? null),
+          });
           plan.tasks = tasks;
           plan.revision += 1;
           plan.preview = preview;
@@ -1246,6 +1397,7 @@ export function apply(ctx, config) {
         try {
           const result = await buildOneTask(plan.tasks[index], plan.projectRoot, {
             dryRun: true, linkPotcar: plan.linkPotcar, previewText: true,
+            potcar: potcarBuildContext(plan.potcarRecipe ?? null),
           });
           const file = result.previewFiles?.[name];
           if (!file) return json(res, 404, { error: '该文件没有可预览的文本内容' });
@@ -1332,18 +1484,41 @@ export function apply(ctx, config) {
           }
           markPlan(planId, plan, 'confirming');
           const tasks = selectedIndices.map((index) => plan.tasks[index]);
-          const preview = await buildInputs(plan.projectRoot, tasks, { dryRun: true, linkPotcar: plan.linkPotcar, previewText: true });
-          if (JSON.stringify(preview.results.map((row) => row.sources))
-            !== JSON.stringify(selectedIndices.map((index) => plan.preview.results[index]?.sources))) {
+          const potcarContext = potcarBuildContext(plan.potcarRecipe ?? null);
+          const preview = await buildInputs(plan.projectRoot, tasks, { dryRun: true, linkPotcar: plan.linkPotcar, previewText: true, potcar: potcarContext });
+          // The preview and this re-check must agree on where every file comes
+          // from AND on the assembled POTCAR's bytes: a changed library file is
+          // a changed source.
+          const potcarHashes = (rows) => rows.map((row) => row?.potcarPlan?.hash ?? '');
+          const beforeRows = selectedIndices.map((index) => plan.preview.results[index]);
+          if (JSON.stringify(preview.results.map((row) => row.sources)) !== JSON.stringify(beforeRows.map((row) => row?.sources))
+            || JSON.stringify(potcarHashes(preview.results)) !== JSON.stringify(potcarHashes(beforeRows))) {
             markPlan(planId, plan, 'invalidated', { invalidReason: '预览后的文件来源发生变化' });
             return json(res, 409, { error: '构建来源在预览后已变化，请重新预览', state: 'invalidated' });
+          }
+          // P5: a target POTCAR changed since the preview must not be silently
+          // overwritten by data the user never saw.
+          const targetConflict = preview.results.findIndex((row, position) => {
+            const before = beforeRows[position]?.potcarPlan?.targetState;
+            const after = row?.potcarPlan?.targetState;
+            if (before === undefined && after === undefined) return false;
+            if (before === after || after === 'same') return false;
+            return true;
+          });
+          if (targetConflict >= 0) {
+            markPlan(planId, plan, 'invalidated', { invalidReason: '目标 POTCAR 在预览后被改动' });
+            return json(res, 409, {
+              error: `目标 POTCAR 在预览后被改动（任务 ${preview.results[targetConflict]?.dir ?? targetConflict + 1}），请重新预览`,
+              state: 'invalidated',
+              invalidReason: '目标 POTCAR 在预览后被改动',
+            });
           }
           if (preview.errorCount > 0) {
             markPlan(planId, plan, 'invalidated', { invalidReason: '复查预览发现错误' });
             return json(res, 409, { error: '任务预览已出现错误，请重新检查', invalidReason: '复查预览发现错误', ...preview });
           }
           markPlan(planId, plan, 'writing');
-          const result = await buildInputs(plan.projectRoot, tasks, { dryRun: false, linkPotcar: plan.linkPotcar, previewText: true });
+          const result = await buildInputs(plan.projectRoot, tasks, { dryRun: false, linkPotcar: plan.linkPotcar, previewText: true, potcar: potcarContext });
           if (enableDirect === true && result.errorCount === 0 && result.wroteCount === tasks.length) buildMode.dryRun = false;
           // Keep the write result free of preview bytes: it stays small, and a
           // retry after restart returns the same payload. The card asks

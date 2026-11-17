@@ -53,7 +53,7 @@ export function basenameOf(value?: string): string {
   return parts[parts.length - 1] ?? '';
 }
 
-export function absoluteTaskPath(rootPath: string, relPath: string): string {
+export function absoluteTaskPath(rootPath: string, relPath?: string): string {
   const root = rootPath.replace(/[\\/]+$/, '');
   const relative = (relPath || '.').replace(/^[\\/]+/, '');
   return !relative || relative === '.' ? root : `${root}\\${relative.replace(/[\\/]+/g, '\\')}`;

@@ -25,7 +25,9 @@ import { applyIncarOverrides } from '../shared/incar.js';
 export { applyIncarOverrides } from '../shared/incar.js';
 import { createReadStream } from 'node:fs';
 import readline from 'node:readline';
-import { resolve, basename, normalize } from 'node:path';
+import { resolve, basename, normalize, join } from 'node:path';
+import { planPotcarAssembly, assemblePotcar, summarizePotcarPlan, comparePotcarTarget, writePotcarAtomic } from './potcar-builder.js';
+import { resolveCollection } from './potcar-settings.js';
 
 const SCALE_HINT_LINES = 5;
 
@@ -308,6 +310,104 @@ function poscarElementsFromFileText(p) {
   return parsed.elements;
 }
 
+// ── POTCAR assembly (local library) ─────────────────────────────────────────
+
+/**
+ * Merge the batch-level recipe with one task's own recipe.
+ *
+ * The batch recipe is the common decision (same library, same variants for the
+ * whole batch); a task may override the collection or one element's variant.
+ * @param task - one build task.
+ * @param batchRecipe - `potcarRecipe` from the tool call, if any.
+ * @returns the effective recipe, or null when neither level requested assembly.
+ */
+export function taskPotcarRecipe(task, batchRecipe) {
+  const own = task?.potcarRecipe && typeof task.potcarRecipe === 'object' ? task.potcarRecipe : null;
+  if (!own && !batchRecipe) return null;
+  const base = batchRecipe && typeof batchRecipe === 'object' ? batchRecipe : {};
+  const merged = { ...base, ...(own ?? {}) };
+  merged.variants = { ...(base.variants ?? {}), ...(own?.variants ?? {}) };
+  if (own?.species) merged.species = own.species;
+  return merged;
+}
+
+/**
+ * Resolve one task's POTCAR from the configured library.
+ *
+ * Returns metadata the preview shows and keeps the assembled bytes internal, so
+ * a tool result never carries a whole potential.
+ * @param options - recipe, species order, library sourcing context and target path.
+ * @param options.recipe - the effective `potcarRecipe`.
+ * @param options.species - POSCAR species groups, in order.
+ * @param options.sourcing - `{ settings, collections }` prepared by the host.
+ * @param options.targetPath - the destination POTCAR (used only for target state).
+ * @returns `{ ok, errors, warnings, assembly, metadata }`.
+ */
+export function resolveTaskPotcar({ recipe, species, sourcing, targetPath }) {
+  const settings = sourcing?.settings ?? {};
+  const collections = Array.isArray(sourcing?.collections) ? sourcing.collections : [];
+  const errors = [];
+  const warnings = [];
+  const requestedLibrary = typeof recipe?.libraryId === 'string' ? recipe.libraryId : '';
+  if (requestedLibrary !== '' && settings.libraryId !== undefined && requestedLibrary !== settings.libraryId) {
+    return {
+      ok: false,
+      errors: [`势库 id 不一致：recipe.libraryId=${requestedLibrary}，本机配置的是 ${settings.libraryId || '（未配置）'}`],
+      warnings,
+      assembly: null,
+      metadata: { libraryId: requestedLibrary, segments: [], error: '势库 id 不一致' },
+    };
+  }
+  if (collections.length === 0) {
+    return {
+      ok: false,
+      errors: ['没有可用的本地势库集合：请先在插件设置中选择势库根目录和集合'],
+      warnings,
+      assembly: null,
+      metadata: { segments: [] },
+    };
+  }
+  const resolved = resolveCollection(settings, collections, recipe);
+  if (resolved.error) {
+    return { ok: false, errors: [resolved.error], warnings, assembly: null, metadata: { segments: [] } };
+  }
+  const declared = settings.collections?.find((entry) => entry.id === resolved.collection.id);
+  const collection = {
+    ...resolved.collection,
+    libraryId: settings.libraryId ?? '',
+    version: declared?.version ?? '',
+  };
+  const variants = { ...(settings.variants ?? {}), ...(recipe?.variants ?? {}) };
+  const plan = planPotcarAssembly({
+    species,
+    collection,
+    variants,
+    otherCollections: collections.filter((entry) => entry.id !== collection.id),
+  });
+  const assembly = assemblePotcar(plan);
+  errors.push(...plan.errors, ...assembly.errors);
+  warnings.push(...(plan.warnings ?? []));
+  if (!assembly.ok) {
+    return {
+      ok: false,
+      errors: [...new Set(errors)],
+      warnings,
+      assembly: null,
+      metadata: { ...summarizePotcarPlan(plan, assembly), error: errors[0] ?? '组装失败' },
+    };
+  }
+  const targetState = targetPath ? comparePotcarTarget(targetPath, assembly.buffer) : undefined;
+  if (targetState === 'different') warnings.push('目标 POTCAR 已存在且内容不同，确认后将被覆盖');
+  if (targetState === 'unreadable') warnings.push('目标 POTCAR 存在但无法读取，确认后将被覆盖');
+  return {
+    ok: true,
+    errors: [],
+    warnings,
+    assembly,
+    metadata: summarizePotcarPlan(plan, assembly, { targetState }),
+  };
+}
+
 /**
  * Build one task. Returns { sources, sd, potcar, errors, warnings, wrote }.
  */
@@ -338,6 +438,24 @@ export async function buildOneTask(task, projectRoot, opts) {
 
   const copies = new Map(); // dest name -> source path
 
+  // POTCAR sourcing: an explicit file and an assembly recipe are mutually
+  // exclusive, and a requested assembly must not be shadowed by a template
+  // POTCAR. Auto-assembly only fills a task that has no POTCAR source at all.
+  const potcarExplicit = Boolean(t.potcarSrc);
+  const recipe = taskPotcarRecipe(t, opts.potcar?.recipe ?? null);
+  const templatePotcar = Boolean(template && fs.existsSync(template) && fs.existsSync(resolve(template, 'POTCAR')));
+  const autoAssemble = opts.potcar?.autoAssemble === true && !recipe && !potcarExplicit && !templatePotcar;
+  // An explicit file and an assembly request are mutually exclusive: asking for
+  // both is a conflict to report, never a silent pick of one of them.
+  const potcarConflict = Boolean(recipe) && potcarExplicit;
+  if (potcarConflict) {
+    errors.push('POTCAR 来源冲突：同时提供了显式 POTCAR 与 potcarRecipe，请二选一；本次既不组装也不覆盖显式来源');
+  }
+  const assembleRequested = !potcarConflict && (Boolean(recipe) || autoAssemble);
+  if (assembleRequested && opts.linkPotcar) {
+    warnings.push('POTCAR 由多个势文件组装，不使用硬链接（组装结果写入新文件）');
+  }
+
   const poscarSrc = t.poscarSrc ? resolve(projectRoot, t.poscarSrc) : null;
   if (!poscarSrc) {
     // staged build: POSCAR not prepared yet — copy the rest, skip SD/POTCAR checks
@@ -348,9 +466,11 @@ export async function buildOneTask(task, projectRoot, opts) {
     copies.set('POSCAR', poscarSrc);
   }
 
-  // INCAR / KPOINTS / POTCAR: explicit *Src > template auto-fill
+  // INCAR / KPOINTS / POTCAR: explicit *Src > template auto-fill. A requested
+  // POTCAR assembly skips the template entirely (the request wins).
   if (template && fs.existsSync(template)) {
     for (const fname of ['INCAR', 'KPOINTS', 'POTCAR']) {
+      if (fname === 'POTCAR' && assembleRequested) continue;
       const key = lowerCamel(fname) + 'Src';
       if (!t[key]) {
         const cand = resolve(template, fname);
@@ -359,6 +479,7 @@ export async function buildOneTask(task, projectRoot, opts) {
     }
   }
   for (const fname of ['INCAR', 'KPOINTS', 'POTCAR']) {
+    if (fname === 'POTCAR' && assembleRequested) continue;
     const key = lowerCamel(fname) + 'Src';
     const src = t[key] ? resolve(projectRoot, t[key]) : null;
     if (src && fs.existsSync(src)) {
@@ -441,10 +562,59 @@ export async function buildOneTask(task, projectRoot, opts) {
     }
   }
 
+  // POTCAR assembly from the configured library: the species order always comes
+  // from the POSCAR. An explicit `recipe.species` is only for an old-format
+  // POSCAR without an element line, and may never disagree with a POSCAR that
+  // does name its groups.
+  let assembledPotcar = null;
+  let potcarPlanMeta = null;
+  if (assembleRequested) {
+    const poscarSpecies = sdMeta?.elements ?? (poscarPath ? poscarElementsFromFileText(poscarPath) : null);
+    const declaredSpecies = Array.isArray(recipe?.species) && recipe.species.length > 0 ? recipe.species.map(String) : null;
+    let species = poscarSpecies;
+    let speciesConflict = false;
+    if (declaredSpecies !== null) {
+      if (Array.isArray(poscarSpecies) && poscarSpecies.length > 0) {
+        const identical = declaredSpecies.length === poscarSpecies.length
+          && declaredSpecies.every((element, index) => element === poscarSpecies[index]);
+        if (!identical) {
+          speciesConflict = true;
+          errors.push(`potcarRecipe.species（${declaredSpecies.join(' ')}）与 POSCAR 的物种组（${poscarSpecies.join(' ')}）不一致；POTCAR 必须按 POSCAR 的顺序组装，请去掉 potcarRecipe.species 或改正它`);
+        } else {
+          species = poscarSpecies;
+        }
+      } else {
+        species = declaredSpecies;
+      }
+    }
+    if (!poscarPath) {
+      errors.push('POTCAR 自动组装需要 POSCAR 来确定物种组顺序，本次未提供 poscarSrc');
+    } else if (speciesConflict) {
+      // the mismatch above is the actionable error; nothing is assembled
+    } else if (!species || species.length === 0) {
+      errors.push('POSCAR 中没有元素名行，无法确定 POTCAR 物种组顺序；请在 potcarRecipe.species 中显式给出');
+    } else {
+      const resolved = resolveTaskPotcar({
+        recipe,
+        species,
+        sourcing: opts.potcar,
+        targetPath: resolve(dirPath, 'POTCAR'),
+      });
+      potcarPlanMeta = resolved.metadata;
+      errors.push(...resolved.errors);
+      warnings.push(...resolved.warnings);
+      if (resolved.ok) assembledPotcar = resolved.assembly;
+    }
+  }
+
   // POTCAR-POSCAR match
   let potcarResult = 'N/A';
   const potcarPath = copies.get('POTCAR');
-  if (poscarPath && potcarPath) {
+  if (assembledPotcar) {
+    // The assembled order IS the POSCAR species order by construction; the
+    // assembler already validated every dataset's element and variant.
+    potcarResult = 'OK (组装)';
+  } else if (poscarPath && potcarPath) {
     const posElems = sdMeta ? sdMeta.elements : poscarElementsFromFileText(poscarPath);
     const potElems = await potcarElements(potcarPath, posElems ? posElems.length : null);
     if (potElems === null) {
@@ -469,6 +639,11 @@ export async function buildOneTask(task, projectRoot, opts) {
       } else {
         fs.copyFileSync(src, resolve(dirPath, dest));
       }
+    }
+    // An assembled POTCAR is always written through a temporary file and an
+    // atomic replace: a failure cannot leave a partial potential behind.
+    if (assembledPotcar) {
+      writePotcarAtomic(resolve(dirPath, 'POTCAR'), assembledPotcar.buffer);
     }
     const incarPath = resolve(dirPath, 'INCAR');
     if (copies.has('INCAR') && t.incarOverrides) {
@@ -518,6 +693,7 @@ export async function buildOneTask(task, projectRoot, opts) {
     sd: sdMeta ? (sdMeta.fFlags + 'F, ' + sdMeta.tFlags + 'T (' + sdMeta.coordType + ', ' + sdMeta.nAtoms + ' atoms)') : (sdError || 'n/a'),
     sdNotes,
     potcar: potcarResult,
+    ...(potcarPlanMeta ? { potcarPlan: potcarPlanMeta } : {}),
     errors,
     warnings,
     wrote,
@@ -554,7 +730,19 @@ export async function buildInputs(projectRoot, tasks, opts = {}) {
         files[name] = value;
       }
     }
-    results.push({ dir: task.dir, status, sources: r.sources, sd: r.sd, sdNotes: r.sdNotes ?? [], potcar: r.potcar, errors: r.errors, warnings: r.warnings, wrote: r.wrote, ...(Object.keys(files).length ? { files } : {}) });
+    results.push({
+      dir: task.dir,
+      status,
+      sources: r.sources,
+      sd: r.sd,
+      sdNotes: r.sdNotes ?? [],
+      potcar: r.potcar,
+      ...(r.potcarPlan ? { potcarPlan: r.potcarPlan } : {}),
+      errors: r.errors,
+      warnings: r.warnings,
+      wrote: r.wrote,
+      ...(Object.keys(files).length ? { files } : {}),
+    });
   }
   const okCount = results.filter((r) => r.status === 'ok').length;
   const warnCount = results.filter((r) => r.status === 'warn').length;

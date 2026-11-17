@@ -14,6 +14,7 @@
 | **收敛曲线** | 每个离子步的能量与最大力，图表可视化 |
 | **3D 结构查看** | 可切换 `POSCAR` / `CONTCAR` / `*.vasp`，旋转、周期边界成键、原子/键/晶胞渲染、点选测距；可按 a/b/c 方向扩胞、沿晶轴观察并导出 PNG |
 | **文件浏览** | 查看任务目录结构与文件内容（`INCAR` / `OUTCAR` / `CONTCAR` 等，500KB 截断预览） |
+| **POTCAR 自动组装** | 面板齿轮里配置一次本地势库（根目录、集合、版本、元素变体规则），构建时按 POSCAR 物种组顺序从所选集合拼装 POTCAR；预览展示每段 TITEL/ZVAL/ENMAX、来源与内容哈希，确认后才写入，缺项或损坏不会产生“成功”的结果 |
 | **VASP Agent 工具** | 仅在选择“VASP 计算助手”后可用：七个领域工具加 `vasp_say`、`vasp_done`；`vasp_inspect_tasks` 一次查看一个或多个任务的计算状态与输出证据，输入正确性由 `vasp_check_inputs` 按明确规则校验。文件正文另由文件读取工具查看 |
 | **一键分析** | 选中任务后「分析此任务」，把任务上下文预填进对话输入框，交由 Agent 继续分析 |
 
@@ -74,6 +75,19 @@ Desktop 拥有独立的 `desktop` profile。请在 Desktop 的 **插件** 页面
    - **文件** —— 浏览任务文件；
 5. 点「**分析此任务**」把上下文送入对话，让 Agent 协助分析。
 
+### POTCAR 势库（一次性配置）
+
+面板右上角的齿轮打开「POTCAR 势库设置」，配置一次后所有批量构建复用：
+
+1. 填**势库根目录**并点「保存并索引」。根目录可以是单个集合，也可以放着多个集合（如 `potpaw_PBE.54`）；每个元素目录里放 `POTCAR` 或 `POTCAR.gz` 均可，压缩文件读取时自动解压。
+2. 勾选**默认集合**并填写**版本标签**（例如 `5.4`）。版本只按你填写的内容登记，不从目录名猜测；元素与变体以文件内的 `TITEL` 为准，目录名和 `TITEL` 不一致会被列出来。
+3. 同一元素有多个势（`Ti`、`Ti_pv`、`Ti_sv`）时，为它选定一个变体，之后同批相同元素统一复用该决策；需要变更时在这里改。
+4. 可选开启「缺少 POTCAR 来源时自动用默认集合组装」。它只补完全没有 POTCAR 来源的任务，显式 POTCAR 与模板 POTCAR 仍然优先。
+
+配置结果保存在 `$DSH_HOME/vaspflow/potcar-settings.json`。Agent 只引用已保存的集合 id 与变体规则，不猜路径。构建时 POTCAR 严格按 POSCAR 的物种组顺序拼接（重复物种组保留），缺元素、坏数据段、集合混用都会报错，不会写出一份“看起来成功”的 POTCAR。
+
+### 构建与确认
+
 在 **VASP 计算助手** 对话中调用 `vasp_build_inputs` 后，插件默认生成预览，构建任务直接显示为树；点击任务名称可在右侧 VASP 看板查看来源映射、SD/POTCAR 检查与提醒。可把右侧结构文件拖到指定任务，替换 POSCAR 来源；把含 INCAR 的目录拖到指定任务，替换模板及该任务单独指定的 INCAR/KPOINTS/POTCAR 来源。两种投放都重新生成预览，确认前不会写入。勾选任务并确认后，插件只执行本次预览中选中的任务；取消预览不会写入文件。确认或取消的结果按会话记录，并进入后续模型上下文，避免模型把已写入任务误认为仍待确认。选择「交给 AI 直接构建」会执行本次所选任务，并让后续调用直接写入；可在任务树或右侧看板中恢复预览确认。`dryRun` 是插件全局模式，不由 AI 填写。模式在当前插件进程内共享；重启后按插件配置重新初始化（默认预览）。
 
 ### 键盘操作（3D 结构）
@@ -93,10 +107,12 @@ Desktop 拥有独立的 `desktop` profile。请在 Desktop 的 **插件** 页面
 cd plugins/dsh-vaspflow
 pnpm install --frozen-lockfile
 npm run build          # 构建浏览器 bundle → lib/client.js
-npm test               # 运行宿主单元测试
+npm test               # 宿主与前端纯函数的单元测试（含 POTCAR 势库/组装器）
 npm run verify         # 校验发布产物
 npm run install-dsh -- install --profile web --package . # 本地测试一键安装器
 ```
+
+> 测试与本地调试都用合成势数据，不依赖也不写入你的真实势库；`npm test` 用临时 `DSH_HOME`，跑完即清理，不会改动日常 profile 的构建记录。
 
 **目录结构**
 
@@ -108,6 +124,7 @@ plugins/dsh-vaspflow/
 │   ├── index.js          # 宿主插件：HTTP 路由 + 预设专属工具服务
 │   ├── client.js         # 浏览器 bundle（构建产物）
 │   └── host/             # 数据层：scanner / parser / structure / task-files / task-store
+│                         #        potcar-library（索引）/ potcar-builder（组装）/ potcar-settings
 ├── src/client/           # 前端源码（React + three.js）
 ├── preset/vasp/          # 随插件发布的 Agent 预设、工具与 skills
 └── scripts/              # 构建 / 验证脚本

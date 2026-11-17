@@ -27,17 +27,23 @@ export interface BuildTaskDetail {
   linkPotcar: boolean;
 }
 
-/** Resolved POTCAR assembly metadata for one task (host-computed, metadata only). */
+/**
+ * Resolved POTCAR assembly metadata for one task (host-computed, metadata only).
+ *
+ * Mirrors `summarizePotcarPlan` in `lib/host/potcar-builder.js`: the preview
+ * carries names, hashes and target state, never the potential bytes.
+ */
 export interface PotcarPlan {
   libraryId?: string;
-  libraryName?: string;
-  collection?: string;
+  collectionId?: string;
+  collectionName?: string;
   version?: string;
   /** Species groups in POSCAR order, each with the resolved variant and source. */
   segments: Array<{
     element: string;
     variant?: string;
     titel?: string;
+    functional?: string;
     zval?: number | null;
     enmax?: number | null;
     source?: string;
@@ -47,9 +53,12 @@ export interface PotcarPlan {
   /** Combined content hash of the assembled POTCAR. */
   hash?: string;
   maxEnmax?: number | null;
-  /** Existing target POTCAR state before the write. */
-  targetState?: 'absent' | 'same' | 'different';
+  /** Elements the chosen set does not hold (the build reports an error). */
   missing?: string[];
+  /** Elements whose variant still needs one decision. */
+  needsChoice?: Array<{ element: string; variants: string[] }>;
+  /** Existing target POTCAR state before the write. */
+  targetState?: 'absent' | 'same' | 'different' | 'unreadable';
   error?: string;
 }
 

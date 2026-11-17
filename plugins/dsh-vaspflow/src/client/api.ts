@@ -119,6 +119,68 @@ export interface FileContentResponse {
   truncated: boolean;
 }
 
+/** One indexed POTCAR of an element, as the library view reports it (no content). */
+export interface PotcarVariant {
+  variant: string;
+  titel: string;
+  zval: number | null;
+  enmax: number | null;
+  compressed: boolean;
+}
+
+/** One indexed pseudopotential collection (a set such as `potpaw_PBE.54`). */
+export interface PotcarCollection {
+  id: string;
+  name: string;
+  path: string;
+  functional: string;
+  elementCount: number;
+  errors: string[];
+  mismatches: Array<{ folder: string; symbol: string; variant: string; path: string }>;
+  elements: Record<string, PotcarVariant[]>;
+}
+
+/** The persisted library settings: root, registered sets and confirmed rules. */
+export interface PotcarSettings {
+  libraryId: string;
+  root: string;
+  collections: Array<{ id: string; name: string; version: string }>;
+  defaultCollectionId: string;
+  /** element -> chosen variant ('' means the bare element). */
+  variants: Record<string, string>;
+  autoAssemble: boolean;
+}
+
+export interface PotcarLibraryView {
+  settings: PotcarSettings;
+  library: { collections: PotcarCollection[]; errors: string[] };
+  scanErrors: string[];
+  scannedAt: number;
+  settingsFile?: string;
+}
+
+/** Index the configured library (重新索引 sends `refresh=1`). */
+export function fetchPotcarLibrary(refresh = false): Promise<PotcarLibraryView> {
+  return request(`/plugins/dsh-vaspflow/potcar/library${refresh ? '?refresh=1' : ''}`);
+}
+
+/**
+ * A settings patch. A `null` variant entry withdraws exactly that element's
+ * decision; `variants: null` clears every mapping.
+ */
+export type PotcarSettingsPatch = Partial<Omit<PotcarSettings, 'variants'>> & {
+  variants?: Record<string, string | null> | null;
+};
+
+/** Persist a library settings patch; the response is the re-indexed view. */
+export function savePotcarSettings(patch: PotcarSettingsPatch): Promise<PotcarLibraryView> {
+  return request('/plugins/dsh-vaspflow/potcar/settings', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+}
+
 export interface ScanEvent {
   batchId: string;
   directory?: ProjectDirectory;

@@ -12,7 +12,7 @@ import {
 } from 'antd';
 import {
   FolderOpenOutlined, ReloadOutlined, SearchOutlined,
-  AppstoreOutlined, UnorderedListOutlined, MessageOutlined, MenuOutlined, DownOutlined,
+  AppstoreOutlined, UnorderedListOutlined, MessageOutlined, MenuOutlined, DownOutlined, SettingOutlined,
 } from '@ant-design/icons';
 import { usePanelStore, usePanelActions } from './store';
 import { setBuildDryRun, useHostBridge } from './host-bridge';
@@ -28,6 +28,8 @@ import { startStructureDrag } from './structure-drag';
 import type { BuildTaskDetail } from './store';
 import { scanProject, scanProjectEvents, openTaskByPath, checkTaskInputs } from './api';
 import { StatusBadge, TaskTable, TreeView, taskStatusCode } from './components';
+import { PotcarSettingsDialog } from './PotcarSettings';
+import { potcarPlanLines, potcarSegments, targetStateLabel } from './potcar-view';
 import ConvergenceChart from './ConvergenceChart';
 import StructureViewer from './StructureViewer';
 import FileList from './FileList';
@@ -99,6 +101,10 @@ function BuildPreviewDetail({ detail }: { detail: BuildTaskDetail }) {
   const status = result?.errors?.length ? '错误' : detail.phase === 'done' && result?.wrote ? '已写入' : result?.warnings?.length ? '需注意' : detail.phase === 'building' ? '构建中' : '可构建';
   const target = projectRoot ? absoluteTaskPath(projectRoot, task.dir || '.') : task.dir || '未指定';
   const crumbs = toPosix(task.dir || '.').split('/').filter((part) => part && part !== '.');
+  /** P4: the assembled POTCAR is metadata only — segments, hashes, target state. */
+  const assembled = result?.potcarPlan;
+  const planLines = useMemo(() => potcarPlanLines(assembled), [assembled]);
+  const planSegments = useMemo(() => potcarSegments(assembled), [assembled]);
   const share = useMemo(() => buildShareIndex(batch, projectRoot), [batch, projectRoot]);
   const summary = useMemo(() => summarizeBatch(batch, projectRoot), [batch, projectRoot]);
   const slots = useMemo(() => describeSlots(task, result, projectRoot, share), [task, result, projectRoot, share]);
@@ -278,13 +284,31 @@ function BuildPreviewDetail({ detail }: { detail: BuildTaskDetail }) {
       </div>
       <div className="vfp-build-detail-section"><b>构建设置与检查</b>
         <div>Selective dynamics：{result?.sd || (task.freeAtoms?.length ? `放开原子 ${task.freeAtoms.join(', ')}` : task.fixedAtoms?.length ? `固定原子 ${task.fixedAtoms.join(', ')}` : task.sdPolicy === 'keep' ? '沿用源文件' : '待预览')}</div>
-        <div>POTCAR：{result?.potcar || '待预览'} · {detail.linkPotcar ? '硬链接' : '复制'}</div>
+        <div>POTCAR：{result?.potcar || '待预览'} · {detail.linkPotcar && !assembled ? '硬链接' : '复制'}</div>
         {task.incarOverrides && Object.keys(task.incarOverrides).length > 0 && <div>INCAR 覆盖：{Object.entries(task.incarOverrides).map(([key, value]) => `${key}=${String(value)}`).join(' · ')}</div>}
         {task.extraFiles?.length ? <div>额外文件：{task.extraFiles.map((item) => item.dest || item.src || item.fromTemplate).join('、')}</div> : null}
         {result?.sdNotes?.map((note, index) => <div key={`sd-${index}`}>{note}</div>)}
         {result?.warnings?.map((warning, index) => <div className="vfp-build-warning" key={`warn-${index}`}>提醒：{warning}</div>)}
         {result?.errors?.map((error, index) => <div className="vfp-build-error" key={`error-${index}`}>错误：{error}</div>)}
       </div>
+      {assembled && (
+        <div className="vfp-build-detail-section vfp-potcar-plan">
+          <b>POTCAR 组装</b>
+          {planLines.map((line, index) => <div key={`plan-${index}`}>{line}</div>)}
+          <ul className="vfp-potcar-segments">
+            {planSegments.map((segment, index) => (
+              <li key={`segment-${index}-${segment.element}`} title={segment.source || undefined}>
+                <span className="vfp-potcar-segment-index">{index + 1}</span>
+                <b>{segment.titel || segment.element}</b>
+                <span className="vfp-potcar-muted">{segment.detail}</span>
+                <code title={segment.hash === '—' ? undefined : '内容哈希'}>{segment.hash}</code>
+                <code className="vfp-potcar-source">{segment.source ? basenameOf(segment.source) : '—'}</code>
+              </li>
+            ))}
+          </ul>
+          {assembled.targetState === 'same' && <div className="vfp-build-warning">提醒：{targetStateLabel(assembled.targetState)}</div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -335,6 +359,7 @@ export function Panel(props: PanelProps) {
   const [checkingInput, setCheckingInput] = useState(false);
   const [inputCheckError, setInputCheckError] = useState('');
   const [modeActionError, setModeActionError] = useState('');
+  const [potcarSettingsOpen, setPotcarSettingsOpen] = useState(false);
   const closeScanRef = useRef<(() => void) | null>(null);
 
   /** Keep the editable path in step with the directory the panel actually shows. */
@@ -792,6 +817,9 @@ export function Panel(props: PanelProps) {
               <Button size="small" icon={<ReloadOutlined />} aria-label="刷新项目" onClick={handleRefresh} loading={loading} />
             </Tooltip>
           )}
+          <Tooltip title="POTCAR 势库设置：势库根目录、集合与版本、元素变体规则">
+            <Button size="small" icon={<SettingOutlined />} aria-label="POTCAR 势库设置" onClick={() => setPotcarSettingsOpen(true)} />
+          </Tooltip>
         </div>
       </header>
 
@@ -917,6 +945,7 @@ export function Panel(props: PanelProps) {
           </>
         )}
       </div>
+      <PotcarSettingsDialog open={potcarSettingsOpen} onClose={() => setPotcarSettingsOpen(false)} />
     </div>
   );
 }

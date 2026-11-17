@@ -16,7 +16,7 @@ exports.Tag = Wrap;
 exports.Typography = { Text: Wrap };
 exports.Popover = (props) => React.createElement('div', null, props.children, props.open ? props.content : null);
 exports.Tree = ({ treeData }) => React.createElement('ul', null, treeData.map(node => React.createElement('li', {key: node.key}, node.title)));
-for (const name of ['Input', 'Button', 'Select', 'Tooltip', 'Segmented', 'Tabs', 'Empty', 'Dropdown']) exports[name] = Wrap;
+for (const name of ['Input', 'Button', 'Select', 'Tooltip', 'Segmented', 'Tabs', 'Empty', 'Dropdown', 'Alert', 'Modal', 'Radio', 'Switch']) exports[name] = Wrap;
 `;
 const bundle = await build({
   stdin: {
@@ -75,6 +75,55 @@ test('hovering task sources with an extra template file keeps the right panel mo
     assert.ok(renderer.root.findAll(node => node.props.className === 'vfp-build-detail').length === 1);
   }
   assert.ok(renderer.root.findAll(node => node.props['data-vfp-source-row'] === 'extra:vasprun.xml').length > 0);
+  await act(async () => renderer.unmount());
+});
+
+test('the build detail shows an assembled POTCAR as metadata, never as potential bytes', async () => {
+  // 施工清单 P3/P4: the detail lists the set, each segment's TITEL/ZVAL/ENMAX,
+  // its hash and the target state; the assembled bytes never reach the client.
+  const potcarPlan = {
+    collectionId: 'potpaw_PBE.54', collectionName: 'potpaw_PBE.54', version: '5.4',
+    segments: [
+      { element: 'Ti', variant: 'pv', titel: 'Ti_pv', zval: 10, enmax: 274.729, source: 'D:/pot/potpaw_PBE.54/Ti_pv/POTCAR', sha256: 'a'.repeat(64), bytes: 244 },
+      { element: 'O', variant: '', titel: 'O', zval: 6, enmax: 400, source: 'D:/pot/potpaw_PBE.54/O/POTCAR', sha256: 'b'.repeat(64), bytes: 240 },
+    ],
+    hash: 'c'.repeat(64), maxEnmax: 400, targetState: 'absent',
+  };
+  const task = { dir: 'out', template: 'template', poscarSrc: 'template/POSCAR' };
+  const result = { sources, files, warnings: [], errors: [], potcar: 'OK (组装)', potcarPlan };
+  let renderer;
+  await act(async () => {
+    renderer = create(React.createElement(BuildPreviewDetail, { detail: {
+      projectRoot, task, result, phase: 'preview', linkPotcar: true, batch: { tasks: [task], results: [result] },
+    } }));
+  });
+  const text = JSON.stringify(renderer.toJSON());
+  assert.match(text, /POTCAR 组装/);
+  assert.match(text, /potpaw_PBE\.54（版本 5\.4）/);
+  assert.match(text, /物种顺序：Ti_pv \+ O/);
+  assert.match(text, /最大 ENMAX：400 eV/);
+  assert.match(text, /组合哈希：c{64}/);
+  assert.match(text, /目标 POTCAR：目标不存在/);
+  assert.equal(renderer.root.findAllByType('li').filter((node) => node.props.title && String(node.props.title).includes('/pot/')).length, 2, 'one row per POSCAR species group');
+  assert.match(text, /Ti_pv/);
+  assert.match(text, /ZVAL 10 · ENMAX 274\.729 eV/);
+  assert.match(text, /a{12}/);
+  assert.equal(text.includes('End of Dataset'), false, 'the client never receives potential data');
+  assert.equal(text.includes('硬链接'), false, 'a multi-source assembly is written as a new file, not linked');
+  assert.match(text, /复制/);
+
+  // A missing element fails visibly instead of leaving a success-looking row.
+  await act(async () => {
+    renderer.update(React.createElement(BuildPreviewDetail, { detail: {
+      projectRoot, task,
+      result: { ...result, potcar: 'N/A', errors: ['缺少势文件：N'], potcarPlan: { ...potcarPlan, segments: [], hash: '', missing: ['N'], error: '缺少势文件：N' } },
+      phase: 'preview', linkPotcar: true, batch: { tasks: [task], results: [result] },
+    } }));
+  });
+  const failed = JSON.stringify(renderer.toJSON());
+  assert.match(failed, /组装失败：缺少势文件：N/);
+  assert.match(failed, /缺少元素：N/);
+  assert.doesNotMatch(failed, /组合哈希/);
   await act(async () => renderer.unmount());
 });
 

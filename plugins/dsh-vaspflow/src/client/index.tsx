@@ -22,6 +22,7 @@ import type { Task } from './api';
 import { readStructureDrag, startStructureDrag, STRUCTURE_DRAG_TYPE } from './structure-drag';
 import { scrollExpandedTreeRow, useTreeScrollPath } from './tree-scroll';
 import { summarizeBatch } from './inheritance';
+import { potcarAssemblyHint } from './potcar-view';
 
 const PANEL_ATTR = 'data-dsh-vaspflow-panel';
 
@@ -479,6 +480,8 @@ function BuildInputsToolRow({ block, sessionId }: { block: any; sessionId?: stri
     }
     return parts.join(' · ');
   }, [inheritSummary]);
+  /** One muted clause naming any POTCAR assembled from the local library. */
+  const potcarHint = React.useMemo(() => potcarAssemblyHint(preview.results), [preview]);
   const [selectedState, setSelected] = React.useState<Set<number>>(() => new Set(tasks.map((_, index) => index)));
   const [focused, setFocused] = React.useState<number | null>(null);
   const [openDirectory, setOpenDirectory] = React.useState('');
@@ -796,7 +799,7 @@ function BuildInputsToolRow({ block, sessionId }: { block: any; sessionId?: stri
   };
   return (
     <div data-dsh-vaspflow-tool="vasp_build_inputs">
-      <div className="vfp-tree-head"><button type="button" className="vfp-card-toggle" aria-expanded={!collapsed} onClick={() => setCardCollapsed(!collapsed)}><span aria-hidden="true">{collapsed ? '▸' : '▾'}</span><strong>构建任务</strong></button><span className="vfp-tree-muted">{!settled ? '处理中' : phase === 'done' ? `已写入 ${writtenCount}/${selectedIndices.length}` : phase === 'cancelled' ? '已取消' : phase === 'unavailable' ? '不可确认' : isPreview ? '待确认预览' : `已写入 ${writtenCount}/${tasks.length}`} · {tasks.length} 个任务{inheritHint ? ` · ${inheritHint}` : ''}{writeErrors ? ` · ${writeErrors} 错误` : ''}</span></div>
+      <div className="vfp-tree-head"><button type="button" className="vfp-card-toggle" aria-expanded={!collapsed} onClick={() => setCardCollapsed(!collapsed)}><span aria-hidden="true">{collapsed ? '▸' : '▾'}</span><strong>构建任务</strong></button><span className="vfp-tree-muted">{!settled ? '处理中' : phase === 'done' ? `已写入 ${writtenCount}/${selectedIndices.length}` : phase === 'cancelled' ? '已取消' : phase === 'unavailable' ? '不可确认' : isPreview ? '待确认预览' : `已写入 ${writtenCount}/${tasks.length}`} · {tasks.length} 个任务{inheritHint ? ` · ${inheritHint}` : ''}{potcarHint ? ` · ${potcarHint}` : ''}{writeErrors ? ` · ${writeErrors} 错误` : ''}</span></div>
       <div hidden={collapsed}>
       {(preview.projectRoot || args.projectRoot) && <div className="vfp-scan-path"><code>{preview.projectRoot || args.projectRoot}</code></div>}
       {settled && tasks.length > 0 && <div className="vfp-build-steps" aria-label="构建进度">
