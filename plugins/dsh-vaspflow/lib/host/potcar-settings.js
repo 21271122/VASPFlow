@@ -150,8 +150,21 @@ export function resolveCollection(settings, collections, recipe) {
   return { collection: null, error: '未选择势库集合，且势库中有多个集合' };
 }
 
-/** Attach the user-declared version label to an indexed collection. */
+/**
+ * Attach the user-declared label and version to an indexed collection.
+ *
+ * The folder on disk may be named `PBE` while the user knows it as
+ * `potpaw_PBE.54`; their label wins for display, and the version is theirs alone
+ * — it is never inferred from a directory name.
+ * @param collection - one collection from the library scan.
+ * @param settings - normalized settings.
+ * @returns the collection with `name` and `version` from the declaration.
+ */
 export function withDeclaredVersion(collection, settings) {
   const declared = settings.collections.find((entry) => entry.id === collection.id);
-  return { ...collection, version: declared?.version ?? '' };
+  return {
+    ...collection,
+    name: declared?.name || collection.name,
+    version: declared?.version ?? '',
+  };
 }

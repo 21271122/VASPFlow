@@ -46,8 +46,11 @@ test('a dangling default collection is cleared, a version is never inferred', ()
   assert.equal(normalized.defaultCollectionId, '');
   assert.equal(normalized.collections[0].version, '', 'the directory name does not become a version');
 
-  const declared = withDeclaredVersion({ id: 'A', name: 'A' }, normalizeSettings({ collections: [{ id: 'A', version: 'PBE.54' }] }));
+  const declared = withDeclaredVersion({ id: 'A', name: 'A', elements: {} }, normalizeSettings({ collections: [{ id: 'A', name: 'potpaw_PBE.54', version: 'PBE.54' }] }));
   assert.equal(declared.version, 'PBE.54', 'the user-declared version label is attached');
+  assert.equal(declared.name, 'potpaw_PBE.54', 'the user-declared label wins over the folder name');
+  const undeclared = withDeclaredVersion({ id: 'B', name: 'B', elements: {} }, normalizeSettings({ collections: [] }));
+  assert.equal(undeclared.name, 'B', 'without a declaration the folder name stands');
 });
 
 test('settings round-trip atomically and merge patches', () => {

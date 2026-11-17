@@ -477,6 +477,32 @@ test('a potential with no TITEL is reported with its first line, not silently dr
   assert.match(index.errors[0], /1\/r potential/, 'the first line is quoted so the user can tell what the file is');
   assert.deepEqual(Object.keys(index.elements), ['H'], 'the unparseable file does not invent an element');
 });
+test('the shipped POTCAR/{GGA,LDA,PBE} layout yields one collection per set', () => {
+  // `potpaw_*.tar.gz` unpacks as `POTCAR/<set>/<element>/POTCAR`, sometimes with
+  // a wrapper directory that holds only the set (`GGA/PAW_GGA_PW91/...`). A
+  // wrapper must not become a one-element "collection" named after its child.
+  const root = tempRoot();
+  writeCollection(root, 'PBE', { Ti: { titel: 'Ti' }, O: { titel: 'O' } });
+  writeCollection(root, 'LDA', { Ti: { titel: 'Ti' } });
+  writeCollection(join(root, 'GGA'), 'PAW_GGA_PW91', { Ti: { titel: 'Ti', functional: 'PAW_GGA' } });
+  clearPotcarCache();
+
+  const scan = scanPotcarLibrary(root);
+  assert.deepEqual(
+    scan.collections.map((collection) => collection.id).sort(),
+    ['GGA/PAW_GGA_PW91', 'LDA', 'PBE'],
+    'the wrapper is unwrapped and each real set is one collection',
+  );
+  const gga = scan.collections.find((collection) => collection.name === 'PAW_GGA_PW91');
+  assert.equal(gga.elementCount, 1, 'the GGA set is indexed by its elements, not by its wrapper');
+  assert.equal(scan.collections.find((collection) => collection.name === 'PBE').elementCount, 2);
+
+  // Pointing straight at one set keeps working.
+  clearPotcarCache();
+  const single = scanPotcarLibrary(join(root, 'PBE'));
+  assert.deepEqual(single.collections.map((collection) => collection.id), ['PBE']);
+});
+
 test('a set whose functional is mixed names the deviating dataset', () => {
   const root = tempRoot();
   const collection = writeCollection(root, 'set', {

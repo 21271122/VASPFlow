@@ -381,6 +381,59 @@ export function indexCollection(collectionPath) {
 }
 
 /**
+ * Whether a directory is a pseudopotential collection: its children are element
+ * directories holding a POTCAR.
+ * @param dir - candidate collection directory.
+ * @returns true when at least one child directory holds a POTCAR.
+ */
+function looksLikeCollection(dir) {
+  return listDirectories(dir).some((name) => potcarFileIn(join(dir, name)) !== '');
+}
+
+/**
+ * Follow a chain of single-child directories down to the set itself.
+ *
+ * The shipped `potpaw_PBE.54.tar.gz` unpacks as `POTCAR/PBE/potpaw_PBE.54/…` or,
+ * as here, `POTCAR/GGA/PAW_GGA_PW91/…`: the middle directory holds nothing but
+ * the set. Without unwrapping, `GGA` would look like a one-element collection
+ * named after the set it contains.
+ * @param dir - starting directory.
+ * @returns the innermost directory when each level has exactly one child.
+ */
+function unwrapSingleChild(dir) {
+  let current = dir;
+  for (let guard = 0; guard < 8; guard += 1) {
+    const children = listDirectories(current);
+    if (children.length !== 1) return current;
+    const only = join(current, children[0]);
+    if (!looksLikeCollection(only)) return current;
+    current = only;
+  }
+  return current;
+}
+
+/**
+ * Find every collection under a library root.
+ *
+ * The root may be one collection (`<root>/<element>/POTCAR`), or a tree of sets
+ * (`POTCAR/{GGA,LDA,PBE}/…`). Discovery stops at the first directory that looks
+ * like a collection, so an element directory is never mistaken for a set.
+ * @param root - library root.
+ * @param depth - recursion depth, bounded to keep a bad path cheap.
+ * @returns the collection directories, in a stable order.
+ */
+function discoverCollections(root, depth = 0) {
+  const unwrapped = unwrapSingleChild(root);
+  if (looksLikeCollection(unwrapped)) return [unwrapped];
+  if (depth >= 2) return [];
+  const found = [];
+  for (const name of listDirectories(root)) {
+    found.push(...discoverCollections(join(root, name), depth + 1));
+  }
+  return found;
+}
+
+/**
  * Scan a configured library root for collections.
  *
  * The root may itself be a collection (`<root>/<element>/POTCAR`) or hold
@@ -399,17 +452,7 @@ export function scanPotcarLibrary(rootPath) {
   }
   if (!stat.isDirectory()) return { collections: [], errors: [`势库根目录不是目录：${root}`] };
 
-  const candidates = [];
-  if (listDirectories(root).some((name) => potcarFileIn(join(root, name)) !== '')) {
-    candidates.push(root);
-  } else {
-    for (const name of listDirectories(root)) {
-      const child = join(root, name);
-      if (listDirectories(child).some((entry) => potcarFileIn(join(child, entry)) !== '')) {
-        candidates.push(child);
-      }
-    }
-  }
+  const candidates = discoverCollections(root);
   if (candidates.length === 0) {
     errors.push(`在 ${root} 下没有找到包含 POTCAR 的元素目录（支持 POTCAR 和 POTCAR.gz）`);
     return { collections: [], errors };
