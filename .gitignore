@@ -45,11 +45,13 @@ preset-construction/build/sample-vasp/
 /CLAUDE.md
 /.workbuddy/
 /preset-construction/*.md
+/docs/VASPFlow-原生侧栏与POTCAR-需求及施工清单.md
 
 # ---- local development fixtures and generated previews ----
 /.pnpm-store/
 /output/
 /test/
+/.dsh-acl-recovery/
 plugins/dsh-vaspflow/.vaspflow-development
 
 # ---- local DSH launch scripts ----
