@@ -71,10 +71,10 @@ test('a cell says what is chosen, what is implied, and what still needs a choice
   const cells = buildPeriodicCells({
     Ti: [variant(''), variant('pv')],
     O: [variant('', { titel: 'O', folder: 'O' })],
-    // The host marks every member of a collision, not just the later one.
+    // `H/` is the default; `H_AE/` is a special all-electron variant of it.
     H: [
-      variant('', { titel: 'H', folder: 'H', collides: true, key: 'H' }),
-      variant('', { titel: 'H', folder: 'H_AE', collides: true, key: 'H_AE' }),
+      variant('', { titel: 'H', folder: 'H' }),
+      variant('', { titel: 'H', folder: 'H_AE' }),
     ],
   }, { Ti: 'pv' });
 
@@ -86,8 +86,8 @@ test('a cell says what is chosen, what is implied, and what still needs a choice
   assert.equal(bySymbol.O.caption, '默认', 'a single bare potential is implied, not undecided');
   assert.equal(bySymbol.O.needsChoice, false);
 
-  assert.equal(bySymbol.H.caption, '未选', 'two colliding bare potentials cannot be assumed');
-  assert.equal(bySymbol.H.needsChoice, true);
+  assert.equal(bySymbol.H.caption, '默认', 'the folder named like the element is its default, even beside H_AE');
+  assert.equal(bySymbol.H.needsChoice, false, 'hydrogen must not be blocked by the all-electron variant');
 
   assert.equal(bySymbol.Fe.available, false, 'an element the set lacks is still drawn');
   assert.equal(bySymbol.Fe.caption, '—');
@@ -96,6 +96,21 @@ test('a cell says what is chosen, what is implied, and what still needs a choice
 
   assert.equal(bySymbol.Ti.title.includes('Ti_pv'), true, 'the tooltip names the chosen dataset');
   assert.equal(cells.length, 118, 'the table is always complete');
+});
+
+test('without a folder named like the element, a bare collision still needs a choice', () => {
+  const cells = buildPeriodicCells({
+    // No `B/` directory: two candidates claim the empty variant and nothing says
+    // which is the default, so the tile must ask.
+    B: [
+      variant('', { titel: 'B', folder: 'B_one' }),
+      variant('', { titel: 'B', folder: 'B_two' }),
+    ],
+  }, {});
+  const b = cells.find((cell) => cell.symbol === 'B');
+  assert.equal(b.caption, '未选');
+  assert.equal(b.needsChoice, true);
+  assert.equal(b.variants.length, 2, 'both options stay available for the menu');
 });
 
 test('an element with several variants and no bare default must be chosen', () => {

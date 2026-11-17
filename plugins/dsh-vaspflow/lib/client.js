@@ -62083,8 +62083,10 @@ var TABLE_SYMBOLS = Object.keys(POSITIONS);
 function labelOf(variant) {
   return variant === "" ? "\u9ED8\u8BA4" : variant;
 }
-function implicitCandidate(variants) {
-  const bare = variants.filter((variant) => variant.variant === "" && !variant.collides);
+function implicitCandidate(variants, symbol) {
+  const bare = variants.filter((variant) => variant.variant === "");
+  const canonical = bare.find((variant) => variant.folder === symbol);
+  if (canonical) return canonical;
   if (bare.length === 1) return bare[0];
   if (variants.length === 1) return variants[0];
   return void 0;
@@ -62097,7 +62099,7 @@ function buildPeriodicCells(elements, mappings) {
     const available = variants.length > 0;
     const hasStored = Object.prototype.hasOwnProperty.call(mappings, symbol);
     const current = hasStored ? mappings[symbol] : void 0;
-    const implicit2 = available && current === void 0 ? implicitCandidate(variants) : void 0;
+    const implicit2 = available && current === void 0 ? implicitCandidate(variants, symbol) : void 0;
     let caption;
     if (!available) caption = "\u2014";
     else if (current !== void 0) caption = labelOf(current);

@@ -401,27 +401,29 @@ test('two releases sharing one TITEL are both selectable and never guessed', () 
   assert.equal(plain.segments[0].variant, '');
 });
 
-test('an all-electron folder that claims the bare TITEL cannot shadow the PAW one', () => {
-  // `He` and `He_AE` both carry TITEL `PAW_PBE He 05Jan2001`; picking either by
-  // accident changes the calculation, so the user has to name one.
+test('a special folder that claims the bare TITEL cannot shadow the element default', () => {
+  // `He` and `He_AE` both carry TITEL `PAW_PBE He 05Jan2001`; only ENMAX and the
+  // folder tell them apart. The folder named like the element is the default, so
+  // a plain structure keeps working, while the special one stays reachable by
+  // name instead of being silently preferred.
   const root = tempRoot();
   const collection = writeCollection(root, 'set', {
-    He: { titel: 'He', date: '05Jan2001' },
-    He_AE: { titel: 'He', date: '05Jan2001' },
+    He: { titel: 'He', date: '05Jan2001', enmax: 478.896 },
+    He_AE: { titel: 'He', date: '05Jan2001', enmax: 2135.871 },
   });
   clearPotcarCache();
   const index = indexCollection(collection);
   assert.deepEqual(index.elements.He.map((candidate) => candidate.key), ['He', 'He_AE']);
 
-  const undecided = planPotcarAssembly({ species: ['He'], collection: collectionIndex(collection) });
-  assert.equal(undecided.ok, false, 'a bare request must not choose between them');
-  assert.match(undecided.errors.join(''), /需要确认变体/);
-  assert.doesNotMatch(undecided.errors.join(''), /缺少势文件/, 'the files exist; this is a choice, not a gap');
-  assert.deepEqual(undecided.ambiguous[0].options.map((option) => option.key), ['He', 'He_AE'], 'both options are offered');
+  const plain = planPotcarAssembly({ species: ['He'], collection: collectionIndex(collection) });
+  assert.equal(plain.ok, true, plain.errors.join('；'));
+  assert.match(plain.segments[0].source, /[\\/]He[\\/]POTCAR$/, 'the canonical folder is the default');
+  assert.equal(plain.segments[0].enmax, 478.896);
 
-  const paW = planPotcarAssembly({ species: ['He'], collection: collectionIndex(collection), variants: { He: 'He' } });
-  assert.equal(paW.ok, true, paW.errors.join('；'));
-  assert.equal(paW.segments[0].source.includes('He'), true);
+  const special = planPotcarAssembly({ species: ['He'], collection: collectionIndex(collection), variants: { He: 'He_AE' } });
+  assert.equal(special.ok, true, special.errors.join('；'));
+  assert.match(special.segments[0].source, /He_AE/);
+  assert.equal(special.segments[0].enmax, 2135.871, 'the all-electron potential is only used when asked for');
 });
 
 test('fractional-charge hydrogen is a variant of H, not an element named H.25', () => {

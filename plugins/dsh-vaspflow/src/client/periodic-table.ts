@@ -74,9 +74,20 @@ function labelOf(variant: string): string {
   return variant === '' ? '默认' : variant;
 }
 
-/** The candidate the user is effectively using when nothing is stored. */
-function implicitCandidate(variants: PotcarVariant[]): PotcarVariant | undefined {
-  const bare = variants.filter((variant) => variant.variant === '' && !variant.collides);
+/**
+ * The candidate a bare request would use, mirroring the host's rule.
+ *
+ * The directory named exactly like the element is that element's default
+ * potential; `H_AE/`, `B_GW/`, `Ti_pv/` are variants. Without this the tile for
+ * hydrogen said 未选 even though a plain PAW `H` sits right there.
+ * @param variants - the element's candidates.
+ * @param symbol - the element symbol.
+ * @returns the implied candidate, or undefined when a choice is genuinely needed.
+ */
+function implicitCandidate(variants: PotcarVariant[], symbol: string): PotcarVariant | undefined {
+  const bare = variants.filter((variant) => variant.variant === '');
+  const canonical = bare.find((variant) => variant.folder === symbol);
+  if (canonical) return canonical;
   if (bare.length === 1) return bare[0];
   if (variants.length === 1) return variants[0];
   return undefined;
@@ -103,7 +114,7 @@ export function buildPeriodicCells(
     const available = variants.length > 0;
     const hasStored = Object.prototype.hasOwnProperty.call(mappings, symbol);
     const current = hasStored ? mappings[symbol] : undefined;
-    const implicit = available && current === undefined ? implicitCandidate(variants) : undefined;
+    const implicit = available && current === undefined ? implicitCandidate(variants, symbol) : undefined;
 
     let caption: string;
     if (!available) caption = '—';

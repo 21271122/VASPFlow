@@ -54,7 +54,7 @@ export function describeCollectionChoice(species, collection) {
   const rows = [];
   for (const element of [...new Set(Array.isArray(species) ? species : [])]) {
     const candidates = elements[element] ?? [];
-    const unambiguousBare = candidates.filter((candidate) => candidate.variant === DEFAULT_VARIANT && !candidate.collides);
+    const fallback = defaultCandidate(candidates);
     rows.push({
       element,
       available: candidates.map((candidate) => ({
@@ -69,11 +69,33 @@ export function describeCollectionChoice(species, collection) {
         zval: candidate.zval,
         enmax: candidate.enmax,
       })),
-      needsChoice: candidates.length > 1 && unambiguousBare.length === 0,
+      /** The dataset a bare request would use, when one is unambiguous. */
+      defaultKey: fallback.chosen ? candidateKey(fallback.chosen) : null,
+      needsChoice: candidates.length > 0 && fallback.chosen === null,
       missing: candidates.length === 0,
     });
   }
   return rows;
+}
+
+/**
+ * The potential a request gets when it names no variant.
+ *
+ * In a VASP set the directory named exactly like the element — `H/`, `Ti/`,
+ * `Fe/` — *is* that element's default potential; `H_AE/`, `B_GW/`, `Ti_pv/` are
+ * variants. Without that rule a special dataset sharing the empty variant blocks
+ * the real default: `H_AE` (all-electron, ENMAX 1000) made every structure
+ * containing hydrogen unassemblable.
+ * @param candidates - the element's candidates.
+ * @returns `{ chosen, ambiguous }`.
+ */
+function defaultCandidate(candidates) {
+  const bare = candidates.filter((candidate) => candidate.variant === DEFAULT_VARIANT);
+  const canonical = bare.find((candidate) => candidate.folder === candidate.element);
+  if (canonical) return { chosen: canonical, ambiguous: [] };
+  if (bare.length === 1) return { chosen: bare[0], ambiguous: [] };
+  if (candidates.length === 1) return { chosen: candidates[0], ambiguous: [] };
+  return { chosen: null, ambiguous: bare.length > 1 ? bare : candidates };
 }
 
 /**
@@ -87,7 +109,7 @@ export function describeCollectionChoice(species, collection) {
  * each: `missing` (nothing matches), `ambiguous` (a name matches several
  * datasets), and `undecided` (several variants and no choice was made).
  * @param candidates - the element's candidates.
- * @param requested - the requested key, or undefined to fall back to the bare element.
+ * @param requested - the requested key, or undefined to fall back to the default.
  * @returns `{ chosen, kind, reason, options }`.
  */
 function chooseCandidate(candidates, requested) {
@@ -113,18 +135,14 @@ function chooseCandidate(candidates, requested) {
       options: options(),
     };
   }
-  const bare = candidates.filter((candidate) => candidate.variant === DEFAULT_VARIANT);
-  if (bare.length === 1) return { chosen: bare[0], kind: null, reason: null, options: [] };
-  if (bare.length > 1) {
-    return {
-      chosen: null,
-      kind: 'ambiguous',
-      reason: `该集合里有 ${bare.length} 个默认势，需要明确选择：${bare.map(candidateLabel).join('、')}`,
-      options: bare.map((candidate) => ({ key: candidateKey(candidate), label: candidateLabel(candidate) })),
-    };
-  }
-  if (candidates.length === 1) return { chosen: candidates[0], kind: null, reason: null, options: [] };
-  return { chosen: null, kind: 'undecided', reason: null, options: options() };
+  const fallback = defaultCandidate(candidates);
+  if (fallback.chosen) return { chosen: fallback.chosen, kind: null, reason: null, options: [] };
+  return {
+    chosen: null,
+    kind: 'undecided',
+    reason: null,
+    options: fallback.ambiguous.map((candidate) => ({ key: candidateKey(candidate), label: candidateLabel(candidate) })),
+  };
 }
 
 /**
