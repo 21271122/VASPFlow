@@ -35,6 +35,10 @@ exports.Select = (props) => React.createElement('select', {
 }, (props.options ?? []).map((option) => React.createElement('option', { key: option.value, value: option.value }, option.label)));
 exports.Switch = (props) => React.createElement('input', { type: 'checkbox', checked: !!props.checked, onChange: (event) => props.onChange?.(event.target.checked) });
 exports.Radio = (props) => React.createElement('label', null, React.createElement('input', { type: 'radio', checked: !!props.checked, onChange: () => props.onChange?.() }), props.children);
+exports.Dropdown = (props) => React.createElement('div', {
+  className: 'dropdown', 'data-disabled': props.disabled ? '' : undefined,
+  'data-items': JSON.stringify((props.menu?.items ?? []).map((item) => item.key ?? 'divider')),
+}, props.children);
 exports.Tag = render;
 exports.Typography = { Text: (props) => React.createElement('span', null, props.children) };
 `;
@@ -140,10 +144,32 @@ test('the dialog loads the configured library and shows sets, versions and varia
   assert.equal(inputs[0].props.value, 'D:/pot/potpaw', 'the saved root is prefilled');
   assert.ok(inputs.some((node) => node.props.value === '5.4'), 'the declared version is prefilled, not guessed');
   assert.ok(inputs.some((node) => node.props['aria-label'] === 'potpaw_PBE.54 的版本标签' && node.props.value === '5.4'), 'the version is editable next to its set');
-  const selected = renderer.root.findAllByType('select').find((node) => node.props['aria-label'] === 'Ti 使用的势变体');
-  assert.equal(selected.props.value, 'pv', 'the saved variant decision is shown');
-  assert.deepEqual(selected.children.map((option) => option.props.value), ['__bare__', 'pv'], 'every variant of the element is offered');
-  assert.match(JSON.stringify(selected.children.map((option) => option.children.join(''))), /默认（裸元素）/, 'the bare element is named as such');
+
+  // The variant chooser is a periodic table: one tile per element, the current
+  // variant under the symbol, and a dropdown holding every candidate.
+  const cells = renderer.root.findAll((node) => node.props.className === 'vfp-pt-cell');
+  assert.equal(cells.length, 118, 'the whole periodic table is drawn');
+  const ti = cells.find((node) => node.findByType('b').children.join('') === 'Ti');
+  assert.equal(ti.findByType('span').children.join(''), 'pv', 'the chosen variant is shown under the symbol');
+  assert.equal(ti.props['aria-label'], 'Ti：pv');
+  assert.equal(ti.props['data-decided'], '', 'a decided element is marked');
+
+  const o = cells.find((node) => node.findByType('b').children.join('') === 'O');
+  assert.equal(o.findByType('span').children.join(''), '默认', 'a single bare potential shows as 默认');
+
+  const fe = cells.find((node) => node.findByType('b').children.join('') === 'Fe');
+  assert.equal(fe.findByType('span').children.join(''), '—', 'an element the set lacks says so');
+  assert.equal(fe.props['data-available'], undefined);
+  assert.match(fe.props.title, /该集合中没有/);
+
+  // The dropdown lists the candidates and offers to withdraw the decision.
+  const tiMenu = renderer.root.findAll((node) => node.props.className === 'dropdown')
+    .find((node) => JSON.stringify(node.props['data-items']).includes('variant:pv'));
+  assert.ok(tiMenu, 'Ti has a menu with its variants');
+  assert.deepEqual(JSON.parse(tiMenu.props['data-items']), ['variant:', 'variant:pv', 'divider', 'clear'], 'both candidates plus a way back to the default');
+  const feMenu = renderer.root.findAll((node) => node.props.className === 'dropdown')
+    .find((node) => node.props['data-disabled'] === '' && node.children[0]?.props?.['aria-label'] === 'Fe：该集合中没有');
+  assert.ok(feMenu, 'an unavailable element has a disabled menu');
 
   await act(async () => renderer.unmount());
 });

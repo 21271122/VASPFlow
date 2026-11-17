@@ -5897,6 +5897,48 @@ body[data-ds-dark-theme] .vfp-potcar-collections > li[data-default] { border-col
 .vfp-potcar-variants > li > span { color:var(--dsw-alias-label-secondary,#66758a); }
 .vfp-potcar-mappings { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
 .vfp-potcar-mappings > li { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:8px; }
+
+/* ---- periodic table for element variants ---------------------------------- */
+/* 18 columns, one tile per element; the f-block rows sit below the main table.
+   Tiles stay square and shrink with the dialog, so the whole table is visible
+   without scrolling on a normal screen. */
+.vfp-pt {
+  display:grid;
+  grid-template-columns:repeat(18, minmax(0, 1fr));
+  grid-auto-rows:auto;
+  gap:2px;
+  padding:2px 0 0;
+  font-variant-numeric:tabular-nums;
+}
+.vfp-pt-cell {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:0; padding:2px 0; min-width:0; height:34px;
+  border:1px solid transparent; border-radius:3px; background:transparent;
+  color:var(--dsw-alias-label-tertiary,#98a2b3); cursor:default;
+  font-family:inherit; line-height:1.05; overflow:hidden;
+}
+.vfp-pt-cell > b { font-size:11px; font-weight:600; }
+.vfp-pt-cell > span { font-size:8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vfp-pt-cell[data-available] {
+  background:var(--dsw-alias-bg-elevated,#f5f7fa);
+  color:var(--dsw-alias-label-primary,#1f2329);
+  cursor:pointer;
+}
+.vfp-pt-cell[data-available]:hover { border-color:#396bd7; }
+.vfp-pt-cell[data-decided] { background:rgba(57,107,215,.12); border-color:rgba(57,107,215,.45); }
+.vfp-pt-cell[data-needs] { border-color:#d89614; }
+.vfp-pt-cell[data-needs] > span { color:#a5771b; font-weight:600; }
+.vfp-pt-cell[data-fblock] { margin-top:7px; }
+body[data-ds-dark-theme] .vfp-pt-cell[data-available] { background:rgba(255,255,255,.05); }
+body[data-ds-dark-theme] .vfp-pt-cell[data-decided] { background:rgba(153,186,255,.18); border-color:rgba(153,186,255,.5); }
+body[data-ds-dark-theme] .vfp-pt-cell[data-needs] > span { color:#edc783; }
+.vfp-pt-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--dsw-alias-label-secondary,#66758a); }
+.vfp-pt-legend > span { display:inline-flex; align-items:center; gap:4px; }
+.vfp-pt-legend > span::before { content:''; width:9px; height:9px; border-radius:2px; border:1px solid transparent; background:var(--dsw-alias-bg-elevated,#f5f7fa); }
+.vfp-pt-legend > span[data-decided]::before { background:rgba(57,107,215,.2); border-color:rgba(57,107,215,.55); }
+.vfp-pt-legend > span[data-needs]::before { border-color:#d89614; }
+.vfp-pt-legend > span[data-available]::before { background:var(--dsw-alias-bg-elevated,#f5f7fa); }
+.vfp-pt-legend > span:last-child::before { background:transparent; }
 .vfp-potcar-empty { color:var(--dsw-alias-label-secondary,#66758a); font-size:12px; }
 .vfp-potcar-file { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:var(--dsw-alias-label-secondary,#66758a); overflow-wrap:anywhere; }
 `;
@@ -61915,10 +61957,198 @@ function potcarSettingsPatch(draft) {
   return patch;
 }
 
+// src/client/periodic-table.ts
+var MAIN_TABLE_ROWS = 7;
+var POSITIONS = {
+  H: [1, 1],
+  He: [1, 18],
+  Li: [2, 1],
+  Be: [2, 2],
+  B: [2, 13],
+  C: [2, 14],
+  N: [2, 15],
+  O: [2, 16],
+  F: [2, 17],
+  Ne: [2, 18],
+  Na: [3, 1],
+  Mg: [3, 2],
+  Al: [3, 13],
+  Si: [3, 14],
+  P: [3, 15],
+  S: [3, 16],
+  Cl: [3, 17],
+  Ar: [3, 18],
+  K: [4, 1],
+  Ca: [4, 2],
+  Sc: [4, 3],
+  Ti: [4, 4],
+  V: [4, 5],
+  Cr: [4, 6],
+  Mn: [4, 7],
+  Fe: [4, 8],
+  Co: [4, 9],
+  Ni: [4, 10],
+  Cu: [4, 11],
+  Zn: [4, 12],
+  Ga: [4, 13],
+  Ge: [4, 14],
+  As: [4, 15],
+  Se: [4, 16],
+  Br: [4, 17],
+  Kr: [4, 18],
+  Rb: [5, 1],
+  Sr: [5, 2],
+  Y: [5, 3],
+  Zr: [5, 4],
+  Nb: [5, 5],
+  Mo: [5, 6],
+  Tc: [5, 7],
+  Ru: [5, 8],
+  Rh: [5, 9],
+  Pd: [5, 10],
+  Ag: [5, 11],
+  Cd: [5, 12],
+  In: [5, 13],
+  Sn: [5, 14],
+  Sb: [5, 15],
+  Te: [5, 16],
+  I: [5, 17],
+  Xe: [5, 18],
+  Cs: [6, 1],
+  Ba: [6, 2],
+  La: [6, 3],
+  Hf: [6, 4],
+  Ta: [6, 5],
+  W: [6, 6],
+  Re: [6, 7],
+  Os: [6, 8],
+  Ir: [6, 9],
+  Pt: [6, 10],
+  Au: [6, 11],
+  Hg: [6, 12],
+  Tl: [6, 13],
+  Pb: [6, 14],
+  Bi: [6, 15],
+  Po: [6, 16],
+  At: [6, 17],
+  Rn: [6, 18],
+  Fr: [7, 1],
+  Ra: [7, 2],
+  Ac: [7, 3],
+  Rf: [7, 4],
+  Db: [7, 5],
+  Sg: [7, 6],
+  Bh: [7, 7],
+  Hs: [7, 8],
+  Mt: [7, 9],
+  Ds: [7, 10],
+  Rg: [7, 11],
+  Cn: [7, 12],
+  Nh: [7, 13],
+  Fl: [7, 14],
+  Mc: [7, 15],
+  Lv: [7, 16],
+  Ts: [7, 17],
+  Og: [7, 18],
+  Ce: [8, 3],
+  Pr: [8, 4],
+  Nd: [8, 5],
+  Pm: [8, 6],
+  Sm: [8, 7],
+  Eu: [8, 8],
+  Gd: [8, 9],
+  Tb: [8, 10],
+  Dy: [8, 11],
+  Ho: [8, 12],
+  Er: [8, 13],
+  Tm: [8, 14],
+  Yb: [8, 15],
+  Lu: [8, 16],
+  Th: [9, 3],
+  Pa: [9, 4],
+  U: [9, 5],
+  Np: [9, 6],
+  Pu: [9, 7],
+  Am: [9, 8],
+  Cm: [9, 9],
+  Bk: [9, 10],
+  Cf: [9, 11],
+  Es: [9, 12],
+  Fm: [9, 13],
+  Md: [9, 14],
+  No: [9, 15],
+  Lr: [9, 16]
+};
+var TABLE_SYMBOLS = Object.keys(POSITIONS);
+function labelOf(variant) {
+  return variant === "" ? "\u9ED8\u8BA4" : variant;
+}
+function implicitCandidate(variants) {
+  const bare = variants.filter((variant) => variant.variant === "" && !variant.collides);
+  if (bare.length === 1) return bare[0];
+  if (variants.length === 1) return variants[0];
+  return void 0;
+}
+function buildPeriodicCells(elements, mappings) {
+  const cells = [];
+  for (const symbol of TABLE_SYMBOLS) {
+    const [row, column2] = POSITIONS[symbol];
+    const variants = elements[symbol] ?? [];
+    const available = variants.length > 0;
+    const hasStored = Object.prototype.hasOwnProperty.call(mappings, symbol);
+    const current = hasStored ? mappings[symbol] : void 0;
+    const implicit2 = available && current === void 0 ? implicitCandidate(variants) : void 0;
+    let caption;
+    if (!available) caption = "\u2014";
+    else if (current !== void 0) caption = labelOf(current);
+    else if (implicit2) caption = labelOf(implicit2.variant);
+    else caption = "\u672A\u9009";
+    const needsChoice = available && current === void 0 && implicit2 === void 0 && variants.length > 1;
+    const chosen = current !== void 0 ? variants.find((variant) => (variant.key ?? variant.variant) === current) ?? variants.find((variant) => variant.variant === current) : implicit2;
+    const title = available ? `${symbol}${chosen ? ` \xB7 ${chosen.titel}${chosen.date ? ` ${chosen.date}` : ""} \xB7 ENMAX ${chosen.enmax ?? "\u2014"}` : " \xB7 \u672A\u9009\u62E9"}` : `${symbol} \xB7 \u8BE5\u96C6\u5408\u4E2D\u6CA1\u6709\u8FD9\u4E2A\u5143\u7D20`;
+    cells.push({
+      symbol,
+      row,
+      column: column2,
+      variants,
+      available,
+      ...current === void 0 ? {} : { current },
+      caption,
+      needsChoice,
+      fBlock: row > MAIN_TABLE_ROWS,
+      title
+    });
+  }
+  return cells;
+}
+function periodicSummary(cells) {
+  return {
+    available: cells.filter((cell) => cell.available).length,
+    decided: cells.filter((cell) => cell.current !== void 0).length,
+    needing: cells.filter((cell) => cell.needsChoice).length
+  };
+}
+
 // src/client/PotcarSettings.tsx
 var import_jsx_runtime5 = require("react/jsx-runtime");
 var { Text: Text2 } = typography_default;
-var BARE_OPTION = "__bare__";
+var VARIANT_MENU_PREFIX = "variant:";
+var CLEAR_MENU_KEY = "clear";
+function variantMenuItems(cell) {
+  const items = cell.variants.map((variant) => {
+    const key = variant.key ?? variant.variant;
+    const name = variant.collides ? variant.folder ?? key : variantLabel(variant.variant);
+    const date5 = variant.date ? ` \xB7 ${variant.date}` : "";
+    const enmax = variant.enmax === null || variant.enmax === void 0 ? "\u2014" : variant.enmax;
+    const chosen = cell.current === key || cell.current === void 0 && cell.caption === (variant.variant === "" ? "\u9ED8\u8BA4" : variant.variant);
+    return { key: `${VARIANT_MENU_PREFIX}${key}`, label: `${chosen ? "\u2713 " : ""}${name}${date5} \xB7 ENMAX ${enmax}` };
+  });
+  if (cell.current !== void 0) {
+    items.push({ type: "divider" });
+    items.push({ key: CLEAR_MENU_KEY, label: "\u6E05\u9664\u672C\u5143\u7D20\u7684\u51B3\u7B56\uFF08\u56DE\u5230\u9ED8\u8BA4\uFF09" });
+  }
+  return items;
+}
 function versionMap(view) {
   const map3 = {};
   for (const collection of view?.settings.collections ?? []) map3[collection.id] = collection.version ?? "";
@@ -61978,6 +62208,11 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
     }
     return [...groups.values()].sort((left, right) => left.element.localeCompare(right.element));
   }, [defaultCollection]);
+  const periodicCells = (0, import_react135.useMemo)(
+    () => buildPeriodicCells(defaultCollection?.elements ?? {}, mappings),
+    [defaultCollection, mappings]
+  );
+  const periodicStats = (0, import_react135.useMemo)(() => periodicSummary(periodicCells), [periodicCells]);
   const scanRoot = async () => {
     const next2 = root.trim();
     if (next2 === "") {
@@ -62030,13 +62265,21 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
       return next2;
     });
   };
+  const handleVariantMenu = (cell, menuKey) => {
+    if (menuKey === CLEAR_MENU_KEY) {
+      chooseVariant(cell.symbol, void 0);
+      return;
+    }
+    if (!menuKey.startsWith(VARIANT_MENU_PREFIX)) return;
+    chooseVariant(cell.symbol, menuKey.slice(VARIANT_MENU_PREFIX.length));
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
     modal_default,
     {
       open,
       onCancel: onClose,
       title: "POTCAR \u52BF\u5E93\u8BBE\u7F6E",
-      width: 760,
+      width: 940,
       destroyOnHidden: true,
       footer: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(button_default2, { size: "small", icon: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(ReloadOutlined_default2, {}), loading: busy === "scan", onClick: () => {
@@ -62223,43 +62466,49 @@ function PotcarSettingsDialog({ open, onClose, onSaved }) {
         ] }),
         defaultCollection && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "vfp-potcar-block", children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "vfp-potcar-block-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: "\u5143\u7D20\u53D8\u4F53\u6620\u5C04" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: "\u5143\u7D20\u53D8\u4F53" }),
             /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Text2, { type: "secondary", style: { fontSize: 12 }, children: [
-              defaultCollection.name,
-              " \u4E2D\u540C\u4E00\u5143\u7D20\u6709\u591A\u4E2A\u52BF\u65F6\uFF0C\u9700\u8981\u4E00\u6B21\u786E\u8BA4"
+              "\u70B9\u51FB\u5143\u7D20\u9009\u62E9\u53D8\u4F53 \xB7 \u8BE5\u96C6\u5408\u6709 ",
+              periodicStats.available,
+              " \u4E2A\u5143\u7D20 \xB7 \u5DF2\u51B3\u7B56 ",
+              periodicStats.decided,
+              periodicStats.needing > 0 ? ` \xB7 ${periodicStats.needing} \u4E2A\u5FC5\u987B\u9009\u62E9` : ""
             ] })
           ] }),
-          mappingRows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "vfp-potcar-empty", children: "\u8FD9\u4E2A\u96C6\u5408\u91CC\u6BCF\u4E2A\u5143\u7D20\u90FD\u53EA\u6709\u4E00\u4E2A\u52BF\uFF0C\u65E0\u9700\u9009\u62E9\u3002" }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "vfp-potcar-mappings", children: mappingRows.map((row) => {
-            const current = Object.prototype.hasOwnProperty.call(mappings, row.element) ? mappings[row.element] : void 0;
-            return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: row.element }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-                select_default,
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "vfp-pt", role: "grid", "aria-label": "\u5143\u7D20\u53D8\u4F53\u5468\u671F\u8868", children: periodicCells.map((cell) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+            dropdown_default3,
+            {
+              trigger: ["click"],
+              disabled: !cell.available,
+              menu: { items: variantMenuItems(cell), onClick: ({ key }) => handleVariantMenu(cell, String(key)) },
+              children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+                "button",
                 {
-                  size: "small",
-                  allowClear: current !== void 0,
-                  placeholder: "\u8BF7\u9009\u62E9",
-                  value: current === void 0 ? void 0 : current === "" ? BARE_OPTION : current,
-                  "aria-label": `${row.element} \u4F7F\u7528\u7684\u52BF\u53D8\u4F53`,
-                  style: { minWidth: 200 },
-                  onChange: (value) => {
-                    if (value === void 0) {
-                      chooseVariant(row.element, void 0);
-                      return;
-                    }
-                    chooseVariant(row.element, String(value) === BARE_OPTION ? "" : String(value));
-                  },
-                  options: row.variants.map((variant) => ({
-                    // The key is what a build selects: the variant name, or
-                    // the folder when two releases share one variant name.
-                    value: variant.variant === "" && !variant.collides ? BARE_OPTION : variant.key ?? variant.variant,
-                    label: `${variant.collides ? variant.folder ?? variant.key : variant.variant === "" ? "\u9ED8\u8BA4\uFF08\u88F8\u5143\u7D20\uFF09" : variant.variant}${variant.date ? ` \xB7 ${variant.date}` : ""} \xB7 ENMAX ${variant.enmax ?? "\u2014"}`
-                  }))
+                  type: "button",
+                  className: "vfp-pt-cell",
+                  role: "gridcell",
+                  style: { gridRow: cell.row, gridColumn: cell.column },
+                  "data-available": cell.available ? "" : void 0,
+                  "data-decided": cell.current !== void 0 ? "" : void 0,
+                  "data-needs": cell.needsChoice ? "" : void 0,
+                  "data-fblock": cell.fBlock ? "" : void 0,
+                  "aria-label": `${cell.symbol}\uFF1A${cell.available ? cell.caption : "\u8BE5\u96C6\u5408\u4E2D\u6CA1\u6709"}`,
+                  title: cell.title,
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: cell.symbol }),
+                    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: cell.caption })
+                  ]
                 }
-              ),
-              current === void 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "vfp-potcar-muted", children: "\u672A\u9009\u62E9" })
-            ] }, `map-${row.element}`);
-          }) })
+              )
+            },
+            cell.symbol
+          )) }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "vfp-pt-legend", "aria-hidden": "true", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { "data-decided": "", children: "\u5DF2\u51B3\u7B56" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { "data-needs": "", children: "\u5FC5\u987B\u9009\u62E9" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { "data-available": "", children: "\u53EF\u7528\uFF08\u9ED8\u8BA4\uFF09" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u8BE5\u96C6\u5408\u6CA1\u6709" })
+          ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "vfp-potcar-block", children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "vfp-potcar-row", children: [

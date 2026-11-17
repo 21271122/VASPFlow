@@ -11,12 +11,14 @@
  * errors, folder/TITEL mismatches and per-element variants are all listed here.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Empty, Input, Modal, Radio, Select, Switch, Tag, Typography } from 'antd';
+import { Alert, Button, Dropdown, Empty, Input, Modal, Radio, Select, Switch, Tag, Typography } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { fetchPotcarLibrary, savePotcarSettings } from './api';
 import type { PotcarCollection, PotcarLibraryView } from './api';
 import { variantLabel } from './potcar-view';
 import { effectiveDefaultCollection, potcarMappingRows, potcarSettingsPatch } from './potcar-settings-form';
+import { buildPeriodicCells, periodicSummary } from './periodic-table';
+import type { PeriodicCell } from './periodic-table';
 
 const { Text } = Typography;
 
@@ -29,8 +31,34 @@ export interface PotcarSettingsDialogProps {
 
 type Busy = '' | 'load' | 'scan' | 'save';
 
-/** The Select value standing for the bare element (a real decision stored as ''). */
-const BARE_OPTION = '__bare__';
+/** Menu key prefix for a variant choice, so the empty-string key stays usable. */
+const VARIANT_MENU_PREFIX = 'variant:';
+/** Menu key that withdraws this element's decision. */
+const CLEAR_MENU_KEY = 'clear';
+
+/**
+ * The dropdown entries for one element.
+ *
+ * A colliding variant shows its folder and release date, because the variant
+ * name alone would not say which dataset the user is picking.
+ * @param cell - the element's table cell.
+ * @returns menu items: one per candidate, then a way to withdraw the decision.
+ */
+function variantMenuItems(cell: PeriodicCell): Array<{ key: string; label: string } | { type: 'divider' }> {
+  const items: Array<{ key: string; label: string } | { type: 'divider' }> = cell.variants.map((variant) => {
+    const key = variant.key ?? variant.variant;
+    const name = variant.collides ? (variant.folder ?? key) : variantLabel(variant.variant);
+    const date = variant.date ? ` · ${variant.date}` : '';
+    const enmax = variant.enmax === null || variant.enmax === undefined ? '—' : variant.enmax;
+    const chosen = cell.current === key || (cell.current === undefined && cell.caption === (variant.variant === '' ? '默认' : variant.variant));
+    return { key: `${VARIANT_MENU_PREFIX}${key}`, label: `${chosen ? '✓ ' : ''}${name}${date} · ENMAX ${enmax}` };
+  });
+  if (cell.current !== undefined) {
+    items.push({ type: 'divider' });
+    items.push({ key: CLEAR_MENU_KEY, label: '清除本元素的决策（回到默认）' });
+  }
+  return items;
+}
 
 /** The declared version of every registered set, keyed by collection id. */
 function versionMap(view: PotcarLibraryView | null): Record<string, string> {
@@ -106,6 +134,13 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
     return [...groups.values()].sort((left, right) => left.element.localeCompare(right.element));
   }, [defaultCollection]);
 
+  /** The periodic table of the default collection, with the current decisions. */
+  const periodicCells = useMemo(
+    () => buildPeriodicCells(defaultCollection?.elements ?? {}, mappings),
+    [defaultCollection, mappings],
+  );
+  const periodicStats = useMemo(() => periodicSummary(periodicCells), [periodicCells]);
+
   /** Save the root only; the response is the fresh index of that directory. */
   const scanRoot = async () => {
     const next = root.trim();
@@ -159,8 +194,7 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
    * Record (or withdraw) one element's variant decision.
    *
    * `undefined` withdraws it; the bare element is a real decision stored as ''.
-   * The Select uses {@link BARE_OPTION} because an empty string is not a value
-   * a Select can hold.
+   * The table's menu encodes the choice in its key, so an empty variant survives.
    */
   const chooseVariant = (element: string, variant: string | undefined) => {
     setMappings((current) => {
@@ -171,12 +205,22 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
     });
   };
 
+  /** Apply one dropdown choice to an element. */
+  const handleVariantMenu = (cell: PeriodicCell, menuKey: string) => {
+    if (menuKey === CLEAR_MENU_KEY) {
+      chooseVariant(cell.symbol, undefined);
+      return;
+    }
+    if (!menuKey.startsWith(VARIANT_MENU_PREFIX)) return;
+    chooseVariant(cell.symbol, menuKey.slice(VARIANT_MENU_PREFIX.length));
+  };
+
   return (
     <Modal
       open={open}
       onCancel={onClose}
       title="POTCAR 势库设置"
-      width={760}
+      width={940}
       destroyOnHidden
       footer={[
         <Button key="rescan" size="small" icon={<ReloadOutlined />} loading={busy === 'scan'} onClick={() => { void scanRoot(); }}>重新索引</Button>,
@@ -340,40 +384,44 @@ export function PotcarSettingsDialog({ open, onClose, onSaved }: PotcarSettingsD
         {defaultCollection && (
           <section className="vfp-potcar-block">
             <div className="vfp-potcar-block-head">
-              <b>元素变体映射</b>
-              <Text type="secondary" style={{ fontSize: 12 }}>{defaultCollection.name} 中同一元素有多个势时，需要一次确认</Text>
+              <b>元素变体</b>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                点击元素选择变体 · 该集合有 {periodicStats.available} 个元素 · 已决策 {periodicStats.decided}
+                {periodicStats.needing > 0 ? ` · ${periodicStats.needing} 个必须选择` : ''}
+              </Text>
             </div>
-            {mappingRows.length === 0
-              ? <div className="vfp-potcar-empty">这个集合里每个元素都只有一个势，无需选择。</div>
-              : <ul className="vfp-potcar-mappings">
-                {mappingRows.map((row) => {
-                  const current = Object.prototype.hasOwnProperty.call(mappings, row.element) ? mappings[row.element] : undefined;
-                  return (
-                    <li key={`map-${row.element}`}>
-                      <b>{row.element}</b>
-                      <Select
-                        size="small"
-                        allowClear={current !== undefined}
-                        placeholder="请选择"
-                        value={current === undefined ? undefined : (current === '' ? BARE_OPTION : current)}
-                        aria-label={`${row.element} 使用的势变体`}
-                        style={{ minWidth: 200 }}
-                        onChange={(value) => {
-                          if (value === undefined) { chooseVariant(row.element, undefined); return; }
-                          chooseVariant(row.element, String(value) === BARE_OPTION ? '' : String(value));
-                        }}
-                        options={row.variants.map((variant) => ({
-                          // The key is what a build selects: the variant name, or
-                          // the folder when two releases share one variant name.
-                          value: variant.variant === '' && !variant.collides ? BARE_OPTION : (variant.key ?? variant.variant),
-                          label: `${variant.collides ? (variant.folder ?? variant.key) : (variant.variant === '' ? '默认（裸元素）' : variant.variant)}${variant.date ? ` · ${variant.date}` : ''} · ENMAX ${variant.enmax ?? '—'}`,
-                        }))}
-                      />
-                      {current === undefined && <span className="vfp-potcar-muted">未选择</span>}
-                    </li>
-                  );
-                })}
-              </ul>}
+            <div className="vfp-pt" role="grid" aria-label="元素变体周期表">
+              {periodicCells.map((cell) => (
+                <Dropdown
+                  key={cell.symbol}
+                  trigger={['click']}
+                  disabled={!cell.available}
+                  menu={{ items: variantMenuItems(cell), onClick: ({ key }) => handleVariantMenu(cell, String(key)) }}
+                >
+                  <button
+                    type="button"
+                    className="vfp-pt-cell"
+                    role="gridcell"
+                    style={{ gridRow: cell.row, gridColumn: cell.column }}
+                    data-available={cell.available ? '' : undefined}
+                    data-decided={cell.current !== undefined ? '' : undefined}
+                    data-needs={cell.needsChoice ? '' : undefined}
+                    data-fblock={cell.fBlock ? '' : undefined}
+                    aria-label={`${cell.symbol}：${cell.available ? cell.caption : '该集合中没有'}`}
+                    title={cell.title}
+                  >
+                    <b>{cell.symbol}</b>
+                    <span>{cell.caption}</span>
+                  </button>
+                </Dropdown>
+              ))}
+            </div>
+            <div className="vfp-pt-legend" aria-hidden="true">
+              <span data-decided="">已决策</span>
+              <span data-needs="">必须选择</span>
+              <span data-available="">可用（默认）</span>
+              <span>该集合没有</span>
+            </div>
           </section>
         )}
 
