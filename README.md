@@ -12,11 +12,11 @@
 
 | 项目 | 已验证版本 |
 |---|---|
-| DSH | `0.2.2-rc.1` |
-| Node.js | >=24.9.0（本地验证使用 `24.22.2`） |
+| DSH | `0.3.0-rc.4` / `0.3.0-rc.5`（`engines.dsh`: `>=0.3.0-rc.4 <0.4.0`） |
+| Node.js | `^24.22.3 \|\| >=26.13.1`（DSH 0.3.0 的基线；桌面版自带 `24.22.3`） |
 | 插件依赖安装器 | Web CLI 使用 `pnpm`；Desktop 自带运行环境 |
 
-截至 2026-11-09，npm 最新版为 `0.2.2-rc.1`，仍是预发布版。本分支锁定该版本；升级前的 0.2.0-rc.2 修复已推送至 `codex/publish-non-video`（`7ae93c7`）。新环境使用独立 DSH_HOME，迁移步骤见 [升级说明](docs/DSH-0.2.2迁移.md)。
+本分支适配 DSH 0.3.0（npm latest 为 `0.3.0-rc.4`，桌面安装包为 `0.3.0-rc.5`）。DSH 0.2.2-rc.1 的基线保留在分支 `codex/dsh-0.2.2-compat`（插件版本 0.4.0）；本分支为插件 0.5.0。
 
 ---
 
@@ -46,9 +46,9 @@
 
 ### 1. 前置条件
 
-- **Node.js** —— 版本 >=24.9.0；
+- **Node.js** —— 版本 `^24.22.3 || >=26.13.1`；
 - **pnpm** —— Web CLI 安装插件依赖时使用；
-- **DSH（DeepSeek Harness）`0.2.2-rc.1`** —— 已安装。安装器优先使用 PATH 中的 `dsh`；Windows 上也能找到 npm npx 缓存里的该版本。
+- **DSH（DeepSeek Harness）`0.3.0-rc.4` 或 `0.3.0-rc.5`** —— 已安装。安装器优先使用 PATH 中的 `dsh`；Windows 上也能找到 npm npx 缓存里的受支持版本。
 
 ### 2. 克隆并安装插件
 
@@ -64,7 +64,7 @@ cd ../..
 node ./plugins/dsh-vaspflow/scripts/install-dsh.mjs install --profile web --package ./plugins/dsh-vaspflow
 ```
 
-这条命令会先确认 DSH 是已验证的 `0.2.2-rc.1`，再安装插件。VASP Agent 预设由 bundle 声明并注册，不再单独复制到 `.agent-presets`。安装后完整重启 DSH Web GUI。
+这条命令会先确认 DSH 是已验证的 `0.3.0-rc.4` / `0.3.0-rc.5`，再安装插件。VASP Agent 预设由 bundle 声明并注册，不再单独复制到 `.agent-presets`。安装后完整重启 DSH Web GUI。
 
 > **npm 发布后的更简短用法**：用户无需克隆仓库，直接运行：
 >

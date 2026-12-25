@@ -26,10 +26,25 @@ try {
   const output = process.env.LAYOUT_SCREENSHOT_DIR ?? fileURLToPath(new URL('../../../output/dsh-upgrade-runtime/native-tab/', import.meta.url));
   mkdirSync(output, { recursive: true });
 
+  // 0) DSH 0.3 opens with the right sidebar collapsed when no tab is remembered.
+  const openRight = page.locator('button[aria-label="打开右侧边栏"]').first();
+  if (await openRight.count() && await openRight.isVisible().catch(() => false)) {
+    await openRight.click();
+    await page.waitForTimeout(800);
+  }
+
   // 1) The native guide offers the VASP page; picking it opens the tab.
+  //    DSH 0.3 no longer labels the shell frame; its right-column grid item
+  //    ([data-rightbar-col]) is the fallback for finding the frame element.
+  const gridOf = () => page.evaluate(() => {
+    const frame = document.querySelector('[data-dsh-frame]')
+      ?? document.querySelector('[data-rightbar-col]')?.parentElement
+      ?? null;
+    return frame?.style.gridTemplateColumns ?? '';
+  });
   const guideCard = page.getByText('VASP 计算面板', { exact: false }).first();
   await guideCard.waitFor({ state: 'visible', timeout: 45000 });
-  const gridBefore = await page.evaluate(() => document.querySelector('[data-dsh-frame]')?.style.gridTemplateColumns ?? '');
+  const gridBefore = await gridOf();
   await guideCard.click();
   const body = page.locator('[data-dsh-vaspflow-panel]');
   await body.waitFor({ state: 'visible', timeout: 20000 });
@@ -38,7 +53,10 @@ try {
   // 2) Geometry is the host's: the body fills the right column inside the frame.
   const geometry = await body.evaluate((el) => {
     const box = el.getBoundingClientRect();
-    const frame = el.closest('[data-dsh-frame]') ?? document.querySelector('[data-dsh-frame]');
+    const frame = el.closest('[data-dsh-frame]')
+      ?? document.querySelector('[data-dsh-frame]')
+      ?? document.querySelector('[data-rightbar-col]')?.parentElement
+      ?? document.body;
     const frameBox = frame.getBoundingClientRect();
     return {
       body: { x: box.x, y: box.y, width: box.width, height: box.height },
@@ -53,7 +71,7 @@ try {
   assert.ok(geometry.body.x + geometry.body.width <= geometry.frame.x + geometry.frame.width + 2, 'body must stay inside the frame');
 
   // 3) The host must own the separator: registering the tab adds no grid track.
-  const gridAfter = await page.evaluate(() => document.querySelector('[data-dsh-frame]')?.style.gridTemplateColumns ?? '');
+  const gridAfter = await gridOf();
   const tracks = (value) => value.split(/\s+/).filter(Boolean).length;
   assert.equal(tracks(gridAfter), tracks(gridBefore), 'a native tab must not append a grid track of its own');
 

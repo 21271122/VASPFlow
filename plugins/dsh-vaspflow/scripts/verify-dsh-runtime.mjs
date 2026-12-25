@@ -1,5 +1,6 @@
 /** Real DSH contract smoke. Set DSH_RUNTIME_ROOT to a directory containing
- * node_modules/@deepseek-ai/dsh; requires Node >=24.9 and pnpm on PATH.
+ * node_modules/@deepseek-ai/dsh; requires the DSH 0.3.0 Node baseline
+ * (^24.22.3 || >=26.13.1) and pnpm on PATH.
  * Uses its own temporary DSH_HOME, profile and VASP fixture. No model call. */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -13,9 +14,9 @@ import { spawnSync } from 'node:child_process';
 assert.ok(process.env.DSH_RUNTIME_ROOT, 'Set DSH_RUNTIME_ROOT to the isolated DSH installation directory');
 const runtime = createRequire(join(resolve(process.env.DSH_RUNTIME_ROOT), 'package.json'));
 const load = (name) => import(pathToFileURL(runtime.resolve(name)).href);
-assert.equal(runtime('@deepseek-ai/dsh/package.json').version, '0.2.2-rc.1');
+assert.ok(['0.3.0-rc.4', '0.3.0-rc.5'].includes(runtime('@deepseek-ai/dsh/package.json').version), 'DSH_RUNTIME_ROOT must contain a verified 0.3.0 release candidate');
 const plugin = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const home = mkdtempSync(join(tmpdir(), 'vaspflow-dsh-022-'));
+const home = mkdtempSync(join(tmpdir(), 'vaspflow-dsh-030-'));
 const previousHome = process.env.DSH_HOME;
 process.env.DSH_HOME = home;
 const { runProfile, initializeProfileFromDefault } = await load('@deepseek-ai/dsh/profile-boot');

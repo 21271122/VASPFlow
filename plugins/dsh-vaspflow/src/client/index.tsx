@@ -311,34 +311,78 @@ function injectCss() {
 
 // ---- S5: conversation input prefill -----------------------------------------
 
-function findComposerTextarea(): HTMLTextAreaElement | null {
+/**
+ * Find the conversation composer's editable surface.
+ *
+ * DSH renders its composer as a contenteditable editor (Lexical) in 0.2.2 and
+ * 0.3.0 — there is no textarea in the page. An older shell used a textarea, so
+ * both shapes are tried; only a visible element counts.
+ */
+function findComposerInput(): HTMLTextAreaElement | HTMLElement | null {
   const selectors = [
     '[data-dsh-composer] textarea',
     '[class*="composer"] textarea',
     '[data-pane="conversation"] textarea',
     '[class*="inputArea"] textarea',
+    '[class*="composer"] [contenteditable="true"][role="textbox"]',
+    '[class*="composer"] [contenteditable="true"]',
+    '[data-pane="conversation"] [contenteditable="true"]',
+    '[contenteditable="true"][role="textbox"]',
+    '[contenteditable="true"]',
   ];
   for (const selector of selectors) {
-    const el = document.querySelector(selector);
-    if (el instanceof HTMLTextAreaElement) return el;
+    for (const el of document.querySelectorAll(selector)) {
+      if (!(el instanceof HTMLElement) || el.getClientRects().length === 0) continue;
+      if (el instanceof HTMLTextAreaElement || el.isContentEditable) return el;
+    }
   }
   return null;
 }
 
 /**
  * Prefill the conversation input with a task context (editable) and focus it.
- * Uses native setter + input event so React-controlled textareas see the
- * change.
+ *
+ * A textarea takes the native value setter plus an input event so React sees
+ * the change. A contenteditable composer is edited through the browser's
+ * insertText command, which Lexical observes like a user insertion; a plain
+ * textContent write would leave the editor's state out of sync.
  */
 function prefillConversationInput(text: string): boolean {
-  const textarea = findComposerTextarea();
-  if (textarea === null) return false;
-  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
-  if (setter) setter.call(textarea, text);
-  else textarea.value = text;
-  textarea.dispatchEvent(new Event('input', { bubbles: true }));
-  textarea.focus();
-  textarea.setSelectionRange(text.length, text.length);
+  const input = findComposerInput();
+  if (input === null) return false;
+  input.focus();
+  if (input instanceof HTMLTextAreaElement) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+    if (setter) setter.call(input, text);
+    else input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.setSelectionRange(text.length, text.length);
+    return true;
+  }
+  const selection = window.getSelection();
+  if (selection) {
+    const range = document.createRange();
+    range.selectNodeContents(input);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  let inserted = false;
+  try {
+    inserted = document.execCommand('insertText', false, text);
+  } catch {
+    inserted = false;
+  }
+  if (!inserted) {
+    input.textContent = text;
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
+  }
+  if (selection) {
+    const range = document.createRange();
+    range.selectNodeContents(input);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
   return true;
 }
 

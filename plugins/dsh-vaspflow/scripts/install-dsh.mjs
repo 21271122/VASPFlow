@@ -12,7 +12,10 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const pluginRoot = resolve(scriptDir, '..');
 const pkg = JSON.parse(readFileSync(resolve(pluginRoot, 'package.json'), 'utf8'));
-const supportedDshVersion = '0.2.2-rc.1';
+/** Verified DSH 0.3.0 release candidates; the package's engines.dsh range must include them. */
+const supportedDshVersions = new Set(['0.3.0-rc.4', '0.3.0-rc.5']);
+const supportedDshVersion = '0.3.0-rc.5';
+const supportedDshLabel = [...supportedDshVersions].join(' / ');
 
 const args = process.argv.slice(2);
 let profile = null;
@@ -48,7 +51,7 @@ function findCachedDsh() {
 
     try {
       const version = JSON.parse(readFileSync(manifest, 'utf8')).version;
-      if (version === supportedDshVersion) {
+      if (supportedDshVersions.has(version)) {
         candidates.push({ bin, modifiedMs: statSync(bin).mtimeMs });
       }
     } catch {
@@ -142,19 +145,19 @@ if (process.exitCode === undefined) {
   const launcher = findDshLauncher();
 
   if (launcher === null) {
-    console.error(`DSH ${supportedDshVersion} was not found. Install @deepseek-ai/dsh@${supportedDshVersion}, then start DSH once before installing VASPFlow.`);
+    console.error(`DSH ${supportedDshLabel} was not found. Install @deepseek-ai/dsh@${supportedDshVersion}, then start DSH once before installing VASPFlow.`);
     process.exitCode = 1;
   } else {
     const dshVersion = readDshVersion(launcher, env);
     if (!dshVersion.ok) {
       console.error('Could not determine the installed DSH version. Run "dsh --version" and make sure it works before installing VASPFlow.');
       process.exitCode = 1;
-    } else if (dshVersion.version !== supportedDshVersion) {
-      console.error(`VASPFlow ${pkg.version} supports DSH ${supportedDshVersion}; found ${dshVersion.version}.`);
-      console.error(`Install the supported version with: npm install -g @deepseek-ai/dsh@${supportedDshVersion}`);
+    } else if (!supportedDshVersions.has(dshVersion.version)) {
+      console.error(`VASPFlow ${pkg.version} supports DSH ${supportedDshLabel}; found ${dshVersion.version}.`);
+      console.error(`Install a supported version with: npm install -g @deepseek-ai/dsh@${supportedDshVersion}`);
       process.exitCode = 1;
     } else {
-      console.log(`DSH ${supportedDshVersion} detected via ${launcher.source}. Installing ${packageSpec} into profile "${profile}"...`);
+      console.log(`DSH ${dshVersion.version} detected via ${launcher.source}. Installing ${packageSpec} into profile "${profile}"...`);
       const pluginResult = runDsh(launcher, ['plugin', '--profile', profile, 'add', packageSpec], {
         cwd: process.cwd(),
         env,

@@ -105925,28 +105925,62 @@ function injectCss() {
   tag.textContent = CSS;
   document.head.appendChild(tag);
 }
-function findComposerTextarea() {
+function findComposerInput() {
   const selectors = [
     "[data-dsh-composer] textarea",
     '[class*="composer"] textarea',
     '[data-pane="conversation"] textarea',
-    '[class*="inputArea"] textarea'
+    '[class*="inputArea"] textarea',
+    '[class*="composer"] [contenteditable="true"][role="textbox"]',
+    '[class*="composer"] [contenteditable="true"]',
+    '[data-pane="conversation"] [contenteditable="true"]',
+    '[contenteditable="true"][role="textbox"]',
+    '[contenteditable="true"]'
   ];
   for (const selector of selectors) {
-    const el = document.querySelector(selector);
-    if (el instanceof HTMLTextAreaElement) return el;
+    for (const el of document.querySelectorAll(selector)) {
+      if (!(el instanceof HTMLElement) || el.getClientRects().length === 0) continue;
+      if (el instanceof HTMLTextAreaElement || el.isContentEditable) return el;
+    }
   }
   return null;
 }
 function prefillConversationInput(text) {
-  const textarea = findComposerTextarea();
-  if (textarea === null) return false;
-  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
-  if (setter) setter.call(textarea, text);
-  else textarea.value = text;
-  textarea.dispatchEvent(new Event("input", { bubbles: true }));
-  textarea.focus();
-  textarea.setSelectionRange(text.length, text.length);
+  const input = findComposerInput();
+  if (input === null) return false;
+  input.focus();
+  if (input instanceof HTMLTextAreaElement) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+    if (setter) setter.call(input, text);
+    else input.value = text;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.setSelectionRange(text.length, text.length);
+    return true;
+  }
+  const selection = window.getSelection();
+  if (selection) {
+    const range8 = document.createRange();
+    range8.selectNodeContents(input);
+    selection.removeAllRanges();
+    selection.addRange(range8);
+  }
+  let inserted = false;
+  try {
+    inserted = document.execCommand("insertText", false, text);
+  } catch {
+    inserted = false;
+  }
+  if (!inserted) {
+    input.textContent = text;
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
+  }
+  if (selection) {
+    const range8 = document.createRange();
+    range8.selectNodeContents(input);
+    range8.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range8);
+  }
   return true;
 }
 var inject = ["slots", "workspaces", "sidebarRight", "sidebarRightTabs"];

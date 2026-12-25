@@ -1,4 +1,4 @@
-# VASP preset rebased on the official DSH 0.2.2-rc.1 standard preset.
+# VASP preset based on the official DSH standard preset; verified with DSH 0.3.0-rc.5.
 # Stable id preserves VASP session selection.
 # Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted
 # after the web patch. Edits saved from the Web editor override this row's

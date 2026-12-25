@@ -1,11 +1,12 @@
 /**
  * The shipped VASP preset must only reference prompt variables DSH registers.
  *
- * DSH 0.2.2-rc.1 interpolates `{{name}}` in a section or context and throws at
- * assembly time when the name is unknown — the whole turn fails with
- * `unknown prompt variable "{{cwd}}"`. The agent loop registers exactly two
- * variables (`provider`, `model`), and the official presets use only `{{model}}`,
- * so a stray reference makes the preset unusable rather than degrading it.
+ * DSH interpolates `{{name}}` in a section or context and throws at assembly
+ * time when the name is unknown — the whole turn fails with
+ * `unknown prompt variable "{{cwd}}"`. Both 0.2.2-rc.1 and 0.3.0-rc.5 register
+ * exactly two variables (`provider`, `model`), and the official presets use only
+ * `{{model}}`, so a stray reference makes the preset unusable rather than
+ * degrading it.
  *
  * This test reads the real preset file, so a template edit cannot reintroduce it.
  */
@@ -34,7 +35,7 @@ test('the VASP preset only uses prompt variables DSH registers', () => {
     assert.match(name, VARIABLE_NAME, `"{{${name}}}" is not a valid variable name`);
     assert.ok(
       REGISTERED.has(name),
-      `"{{${name}}}" would fail the whole turn: DSH 0.2.2-rc.1 registers only ${[...REGISTERED].join(', ')}`,
+      `"{{${name}}}" would fail the whole turn: DSH registers only ${[...REGISTERED].join(', ')}`,
     );
   }
   assert.ok(names.includes('model'), 'the persona still names the model');

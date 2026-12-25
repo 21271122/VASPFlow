@@ -28,7 +28,7 @@ VASP 预设采用工具输出协议：模型的每一步必须调用工具。领
 
 ### 兼容版本
 
-本分支适配 **DSH `0.2.2-rc.1`**（Web 与官方 Desktop 使用相同版本的运行时）。安装器会检查 CLI 版本；其它版本需要单独验证。旧版插件已保留在 Git 标签 `vaspflow-dsh-rc6-backup-2026-10-03`。
+本分支适配 **DSH `0.3.0-rc.4` / `0.3.0-rc.5`**（`engines.dsh: >=0.3.0-rc.4 <0.4.0`；Web 与官方 Desktop 使用相同版本的运行时）。安装器会检查 CLI 版本；其它版本需要单独验证。DSH 0.2.2-rc.1 的基线保留在分支 `codex/dsh-0.2.2-compat`（插件 0.4.0）。
 
 从仓库检出版本安装到 Web profile：
 
@@ -56,7 +56,7 @@ Desktop 拥有独立的 `desktop` profile。请在 Desktop 的 **插件** 页面
 
 ### 依赖
 
-- **Node.js：>=24.9.0**（本地验证使用 Node.js 24.22.2）
+- **Node.js：`^24.22.3 || >=26.13.1`**（DSH 0.3.0 的基线；桌面版自带 Node 24.22.3）
 - **pnpm**（Web CLI 的 `dsh plugin` 依赖它；官方 Desktop 自带）
 - **DSH**（`dsh` CLI 在 PATH 中）
 
